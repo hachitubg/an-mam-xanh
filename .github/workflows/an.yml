@@ -1,0 +1,17 @@
+name: An mobile checks
+on:
+  push:
+    branches: [feature/initial-mvp]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node build.cjs
+      - run: node --test tests/*.test.cjs
+      - run: node tests/browser.cjs
