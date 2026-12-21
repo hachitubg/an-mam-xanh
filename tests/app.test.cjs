@@ -76,3 +76,41 @@ test('notes escape markup and invalid imports are normalized',()=>{
   assert.ok(ctx.app.innerHTML.includes('&lt;img'))
   assert.equal(evaluate('loadState(JSON.stringify({c:789,notes:[false]})).c'),0)
 })
+test('first reading, font choices and quizzes in every chapter',()=>{
+  const {evaluate,nodes}=run()
+  assert.equal(evaluate('d.c'),0)
+  assert.equal(evaluate('lessons.flat().length'),46)
+  assert.equal(evaluate('weeks.length'),12)
+  for(let j=0;j<9;j++){
+    evaluate('read('+j+');answerQuiz(d.c,1-checks[d.c][3])')
+    assert.match(nodes.feedback.textContent,/Thử cân nhắc/)
+    evaluate('answerQuiz(d.c,checks[d.c][3])')
+    assert.match(nodes.feedback.textContent,/^Đúng hướng\. .{15}/)
+    assert.ok(evaluate('practices.some(p=>p.chapter===d.c+1)'))
+  }
+  for(const size of [22,24,17,18,20]){
+    evaluate('resize()')
+    assert.equal(evaluate('loadState(JSON.stringify(d)).size'),size)
+  }
+})
+test('journal, selected passages, garden and settings survive backup round trip',async()=>{
+  const {evaluate}=run()
+  evaluate('read(3);mark();highlight(0);doneReading();plantSlot(1);record(28);addNote("Lắng nghe");d.dark=true')
+  const before=evaluate('backupText()')
+  await evaluate('const saved=backupText();d=loadState(null);restoreBackup({text:async()=>saved})')
+  assert.equal(evaluate('backupText()'),before)
+  for(const raw of ['{','{}','{"version":1,"an":{"done":[109],"notes":[]}}']){
+    await evaluate('restoreBackup({text:async()=>'+JSON.stringify(raw)+'})')
+    assert.equal(evaluate('backupText()'),before)
+  }
+  await evaluate('confirm=()=>false;restoreBackup({text:async()=>JSON.stringify({version:1,an:{notes:[],done:[]}})})')
+  assert.equal(evaluate('backupText()'),before)
+})
+test('daily plan advances only once and does not suggest tomorrow as today',()=>{
+  const {evaluate,ctx}=run()
+  evaluate('plan()')
+  assert.match(ctx.app.innerHTML,/Ngày 1 · 2 phút · Hôm nay/)
+  evaluate('record(0);record(0);plan()')
+  assert.match(ctx.app.innerHTML,/Ngày 1 · 2 phút · Đã tập/)
+  assert.doesNotMatch(ctx.app.innerHTML,/Hôm nay/)
+})

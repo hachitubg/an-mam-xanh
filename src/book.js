@@ -93,3 +93,38 @@ const lessons = [
 'Đọc lại ghi chú đầu tiên của bạn. Chọn một thay đổi mình thực sự quan sát được và một điều vẫn khó. Lập một lời hẹn nhỏ với chính mình cho tuần tới, kể cả khi đó chỉ là hai phút bên Mầm Xanh.']
 ]
 ]
+
+// Further applications and checks authored for An.
+const fieldNotes=[
+ ['Một phép thử cho sự chú ý','Khi chờ một tệp tải xuống, để ý xem bàn tay có tự mở ứng dụng khác không. Tách ba thời điểm: vừa thấy thanh tiến độ, vừa có ý muốn chuyển việc, vừa chạm vào biểu tượng. Chọn thời điểm sớm nhất bạn thực sự nhận ra. Lần sau thử dừng ở đó. Tập như vậy biến một khái niệm vô hình thành một hành vi bạn quan sát được.'],
+ ['Ổn định và sáng rõ','Một ngọn đèn đứng yên trong sương cho ta hình ảnh về ổn định mà thiếu rõ ràng. Một đèn pin lia rất nhanh có thể làm lộ từng chi tiết nhưng chẳng ở lại đủ lâu. Trong lúc thiền, thử tự hỏi cả hai câu. Tôi có ở lại với cảm giác này không? Tôi có cảm thấy nó đủ rõ để nhận ra thay đổi nhỏ không? Nếu quá mờ hãy tò mò về một chi tiết. Nếu quá gắng sức hãy lùi lại một chút.'],
+ ['Một cuộc hẹn với bạn tập','Hẹn nhau mỗi tuần một lần, khoảng mười lăm phút. Kể điều đã làm được, chỗ đã quên và một lần thấy bài tập xuất hiện ngoài đời. Người nghe phản ánh lại trước khi đổi vai. Dành phút cuối xem cách trò chuyện vừa rồi có cho cả hai đủ không gian không. Khi thiết lập thói quen, có thể dừng sớm hơn khả năng tối đa để ngày mai còn muốn quay lại.'],
+ ['Tự tin khi chưa biết','Một quản lý có thể thừa nhận “Tôi chưa hiểu nguyên nhân” mà vẫn đưa ra bước kế tiếp. Thử tách việc mình biết, việc mình đang đoán và người có thể giúp xác minh. Bạn có thể vừa tin vào khả năng học của mình vừa cập nhật đánh giá khi có dữ liệu mới.'],
+ ['Ba lối ra khi bị cuốn đi','Đầu tiên, dịch chuyển chú ý bằng cách đếm chậm hoặc nhìn một vật ở gần. Khi đủ khoảng trống, xét lại cách hiểu tình huống, kể cả ảnh hưởng của trải nghiệm cũ. Cuối cùng, thử để phần cảm xúc còn lại đi qua mà không vội hành động. Ba cách có thể dùng riêng. Đổi chú ý chỉ là tạm nghỉ nếu vấn đề vẫn cần một cuộc trao đổi.'],
+ ['Hai kiểu trở ngại','Đôi khi việc đúng với giá trị nhưng bước đầu quá lớn. Hãy thu nhỏ bước ấy cho tới khi bắt đầu được. Đôi khi bạn làm rất giỏi nhưng chẳng thấy việc ấy có ý nghĩa. Hãy gặp một người nhận kết quả hoặc thử giao lại một phần. So sánh động lực sau hai thay đổi để hiểu mình thiếu kỹ năng, quyền lựa chọn hay liên hệ với mục đích.'],
+ ['Ba giả định khi bước vào cuộc họp','Khi chưa có bằng chứng trái ngược, thử khởi đầu bằng ba khả năng. Mọi người có một lợi ích chung muốn bảo vệ. Hành vi khó hiểu có thể không bắt nguồn từ ác ý. Mỗi lập trường có thể có lý trong phần thông tin người đó nắm. Hãy hỏi “Bạn đang thấy rủi ro nào mà mình chưa thấy?”. Nếu có tổn hại thật, vẫn cần ghi nhận và đặt giới hạn.'],
+ ['Sức ảnh hưởng từ những việc nhỏ','Trước khi đề nghị ai thay đổi, hãy kiểm tra họ đã có cơ hội được hiểu chưa. Nghĩ về bốn điều có thể làm được: giữ thiện chí, hỏi để hiểu, buông phần oán trách khi sẵn lòng và học cùng nhau. Tha thứ là lựa chọn cá nhân và không buộc bạn bỏ qua trách nhiệm. Sau buổi trao đổi, ghi điều chính bạn sẽ làm khác.'],
+ ['Từ thực hành cá nhân đến thói quen nhóm','Mời cả nhóm dành một phút đầu buổi để đến với công việc hiện tại. Ai muốn có thể ngồi yên, xem lịch hoặc ghi một điều ưu tiên. Không yêu cầu ai chia sẻ chuyện riêng. Sau vài lần, hỏi xem khoảng dừng ấy giúp gì, vướng gì và có nên giữ lại hay không.']
+]
+fieldNotes.forEach((p,i)=>lessons[i].splice(lessons[i].length-1,0,p))
+const checks=[
+ ['Một đồng nghiệp nói “Bản này khó đọc”. Bạn nóng mặt. Việc nào cho thêm thông tin trước khi trả lời?','Đoán họ đang định làm bạn mất mặt.','Nhận ra cảm giác rồi hỏi đoạn nào gây khó.',1,'Cảm giác của bạn là dữ kiện về chính bạn. Ý định của người nói vẫn cần được kiểm tra.'],
+ ['Bạn vừa nhận ra mình đã nghĩ tới công việc suốt mấy phút. Làm gì tiếp?','Ghi nhận rồi trở lại một lần thở.','Tập bù bằng cách ép mình thở sâu.',0,'Nhận ra và trở lại là một lượt luyện tập trọn vẹn.'],
+ ['Bạn đang nghe một người bạn kể chuyện và bỗng nghĩ ra lời khuyên rất hay.','Ngắt lời ngay để khỏi quên.','Nhận biết thôi thúc, nghe hết rồi hỏi họ muốn gì.',1,'Lắng nghe tạo cơ hội hiểu nhu cầu trước khi đưa giải pháp.'],
+ ['Câu nào giúp bạn tự đánh giá sát hơn?','Trong phần hỏi đáp, tôi bỏ sót hai ý.','Tôi chẳng có khả năng thuyết trình.',0,'Mô tả cụ thể chỉ ra bước tiếp theo, chẳng hạn ghi lại từng ý người nghe hỏi.'],
+ ['Bạn bị ngắt lời hai lần. Cách nào vừa tôn trọng cảm xúc vừa đặt giới hạn?','Cười cho qua dù trong lòng rất bực.','Dừng một nhịp và xin nói hết ý trước khi nghe phản hồi.',1,'Bạn có thể giữ bình tĩnh và vẫn đưa ra một đề nghị rõ ràng.'],
+ ['Một lần thử không thành. Bạn có thể kiểm chứng kết luận nào?','Tôi sẽ luôn thất bại.','Lần này tôi chưa hỏi người dùng trước khi làm.',1,'Một giả thuyết cụ thể mở ra cơ hội đổi cách thử.'],
+ ['Người kia im lặng khi nghe đề xuất. Bạn muốn biết họ cảm thấy gì.','Hỏi xem họ muốn chia sẻ băn khoăn hay cần thêm thời gian.','Kết luận họ không ủng hộ mình.',0,'Hãy để người kia xác nhận hoặc sửa cách hiểu của bạn.'],
+ ['Một thay đổi bất ngờ khiến nhóm lo mất quyền quyết định. Nên bắt đầu từ đâu?','Nói rõ phần bắt buộc và cho nhóm chọn cách thực hiện.','Chỉ nhắc lại rằng quyết định đã chốt.',0,'Phân biệt điều cố định với điều được lựa chọn giúp làm rõ cả sự chắc chắn lẫn quyền tự chủ.'],
+ ['Bạn muốn biết thói quen dừng trước khi trả lời có giúp lắng nghe tốt hơn không.','Dựa vào tổng số phút đã thiền.','Ghi lại lần bạn ngắt lời và hỏi người cùng trò chuyện.',1,'Hành vi thực tế và phản hồi của người trong cuộc liên quan trực tiếp hơn tới kỹ năng muốn quan sát.']
+]
+function quiz(j){
+  const [q,a,b]=checks[j]
+  return `<section id=quiz class="card quiz"><small>Thử áp dụng · ${j+1}/9</small><p>${q}</p>
+    ${[a,b].map((v,n)=>'<button class="list" onclick="answerQuiz('+j+','+n+')">'+(n?'B. ':'A. ')+v+'</button>').join('')}
+    <p id=feedback aria-live=polite></p></section>`
+}
+function answerQuiz(j,n){
+  const q=checks[j]
+  el('feedback').textContent=(n===q[3]?'Đúng hướng. ':'Thử cân nhắc ý '+(q[3]?'B':'A')+'. ')+q[4]
+}

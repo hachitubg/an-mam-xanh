@@ -6,10 +6,14 @@ function growth(days) {
   return {level, label: stages[level], next: thresholds[level+1]}
 }
 
+function dayKey(now = new Date()){
+  return [now.getFullYear(),now.getMonth()+1,now.getDate()].join('-')
+}
 function complete(state, exercise, now = new Date()) {
-  const key = [now.getFullYear(),now.getMonth()+1,now.getDate()].join('-')
+  const key = dayKey(now)
   state.done.push(exercise)
   state.days = [...new Set([...(state.days || []), key])]
+  return key
 }
 
 const plants=[
@@ -19,8 +23,7 @@ const plants=[
 let selected=0
 const positions=[[180,226,.68],[64,161,.41],[297,161,.41],[62,295,.4],[180,347,.37],[298,295,.4]]
 function record(id){
-  complete(d,id)
-  const date=d.days.at(-1)
+  const date=complete(d,id)
   if(d.planDay<84)d.planDay=Math.max(d.planDay,Math.min(84,d.days.length))
   for(let k=1;k<plants.length;k++){
     if(d.planted[k] && (plants[k][2]===id||k===selected))d.planted[k]=[...new Set([...d.planted[k],date])]
