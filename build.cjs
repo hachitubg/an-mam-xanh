@@ -1,0 +1,6 @@
+const fs=require('node:fs')
+const get=file=>fs.readFileSync('src/'+file,'utf8')
+const code=['growth.js','app.js'].map(get).join('\n').replace('__BREATH__',()=>Buffer.from(get('breath.html')).toString('base64'))
+new Function(code)
+fs.mkdirSync('dist',{recursive:true})
+fs.writeFileSync('dist/index.html',get('shell.html').replace('__APP__',()=>code))

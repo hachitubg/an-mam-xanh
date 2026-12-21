@@ -1,0 +1,1 @@
+Giữ giao diện tiếng Việt, ưu tiên điện thoại. Không gửi nhật ký ra ngoài. Không tính ngày liên tiếp bắt buộc. Dựng lại bằng node build.cjs và chạy node --test tests/*.cjs trước khi bàn giao. Không mua dịch vụ, triển khai production hoặc merge main khi chưa có phê duyệt.
