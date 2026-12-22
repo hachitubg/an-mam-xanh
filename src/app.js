@@ -2,7 +2,6 @@ const tip='Khi tâm trí đi xa, hãy nhẹ nhàng trở về với hơi thở.'
 let panel,source,which
 function breathe(j,from){source=from;which=j;panel=document.createElement('iframe');panel.title='Thở cùng Mầm Xanh';panel.allowFullscreen=true;panel.srcdoc=new TextDecoder().decode(Uint8Array.from(atob(breatheFile),v=>v.charCodeAt(0)));document.body.style.overflow='hidden';panel.onload=()=>{let q=panel.contentDocument;if(d.still)panel.contentWindow.postMessage("reduce-motion","*");if(j===1)q.querySelector('#dur button:nth-child(2)').click();if(j===0){if(d.voice)q.getElementById('voice').click();q.getElementById('modes').children[1].click();q.getElementById('startBtn').click()}};document.body.append(panel)}
 window.addEventListener('message',e=>{if(!panel||e.source!==panel.contentWindow)return;if(e.data==='complete'){record(which)}if(e.data==='back'){silence();panel.remove();panel=null;document.body.style.overflow='';if(source===3)go(3)}})
-function animateMascot(){let cv=document.getElementById('garden')||document.getElementById('mini');if(!cv)return;let c=cv.getContext('2d'),big=cv.id==='garden';function frame(t){if(!cv.isConnected)return;c.setTransform(3,0,0,3,0,0);c.clearRect(0,0,360,580);if(big)front(c,t/1000,d.c,titles[d.c],d.dark);else{c.translate(41,54);c.scale(.36,.36);render(c,360,795,t/1000,false,tab===3?growth((d.days||[]).length).level:3)}if(!d.still)setTimeout(()=>requestAnimationFrame(frame),48)}document.fonts.load('18px Nuni').then(()=>frame(performance.now()))}
 
 const paths=['M3 10L12 3L21 10V21H15V14H9V21H3Z','M12 6Q8 3 2 5V20Q8 18 12 21Q16 18 22 20V5Q16 3 12 6V21','M12 20Q3 21 2 10Q7 10 9 13M12 20Q21 21 22 10Q17 10 15 13M12 20Q4 13 12 3Q20 13 12 20Z','M5 18C5 8 18 18 18 6M5 21a3 3 0 1 1 .1 0M18 6a2.5 2.5 0 1 1 .1 0','M5 3H20V21H5ZM3 8H7M3 16H7M11 8H16M11 12H15','M21 14A9 9 0 0 1 10 3A9 9 0 1 0 21 14Z','M6 3H18V21L12 17L6 21Z','M9 6L15 12L9 18','M15 6L9 12L15 18','M6 3L20 12L6 21Z','M2 9H14C21 9 17 2 14 5M3 13H19C23 13 22 8 20 9M5 17H14C18 17 17 22 14 21','M3 14Q7 11 11 14T21 14M3 18Q7 15 11 18T21 18M7 10A5 5 0 0 1 17 10M12 1V3M3 5L5 7M21 5L19 7','M12 6C5 -1 -3 9 12 21C27 9 19 -1 12 6Z','M12 7A5 5 0 1 0 12.1 7M12 1V3M12 21V23M1 12H3M21 12H23M4 4L6 6M18 18L20 20M4 20L6 18M18 6L20 4']
 function ic(i,f=false){return '<svg viewBox="0 0 24 24" fill="'+(f?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[i]+'"/></svg>'}
@@ -11,23 +10,74 @@ try{
   if(window.localStorage){storage=window.localStorage;memoryOnly=false}
 }catch{}
 const sizes=[17,18,20,22,24]
-let d=loadState(storage.anBook),tab=0,timer,restore=0
+let d=loadState(storage.anBook),tab=0,timer
 const save=()=>{try{storage.anBook=JSON.stringify(d)}catch{memoryOnly=true}}
 const titles=['Trí tuệ cảm xúc','Hơi thở và sự chú ý','Chánh niệm mỗi ngày','Hiểu mình sâu hơn','Làm chủ cảm xúc','Động lực từ bên trong','Lắng nghe để đồng cảm','Lãnh đạo bằng lòng từ bi','Từ mình đến thế giới']
-function list(t,s,fn,i=7){return '<button class="row list" onclick="'+fn+'"><span class=fill><small>'+s+'</small><b>'+t+'</b></span>'+ic(i)+'</button>'}
-function show(html,t=tab){silence();clearInterval(timer);tab=t;document.body.classList.toggle('still',d.still);document.body.classList.toggle('dark',!!d.dark);app.innerHTML='<header><button class="brand" onclick="go(0)">'+ic(2)+' An</button><div><button aria-label="Đổi nền" onclick="toggleTheme(this)">'+ic(d.dark?13:5)+'</button><button aria-label="Đã đánh dấu" onclick="go(4)">'+ic(6,d.mark.length)+'</button></div></header>'+html;nav.innerHTML=['Trang chủ','Đọc sách','Thực hành','Khu vườn','Sổ tay'].map((v,i)=>'<button class="'+(t==i?'on':'')+'" onclick="go('+i+')"><span>'+ic(i)+'</span>'+v+'</button>').join('');if(t&&app.querySelector('h1')){let h=app.querySelector('h1');h.outerHTML='<div class=intro>'+h.outerHTML+'<canvas id=mini width=246 height=312></canvas></div>'}scrollTo(0,0);animateMascot()}
+function list(t,s,fn,i=7){
+  return `<button class="row list" onclick="${fn}"><span class=fill><small>${s}</small><b>${t}</b></span>${ic(i)}</button>`
+}
+const tabs=['Trang chủ','Đọc sách','Thực hành','Khu vườn','Sổ tay']
+function show(html,t=tab,reading=false){
+  silence();clearInterval(timer);tab=t
+  document.body.classList.toggle('still',d.still)
+  document.body.classList.toggle('dark',!!d.dark)
+  document.body.classList.toggle('reading',reading)
+  const theme=`<button class=round aria-label="Đổi nền" onclick="toggleTheme(this)">${ic(d.dark?13:5)}</button>`
+  const book=reading?`<button class=back onclick="go(1)">${ic(8)}Đọc sách</button>`:
+    `<button class=brand onclick="go(0)">${ic(2)}An</button>`
+  const bookmark=reading?`<button class=round id=bookmark aria-label="Đánh dấu chương" aria-pressed="${d.mark.includes(d.c)}" onclick="mark()">${ic(6,d.mark.includes(d.c))}</button>`:
+    `<button class=round aria-label="Đã đánh dấu" onclick="go(4)">${ic(6,d.mark.length)}</button>`
+  app.innerHTML=`<header>${book}<div>${theme}${bookmark}</div></header>`+html
+  nav.innerHTML=reading?`<button onclick="scrollTo(0,0)">${ic(1)}Đầu chương</button>
+    <button onclick="resize()" aria-label="Đổi cỡ chữ"><strong>Aa</strong>Cỡ chữ</button>
+    <button onclick="jumpTo('quiz')">${ic(4)}Tự kiểm tra</button>
+    <button onclick="jumpTo('related')">${ic(2)}Bài tập</button>`:
+    tabs.map((v,i)=>`<button ${t===i?'aria-current="page" class=on':''} onclick="go(${i})">${ic(i)}${v}</button>`).join('')
+  scrollTo(0,0);animateMascot()
+}
+function animateMascot(){
+  const cv=document.getElementById('mini')
+  if(!cv)return
+  const c=cv.getContext('2d')
+  function frame(t){
+    if(!cv.isConnected)return
+    c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,278,340)
+    c.save();c.translate(139,187);render(c,360,795,t/1000,false);c.restore()
+    if(!d.still)setTimeout(()=>requestAnimationFrame(frame),55)
+  }
+  frame(0)
+}
+function homePage(){
+  const c=d.c
+  return `<section class=hero>
+    <div><small>Thiền hơi thở</small><h1>Thở cùng<br>Mầm Xanh</h1>
+    <p>2 phút bên bướm nhỏ</p>
+    <button class=pill aria-label="Thở cùng Mầm Xanh, 2 phút" onclick="play(0,0)">${ic(9,true)} Bắt đầu</button></div>
+    <canvas id=mini width=556 height=680 aria-hidden=true></canvas>
+  </section>
+  <div class=heading><h2>Đọc tiếp</h2><button onclick="go(1)">Mục lục ${ic(7)}</button></div>
+  <button class="cover row" onclick="read(d.c,true)">
+    <span class=bookIcon>${ic(1)}<i></i></span>
+    <span class=fill><small>Chương ${c+1} / 9</small><b>${titles[c]}</b>
+    <span class=track><span style="width:${(c+1)*100/9}%"></span></span></span>${ic(7)}</button>
+  <div class=heading><h2>Thực hành nhanh</h2><button onclick="go(2)">Tất cả ${ic(7)}</button></div>
+  <div class=tiles>${['Hơi thở','Thư giãn','Tâm từ'].map((name,i)=>`<button onclick="play(${i+1},0)">${ic([10,5,12][i])}<b>${name}</b><small>${practices[i+1].min} phút</small></button>`).join('')}</div>
+  <aside class=hint><b>Mầm nhắn bạn</b><p>${tip}</p></aside>
+  <button class="wide outline" onclick="plan()">Hành trình 12 tuần ${ic(7)}</button>`
+}
+function go(i){
+  const c=d.c
+  if(!i)show(homePage(),0)
+  if(i===1)show(`<small class=eyebrow>Sổ học của An</small><h1>Search Inside Yourself</h1>
+    <p class=muted>${d.read.length}/9 chương đã đọc · ${lessons.flat().length} mục</p>
+    <button class="pill wide" onclick="read(${c},true)">${ic(1)} Đọc tiếp chương ${c+1}</button>
+    <details><summary>Cách dùng sổ học</summary>
+    <p>An cùng bạn khám phá chín chủ đề trong cuốn sách của Chade-Meng Tan. Bạn có thể đọc song song với bản sách mình đang có. Các ví dụ, lời dẫn và lộ trình do An biên soạn.</p>
+    <p>Chạm vào dấu ba chấm bên tên mục để tô sáng hoặc ghi chú. Thanh dưới cùng đưa bạn đến câu hỏi và bài tập khi bạn đã sẵn sàng.</p></details>
+    <div class=heading><h2>Mục lục</h2></div>
+    <input class=search type=search placeholder="Tìm chương hoặc nội dung…" aria-label="Tìm trong sách" oninput="findText(this.value)">
+    <div id=results>${chapters()}</div>
 
-function go(i){let c=d.c;
-if(!i)show('<div class=home><canvas id=garden width=1050 height=1710></canvas>'+[['Thở cùng Mầm Xanh, 2 phút',0,0,350,210,'play(0,0)'],['Mục lục',240,211,110,53,'go(1)'],['Đọc tiếp '+titles[c],0,266,350,114,'read(d.c,true)'],['Tất cả bài tập',240,384,110,54,'go(2)'],...['Hơi thở','Thư giãn','Tâm từ'].map((v,k)=>[v,k*120,440,110,129,'play('+(k+1)+',0)'])].map(([v,x,y,w,h,f])=>'<button aria-label="'+v+'" onclick="'+f+'" style="top:'+y/5.7+'%;left:'+x/3.5+'%;width:'+w/3.5+'%;height:'+h/5.7+'%"></button>').join('')+'</div><div class=tip><b>Mầm nhắn bạn</b><br>'+tip+'</div><button class="chip wide" onclick="plan()">Hành trình 12 tuần ›</button>',0)
-if(i===1)show(`<small>Chade-Meng Tan · Sổ học của An</small><h1>Search Inside Yourself</h1>
-<p>${d.read.length}/9 chương đã đọc · ${lessons.flat().length} mục</p>
-<button class="pill wide" onclick="read(${c},true)">Đọc tiếp · Chương ${c+1}</button>
-<details><summary>Mở đầu · Cách dùng sách</summary>
-<p>Đây là sổ học độc lập, diễn giải các chủ đề theo thứ tự chín chương. Hãy dùng song song với bản sách của bạn. Các ví dụ, thời lượng và lộ trình do An thiết kế.</p>
-<p>Bắt đầu bằng sự chú ý, dùng nó để hiểu và điều chỉnh bản thân, rồi nuôi dưỡng lòng tốt trong những cuộc gặp thực tế. Bạn có thể đọc từng mục, tập bài đi kèm rồi trở về ghi một quan sát.</p>
-</details>
-<input class=search type=search placeholder="Tìm trong sách…" aria-label="Tìm trong sách" oninput="findText(this.value)">
-<div id=results>${chapters()}</div>
 <details><summary>Thuật ngữ & tài liệu</summary>
 <p><b>EQ</b> · Khả năng nhận ra và sử dụng thông tin cảm xúc trong ứng xử.</p>
 <p><b>Chánh niệm</b> · Chú ý có chủ đích tới trải nghiệm hiện tại với thái độ cởi mở.</p>
@@ -67,39 +117,80 @@ function chapters(){
 function norm(v){return v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d').trim()}
 function findText(q){
   let v=norm(q)
-  el('results').innerHTML=v?lessons.flatMap((l,j)=>l.map(([name,...ps],k)=>norm([titles[j],name,...ps].join(' ')).includes(v)?list(name,'Chương '+(j+1),'read('+j+',false,'+k+')'):'')).join('')||'<p>Chưa có kết quả.</p>':chapters()
+  el('results').innerHTML=v?lessons.flatMap((l,j)=>l.map(([name,...ps],k)=>norm([titles[j],name,...ps,...(k===0?[openings[j]]:[])].join(' ')).includes(v)?list(name,'Chương '+(j+1)+' · '+titles[j],'read('+j+',false,'+k+')'):'')).join('')||'<p>Chưa có kết quả.</p>':chapters()
+}
+document.addEventListener('click',event=>{
+  for(const tools of document.querySelectorAll('.tools[open]'))if(!tools.contains(event.target))tools.open=false
+})
+function jumpTo(id){el(id)?.scrollIntoView({block:'start'})}
+function sectionHtml(j,k,[name,...ps]){
+  const lit=d.highlights.includes(j+'-'+k+'-0')
+  return `<section id="part${k}">
+    <div class=sectionHeading>
+      <h2>${name}</h2>
+      <details class=tools>
+        <summary aria-label="Công cụ cho mục ${name}">•••</summary>
+        <div><button id="lit${k}" onclick="highlight(${k});this.closest('details').open=false">${lit?'Bỏ tô sáng':'Tô sáng mục'}</button>
+        <button onclick="this.closest('details').open=false;annotate(${k})">Ghi chú</button></div>
+      </details>
+    </div>
+    ${ps.map((v,r)=>`<p id="line${k}-${r}" class="${d.highlights.includes([j,k,r].join('-'))?'highlight':''}">${v}</p>`).join('')}
+  </section>`
 }
 function read(j,res=false,anchor=-1){
   const y=res?d.y:0
   d.c=j;d.y=y;save()
   const parts=lessons[j]
-  show(`<div class=row><button onclick="go(1)">‹ Mục lục</button>
-  <button class=chip onclick="resize()">Aa</button>
-  <button id=bookmark onclick="mark()">${d.mark.includes(j)?'Bỏ đánh dấu':'Đánh dấu'}</button></div>
-  <small>Chương ${j+1} · ${parts.length} mục</small><h1>${titles[j]}</h1>
-  <div class=flex><button class=chip onclick="narrate(lessons[d.c].flat().join('. '))">Nghe chương</button><button class=chip onclick="silence()">Dừng đọc</button></div>
-  <details><summary>Trong chương này</summary>${parts.map(([name],k)=>list(name,'Mục '+(k+1),"el('part"+k+"').scrollIntoView()")).join('')}
-  ${list("Thử áp dụng và luyện tập","Cuối chương","el('quiz').scrollIntoView()")}</details>
-  <article id=bodytext style="font-size:${d.size}px">${parts.map(([name,...ps],k)=>`<section id="part${k}"><h2>${name}</h2>${ps.map((v,r)=>`<p id="line${k}-${r}" class="${d.highlights.includes([j,k,r].join('-'))?'highlight':''}">${v}</p>`).join('')}
-  <div class=flex><button class=chip onclick="highlight(${k})">Tô sáng mục</button><button class=chip onclick="annotate(${k})">Ghi chú</button></div></section>`).join('')}</article>
-  ${quiz(j)}<h2>Luyện tập cùng chương</h2>${practices.filter(p=>p.chapter===j+1).map(practiceRow).join('')}
-  <button class="pill wide" id=readDone onclick="doneReading()">${d.read.includes(j)?'Đã đọc xong ✓':'Đọc xong · Nhận hạt giống'}</button>
-  ${j<8?list(titles[j+1],'Chương kế tiếp','read('+(j+1)+')'):list('Khu vườn nội tâm','Về vườn','go(3)')}`,1)
-  if(anchor>=0)el('part'+anchor)?.scrollIntoView()
+  const related=practices.filter(p=>p.chapter===j+1)
+  show(`<div id=chapterHead>
+    <small class=eyebrow>Chương ${j+1} / 9</small><h1>${titles[j]}</h1>
+    <div class=audioTools><button id=listen class=outline onclick="readAloud()">${ic(9)} Nghe chương</button>
+    <button class=outline onclick="silence()">Dừng đọc</button></div>
+    <details><summary>Trong chương này · ${parts.length} mục</summary>
+    ${parts.map(([name],k)=>list(name,'Mục '+(k+1),"jumpTo('part"+k+"')")).join('')}</details>
+  </div>
+  <article id=bodytext style="font-size:${d.size}px">
+    <p class=lead>${openings[j]}</p>
+    ${parts.map((p,k)=>sectionHtml(j,k,p)).join('')}
+  </article>
+  <div class=chapterEnd><small>Hết chương ${j+1}</small>
+    <button class="pill wide" id=readDone onclick="doneReading()">${d.read.includes(j)?'Đã đọc xong · Về vườn':'Đọc xong · Nhận hạt giống'}</button></div>
+  ${quiz(j)}
+  <section id=related><small class=eyebrow>Thực hành · Chương ${j+1}</small>
+    <h2>Thử một bài cùng Mầm</h2>
+    <p class=muted>Chọn một bài phù hợp với thời gian bạn có hôm nay.</p>
+    ${related.map(p=>practiceRow(p,1)).join('')}</section>
+  <div class=next>${j<8?list(titles[j+1],'Chương kế tiếp','read('+(j+1)+')'):list('Khu vườn nội tâm','Về vườn','go(3)')}</div>`,1,true)
+  if(anchor>=0)jumpTo('part'+anchor)
   else scrollTo(0,y)
 }
+function readAloud(){narrate([titles[d.c],openings[d.c],...lessons[d.c].flat()].join('\n'))}
+function resize(){
+  d.size=sizes[(sizes.indexOf(d.size)+1)%sizes.length]
+  const article=el('bodytext'),lines=article.querySelectorAll?.('p,h2')
+  const current=lines&&Array.from(lines).find(p=>p.getBoundingClientRect().bottom>0)
+  const top=current?.getBoundingClientRect().top
+  article.style.fontSize=d.size+'px'
+  if(current)scrollBy(0,current.getBoundingClientRect().top-top)
+  save()
+}
+function mark(){
+  const j=d.c,on=!d.mark.includes(j)
+  d.mark=on?d.mark.concat(j):d.mark.filter(v=>v!==j)
+  el('bookmark').innerHTML=ic(6,on)
+  el('bookmark').setAttribute('aria-pressed',on)
+  save()
+}
+
 function doneReading(){
   if(d.read.includes(d.c)){go(3);return}
   d.read.push(d.c);save();el('readDone').textContent='Đã nhận hạt · Về vườn';notify('Bạn đã nhận một hạt giống.')
 }
-function resize(){d.size=sizes[(sizes.indexOf(d.size)+1)%sizes.length];el('bodytext').style.fontSize=d.size+'px';save()}
-function mark(){
-  d.mark=d.mark.includes(d.c)?d.mark.filter(v=>v!==d.c):d.mark.concat(d.c)
-  el('bookmark').textContent=d.mark.includes(d.c)?'Bỏ đánh dấu':'Đánh dấu';save()
-}
+
 function highlight(k){
   const key=d.c+'-'+k+'-',on=!d.highlights.includes(key+0)
   d.highlights=d.highlights.filter(v=>!v.startsWith(key))
+  el('lit'+k).textContent=on?'Bỏ tô sáng':'Tô sáng mục'
   lessons[d.c][k].slice(1).forEach((v,r)=>{el('line'+k+'-'+r).classList.toggle('highlight',on);if(on)d.highlights.push(key+r)})
   save()
 }
@@ -109,23 +200,31 @@ function annotate(k){
 }
 window.addEventListener('scroll',()=>{if(el('bodytext')&&!panel){d.y=scrollY;clearTimeout(noticeTimer);noticeTimer=setTimeout(save,180)}})
 window.addEventListener('pagehide',save)
-function practiceRow(p){
-  return list(p.title,'Ch. '+p.chapter+' · '+p.min+' phút · '+kinds[p.kind]+(p.extra?' · An mở rộng':'')+(d.done.includes(p.id)?' ✓':''),'play('+p.id+','+tab+')',9)
+function practiceRow(p,from=2){
+  return `<button class="practice row" onclick="play(${p.id},${from})">
+    <span class=play>${ic(9,true)}</span>
+    <span class=fill><b>${p.title}</b><small>${kinds[p.kind]} · Ch. ${p.chapter}${p.extra?' · Mở rộng':''}${d.done.includes(p.id)?' · Đã tập':''}</small></span>
+    <span class=time>${p.min} phút</span></button>`
 }
 function library(){
-  show(`<h1>Thực hành</h1>
-    <button class="pill wide" onclick="plan()">Lịch tập 12 tuần</button>
-    <p>Hôm nay bạn cần gì?</p>
-    <div class=flex>${[['Bình tâm',0],['Tập trung',13],['Đang giận',39],['Khó mở lời',35],['Sau thất bại',26],['Thấu hiểu',28],['Tự do',9]].map(([v,i])=>'<button class=chip onclick="play('+i+',2)">'+v+'</button>').join('')}</div>
+  show(`<small class=eyebrow>Cùng Mầm Xanh</small><h1>Thực hành</h1>
+    <p class=muted>Bạn có thể tập theo lịch hoặc chọn một bài riêng cho hôm nay.</p>
+    <button class="outline wide" onclick="plan()">Lịch tập 12 tuần ${ic(7)}</button>
+    <details><summary>Chọn nhanh theo cảm xúc</summary>
+    <div class=flex>${[['Bình tâm',0],['Tập trung',13],['Đang giận',39],['Khó mở lời',35],['Sau thất bại',26],['Thấu hiểu',28],['Tự do',9]].map(([v,i])=>`<button class=chip onclick="play(${i},2)">${v}</button>`).join('')}</div></details>
+    <div class=heading><h2>Thư viện bài tập</h2></div>
     <input type=search class=search id=q aria-label="Tìm bài tập" placeholder="Tìm bài tập…" oninput="filter()">
-    <div class=row><select aria-label="Chủ đề" id=kind onchange="filter()"><option value="">Mọi chủ đề</option>${Object.entries(kinds).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')}</select>
-    <select id=lengthFilter aria-label="Thời lượng" onchange="filter()"><option value="60">Mọi thời lượng</option><option value="3">Tối đa 3 phút</option><option value="5">Tối đa 5 phút</option><option value="10">Tối đa 10 phút</option></select></div><p class=muted>Hướng dẫn do An biên soạn. Các mục “An mở rộng” là bài bổ sung. Mọi bài đều có thể bỏ qua.</p><div id=results></div>`,2)
+    <div class=filters><select aria-label="Chủ đề" id=kind onchange="filter()"><option value="">Mọi chủ đề</option>${Object.entries(kinds).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>
+    <select id=lengthFilter aria-label="Thời lượng" onchange="filter()"><option value="60">Mọi thời lượng</option><option value="3">Tối đa 3 phút</option><option value="5">Tối đa 5 phút</option><option value="10">Tối đa 10 phút</option></select></div>
+    <div id=results></div>
+    <p class=muted>Các bài có nhãn “Mở rộng” là những gợi ý tập thêm của An.</p>`,2)
   filter()
 }
 function filter(){
   const rows=practices.filter(p=>p.min<=Number(el('lengthFilter').value)&&(!el('kind').value||p.kind===el('kind').value)&&norm(p.title+' '+p.steps.join(' ')).includes(norm(el('q').value))).sort((a,b)=>a.chapter-b.chapter)
-  el('results').innerHTML='<b>'+rows.length+' bài</b>'+rows.map(practiceRow).join('')
+  el('results').innerHTML=`<p class=count role=status>${rows.length?rows.length+' bài tập':'Chưa tìm thấy bài phù hợp. Bạn thử đổi bộ lọc nhé.'}</p>`+rows.map(p=>practiceRow(p)).join('')
 }
+
 function plan(){
   const day=Math.min(83,d.days.length-Number(d.days.includes(dayKey())))
   show('<h1>12 tuần cùng Mầm</h1><p>Mỗi ngày thực hành đưa bạn đi thêm một ngày. Các gợi ý có thể đổi hoặc lặp tùy ý.</p>'+
@@ -137,13 +236,13 @@ function plan(){
 }
 function addNote(text){d.notes.unshift(new Date().toLocaleString('vi-VN')+'\n'+text);save()}
 function notebook(){
-  show(`<h1>Sổ tay</h1>
-  ${memoryOnly?'<p class=card>Máy đang chặn lưu dữ liệu. Xuất bản sao trước khi đóng trang.</p>':''}<textarea id=note maxlength=50000 placeholder="Bạn vừa nhận ra điều gì?"></textarea>
+  show(`<small class=eyebrow>Góc riêng của bạn</small><h1>Sổ tay</h1><p class=muted>Viết vài dòng cho chính mình.</p>
+  ${memoryOnly?'<p class=card>Máy đang chặn lưu dữ liệu. Xuất bản sao trước khi đóng trang.</p>':''}<textarea id=note maxlength=50000 aria-label="Ghi chú mới" placeholder="Bạn vừa nhận ra điều gì?"></textarea>
   <button class="pill wide" onclick="writeNote()">Lưu ghi chú</button>
-  <p class=muted>Dữ liệu chỉ lưu ở trình duyệt này nếu được phép. Tải bản sao trước khi chuyển máy hoặc thay tệp. Bản sao chứa nhật ký dạng văn bản riêng tư.</p>
+  <aside class=hint><b>Lưu trên trình duyệt này</b><p>Trước khi chuyển máy, hãy lưu bản sao. Tệp này chứa nhật ký riêng tư của bạn.</p></aside>
   <div class=flex><button class=chip onclick="backup()">Lưu bản sao</button><button class=chip onclick="el('file').click()">Khôi phục</button></div>
   <input hidden type=file id=file accept=".json" onchange="restoreBackup(this.files[0]);this.value='' ">
-  <p><label><input type=checkbox ${d.still?'checked':''} onchange="d.still=this.checked;save();document.body.classList.toggle('still',d.still);if(!d.still)animateMascot()"> Giảm chuyển động</label></p>
+  <p><label><input type=checkbox ${d.still?'checked':''} onchange="d.still=this.checked;save();document.body.classList.toggle('still',d.still)"> Giảm chuyển động</label></p>
   <details><summary>Đã đánh dấu · ${d.mark.length}</summary>${d.mark.map(j=>list(titles[j],'Chương '+(j+1),'read('+j+')')).join('')}</details>
   <details><summary>Đoạn tô sáng</summary>${d.highlights.map(v=>{let [j,k,r]=v.split('-').map(Number);return lessons[j]?.[k]?.[r+1]?list(lessons[j][k][r+1],'Chương '+(j+1)+' · '+lessons[j][k][0],'read('+j+',false,'+k+')'):''}).join('')}</details>
   <details><summary>Lịch sử · ${d.done.length} buổi</summary><p>${d.days.length} ngày tập</p>${d.done.slice().reverse().map(j=>list(practices[j].title,'Tập lại','play('+j+',4)')).join('')}</details>

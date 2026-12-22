@@ -78,7 +78,7 @@ function drawGarden(cv){
 function gardenCard(){
   let k=selected, days=plantDays(k),[name,skill,id]=plants[k]
   let {label,next}=growth(days),planted=!k||d.planted[k]
-  return `<h2>Khu vườn nội tâm</h2><p>${d.days.length} ngày thực hành · ${d.done.length} buổi · ${Math.max(0,d.read.length-Object.keys(d.planted).length)} hạt</p>
+  return `<small class=eyebrow>Góc bình yên</small><h1>Khu vườn nội tâm</h1><p class=muted>${d.days.length} ngày thực hành · ${d.done.length} buổi · ${Math.max(0,d.read.length-Object.keys(d.planted).length)} hạt</p>
   <div class=plot><canvas id=field width=720 height=760></canvas>
   ${positions.map(([x,y,s],i)=>'<button aria-label="'+plants[i][0]+'" onclick="plantSlot('+i+')" style="left:'+x/3.6+'%;top:'+(y-s*60)/3.8+'%"></button>').join('')}</div>
   <div class=card><div class=row><h2>${name}</h2><span class=badge>${planted?label:'Chưa trồng'}</span></div>
@@ -88,5 +88,5 @@ function gardenCard(){
   <details><summary>Chăm vườn như thế nào?</summary><p>Chạm vào dấu cộng để trồng cây. Mỗi chương đánh dấu đọc xong tặng một hạt giống. Mầm Xanh nhận nước từ mọi buổi tập. Cây phụ nhận nước khi đang được chọn hoặc khi bạn tập bài của cây ấy. Mỗi ngày tính một lần, nghỉ tập vẫn giữ nguyên.</p>
   ${plants.map(([v,skill],i)=>list(v,skill,'plantSlot('+i+')')).join('')}
   <p>${stages.map((s,j)=>s+' · '+thresholds[j]+' ngày').join('<br>')}</p></details>
-  <button class="chip wide" onclick="plan()">Hành trình 12 tuần ›</button>`
+  <button class="chip wide" onclick="plan()">Hành trình 12 tuần</button>`
 }

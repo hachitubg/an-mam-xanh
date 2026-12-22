@@ -68,20 +68,23 @@ function play(j,from){
   const p=practices[j]
   const manual=['pair','write','steps'].includes(p.kind)
   session={p,from,i:0,minutes:p.min,manual,answers:[],running:false,ms:0,finished:false}
-  showLayer().innerHTML=`<button onclick="exitSession()">‹ Trở về</button>
-  <div class=center><small>${kinds[p.kind]} · Chương ${p.chapter}</small>
+  showLayer().innerHTML=`<button class=back onclick="exitSession()">${ic(8)} Trở về</button>
+  <div class=center><small class=eyebrow>${kinds[p.kind]} · Chương ${p.chapter}</small>
   <h2>${p.title}</h2>${illustration(p.kind,0,p.steps.length)}</div>
-  <p>${p.kind==='pair'?'Mời người cùng tập và thống nhất quyền dừng. Nếu tập một mình, bạn có thể viết luân phiên từ hai góc nhìn.':p.kind==='walk'?'Bật lời dẫn nếu có, nhìn đường và chỉ chạm màn hình khi đứng yên.':'Chọn nơi thoải mái. Bạn có thể mở mắt, bỏ qua bước khó hoặc dừng bất cứ lúc nào.'}</p>
-  <details><summary>Xem hướng dẫn trước</summary><ol>${p.steps.map(x=>'<li>'+x+'</li>').join('')}</ol></details>
-  <p>${manual?'Gợi ý '+p.min+' phút · Chuyển bước khi sẵn sàng.':'Thời lượng'}</p>
-  ${manual?'':'<div class=flex>'+[...new Set([2,5,p.min,10,15,30,60])].sort((a,b)=>a-b).map(n=>'<button class="chip duration '+(p.min===n?'sel':'')+'" onclick="chooseTime(this,'+n+')">'+n+'′</button>').join('')+'</div>'}
-  <p><label><input type=checkbox ${d.voice?'checked':''} onchange="d.voice=this.checked;save()"> Lời dẫn tiếng Việt trên thiết bị</label><br>
-  <label><input type=checkbox ${d.bell?'checked':''} onchange="d.bell=this.checked;save()"> Chuông đầu và cuối buổi</label></p>
-  <button class="pill wide" onclick="begin()">Bắt đầu</button>`
+  <aside class=hint><b>Trước khi bắt đầu</b>
+  <p>${p.kind==='pair'?'Hai bạn có thể chọn một chủ đề nhẹ và hẹn nhau dừng khi cần. Nếu tập một mình, bạn có thể viết lần lượt từ hai góc nhìn.':p.kind==='walk'?'Chọn lối đi an toàn, mở mắt và nhìn đường. Bạn có thể bật lời dẫn trước khi đi và chỉ chạm màn hình khi đã đứng yên.':'Tìm một chỗ thoải mái. Bạn cứ mở mắt nếu thích, bỏ qua bước nào thấy khó hoặc dừng khi cần.'}</p></aside>
+  <details><summary>Xem trước ${p.steps.length} bước</summary><ol>${p.steps.map(x=>'<li>'+x+'</li>').join('')}</ol></details>
+  ${manual?`<p class=muted>Gợi ý khoảng ${p.min} phút. Bạn tự chuyển từng bước khi đã sẵn sàng.</p>`:
+    `<h3>Thời lượng</h3><div class=flex>${[...new Set([2,5,p.min,10,15,30,60])].sort((a,b)=>a-b).map(n=>`<button class="chip duration ${p.min===n?'sel':''}" aria-pressed="${p.min===n}" onclick="chooseTime(this,${n})">${n}′</button>`).join('')}</div>`}
+  <div class=settings>
+    <label><input type=checkbox ${d.voice?'checked':''} onchange="d.voice=this.checked;save()"> Lời dẫn tiếng Việt</label>
+    <label><input type=checkbox ${d.bell?'checked':''} onchange="d.bell=this.checked;save()"> Chuông đầu và cuối buổi</label>
+  </div>
+  <footer class=actions><button class="pill wide" onclick="begin()">${ic(9,true)} Bắt đầu</button></footer>`
 }
 function chooseTime(btn,n){
   session.minutes=n
-  document.querySelectorAll('.duration').forEach(b=>b.classList.toggle('sel',b===btn))
+  document.querySelectorAll('.duration').forEach(b=>{b.classList.toggle('sel',b===btn);b.setAttribute('aria-pressed',b===btn)})
 }
 async function awake(){
   const s=session
@@ -99,16 +102,19 @@ function begin(){
 function stepView(){
   const {p,i,manual,answers}=session
   const last=i===p.steps.length-1
-  el('layer').innerHTML=`<div class=row><button onclick="exitSession()">‹ Rời bài</button><button class=chip onclick="toggleVoice()">${d.voice?'Tắt lời dẫn':'Bật lời dẫn'}</button></div>
-  <div class=center><h2>${p.title}</h2>${illustration(p.kind,i,p.steps.length)}
-  <small>Bước ${i+1} / ${p.steps.length}</small>
-  <p class=guide aria-live=polite>${p.steps[i]}</p></div>
-  ${['write','pair','steps'].includes(p.kind)?'<textarea id=answer placeholder="Ghi suy nghĩ nếu muốn…" oninput="session.answers[session.i]=this.value"></textarea>':''}
-  <progress id=bar max="1"></progress>
-  <div class="row controls"><button onclick="jump(-1)" ${i?'':'disabled'}>‹ Trước</button>
-  <button class=chip id=hold onclick="pauseSession()">Dừng</button>
-  <button onclick="jump(1)">${last?'Hoàn tất':'Tiếp ›'}</button></div>
-  <div class=center id=clock></div><p class=muted>${manual?'Chỉ lưu phần viết khi bạn chọn lưu vào sổ.':'Bài tự chuyển bước theo thời gian.'}</p>`
+  el('layer').innerHTML=`<div class=row><button class=back onclick="exitSession()">${ic(8)} Rời bài</button>
+  <button class=chip onclick="toggleVoice()">${d.voice?'Tắt lời dẫn':'Bật lời dẫn'}</button></div>
+  <div class=center><h2>${p.title}</h2>${illustration(p.kind,i,p.steps.length)}</div>
+  <div class=instruction>
+    <div class=row><small class=eyebrow>Bước ${i+1} / ${p.steps.length}</small><small id=clock></small></div>
+    <progress id=bar max="1"></progress>
+    <p class=guide aria-live=polite>${p.steps[i]}</p>
+  </div>
+  ${manual?'<label for=answer>Ghi lại suy nghĩ của bạn</label><textarea id=answer maxlength=50000 placeholder="Bạn có thể bỏ qua phần này…" oninput="session.answers[session.i]=this.value"></textarea>':''}
+  <p class=muted>${manual?'Khi kết thúc, bạn có thể chọn lưu phần viết vào sổ tay.':'Bài tập sẽ tự chuyển bước. Bạn có thể dừng lại bất cứ lúc nào.'}</p>
+  <footer class="actions controls"><button class=outline onclick="jump(-1)" ${i?'':'disabled'}>Trước</button>
+  <button class=outline id=hold onclick="pauseSession()">Dừng</button>
+  <button class=pill onclick="jump(1)">${last?'Hoàn tất':'Tiếp'}</button></footer>`
   if(el('answer'))el('answer').value=answers[i]||''
   el('layer').scrollTop=0
   if(d.voice&&session.running)narrate(p.steps[i])
@@ -154,7 +160,7 @@ function finishPractice(){
   s.finished=true;s.running=false;clearInterval(s.interval);silence();bell();lease?.release()
   record(s.p.id)
   const days=d.days.length
-  el('layer').innerHTML='<div class=center><br><h2>Đã tưới cây hôm nay</h2>'+illustration('heart',0,1)+'<p>'+days+' ngày thực hành · '+growth(days).label+'</p></div><label>Điều gì bạn muốn nhớ?</label><textarea id=reflection></textarea><button class="pill wide" onclick="savePractice()">Lưu vào sổ tay</button><button class=wide onclick="exitSession()">Trở về</button>'
+  el('layer').innerHTML='<div class=center><small class=eyebrow>Hoàn tất</small><h2>Đã tưới cây hôm nay</h2>'+illustration('heart',0,1)+'<p>'+days+' ngày thực hành · '+growth(days).label+'</p></div><label for=reflection>Điều gì bạn muốn nhớ?</label><textarea id=reflection placeholder="Một điều bạn vừa nhận ra…"></textarea><button class="pill wide" onclick="savePractice()">Lưu vào sổ tay</button><button class=wide onclick="exitSession()">Trở về</button>'
   el('layer').scrollTop=0
 }
 function savePractice(){

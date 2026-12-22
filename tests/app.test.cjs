@@ -48,7 +48,7 @@ test('all five tabs, plan, search, chapter navigation and garden art run',()=>{
   evaluate('for(let i=0;i<5;i++)go(i);plan();for(let i=0;i<9;i++){read(i);doneReading()}')
   evaluate('findText("dong cam")')
   assert.match(nodes.results.innerHTML,/đồng cảm/i)
-  evaluate('for(let i=1;i<6;i++)plantSlot(i);for(let i=0;i<6;i++)render(canvas,360,800,1,false,i,i);front(canvas,1,0,titles[0],false)')
+  evaluate('for(let i=1;i<6;i++)plantSlot(i);for(let i=0;i<6;i++)render(canvas,360,800,1,false,i,i)')
   assert.equal(evaluate('Object.keys(d.planted).length'),5)
 })
 test('43 sessions with manual and clock transitions, no double credit',()=>{
@@ -83,7 +83,7 @@ test('first reading, font choices and quizzes in every chapter',()=>{
   assert.equal(evaluate('weeks.length'),12)
   for(let j=0;j<9;j++){
     evaluate('read('+j+');answerQuiz(d.c,1-checks[d.c][3])')
-    assert.match(nodes.feedback.textContent,/Thử cân nhắc/)
+    assert.match(nodes.feedback.textContent,/Bạn thử nghĩ/)
     evaluate('answerQuiz(d.c,checks[d.c][3])')
     assert.match(nodes.feedback.textContent,/^Đúng hướng\. .{15}/)
     assert.ok(evaluate('practices.some(p=>p.chapter===d.c+1)'))
@@ -113,4 +113,18 @@ test('daily plan advances only once and does not suggest tomorrow as today',()=>
   evaluate('record(0);record(0);plan()')
   assert.match(ctx.app.innerHTML,/Ngày 1 · 2 phút · Đã tập/)
   assert.doesNotMatch(ctx.app.innerHTML,/Hôm nay/)
+})
+test('all existing paragraph anchors survive the nine rewrites',()=>{
+  const {evaluate}=run()
+  assert.equal(evaluate('openings.length'),9)
+  assert.equal(evaluate('lessons.flat().reduce((n,p)=>n+p.length-1,0)'),83)
+  assert.ok(evaluate('lessons.every(ch=>ch.every((p,i)=>p.length===(i===ch.length-2?2:3)))'))
+  for(let i=0;i<9;i++){
+    assert.ok(evaluate('read('+i+');app.innerHTML.includes(openings[d.c])'))
+    assert.ok(evaluate('app.innerHTML.indexOf("</article>")<app.innerHTML.indexOf("id=quiz")&&app.innerHTML.indexOf("id=quiz")<app.innerHTML.indexOf("id=related")'))
+  }
+})
+test('service worker and offline assets are built',()=>{
+  new Function(fs.readFileSync('dist/sw.js','utf8'))
+  for(const name of ['icon.svg','index.html','manifest.webmanifest'])assert.ok(fs.existsSync('dist/'+name))
 })
