@@ -218,7 +218,7 @@ header .brand span{display:grid;place-items:center;background:var(--tint);width:
 header .brand svg{width:27px;height:27px}
 main>.bookQuote{margin:8px auto 21px}
 .hero{padding:clamp(19px,5.4vw,29px);border-radius:26px;box-shadow:0 6px 14px #24351d0a;position:relative}
-.hero canvas{width:100%;height:100%;object-fit:fill;inset:0}
+.hero canvas{width:100%;height:100%;object-fit:fill;inset:0;z-index:-2}
 .hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(100deg,#fffaeaf5 0%,#fff6dedb 29%,#fff4d800 64%)}
 .hero[data-phase="3"]:before{background:linear-gradient(100deg,#132747fa,#28375cea 32%,#28375c00 68%)}
 .hero[data-phase="3"] :is(h1,p,small){color:#fff6dc}
@@ -302,7 +302,6 @@ body.dark #privacy::backdrop{background:#10251f}
  #sheet{padding-inline:15px}
 }
 @media(min-width:540px){
- .hero{min-height:288px}
- .hero canvas{object-fit:cover;object-position:center 45%}
+ .hero{min-height:312px;display:flex;align-items:center}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}

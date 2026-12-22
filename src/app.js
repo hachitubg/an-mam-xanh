@@ -53,9 +53,9 @@ function animateMascot(){
     if(!cv.isConnected)return
     c.setTransform(2,0,0,2,0,0)
     landscape(c,420,255,t/1000,conditions(),true)
-    c.save();c.translate(316,141)
+    c.save();c.translate(318,135)
     const bounce=!lowMotion()&&t<delightedUntil?Math.sin(t/110)*.04:0
-    c.scale(.74+bounce,.74-bounce);render(c,360,795,t/1000,false);c.restore()
+    c.scale(.74+bounce,.71-bounce);render(c,360,795,t/1000,false);c.restore()
     if(!lowMotion())setTimeout(()=>requestAnimationFrame(frame),55)
   }
   frame(0)

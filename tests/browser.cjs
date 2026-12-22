@@ -29,6 +29,10 @@ window.addEventListener('error',e=>report.error=e.message)
   firebaseClient={signOut:async()=>{},signIn:async()=>({uid:'tester',email:'test@example.test',raw:null,write:async()=>{}})}
   go(4);await loginGoogle()
   check(!gate.open&&el('note'),'resume after login')
+  // Chromium virtual time advances past native PBKDF2 work. Exercise the
+  // dialog here and the same submit flow with real Web Crypto in app.test.cjs.
+  const nativeDigest=pinDigest
+  pinDigest=async pin=>Array.from(pin,Number)
   showAccount();pinDialog(1)
   el('pinInput').value='162534';el('pinRepeat').value='123456'
   await submitPin(1)
@@ -51,6 +55,7 @@ window.addEventListener('error',e=>report.error=e.message)
   firebaseClient.verify=async uid=>check(uid==='tester','account verification')
   await recoverPin()
   check(!el('privacy').open&&!pinSetup()&&el('note').value==='writing','reset pin')
+  pinDigest=nativeDigest
   addNote('private');deleteNote(0)
   check(el('note').value==='writing','preserve draft when deleting')
   window.confirm=()=>false;logout()

@@ -333,3 +333,20 @@ test('browser-only settings and mood records survive validation without persisti
   assert.ok(evaluate('const prefs=guestState();prefs.volume===0&&prefs.ambience===2&&prefs.rate===.72&&!prefs.notes.length&&!prefs.goal'))
   assert.doesNotMatch(evaluate('storage.anPreferences'),/journal|feelings|events/)
 })
+
+test('real Web Crypto PIN setup, failed unlock, successful unlock, removal',async()=>{
+  const {evaluate,ctx}=run()
+  ctx.crypto=require('node:crypto').webcrypto
+  evaluate('memoryOnly=false;pinDialog(1);el("pinInput").value=el("pinRepeat").value="159723"')
+  await evaluate('submitPin(1)')
+  assert.ok(evaluate('pinSetup()&&!el("privacy").open'))
+  evaluate('lockNow();el("pinInput").value="000000"')
+  await evaluate('submitPin(0)')
+  assert.ok(evaluate('el("privacy").open&&!el("pinInput").value'))
+  evaluate('el("pinInput").value="159723"')
+  await evaluate('submitPin(0)')
+  assert.ok(evaluate('!el("privacy").open&&pinSetup()'))
+  evaluate('pinDialog(2)')
+  await evaluate('submitPin(2)')
+  assert.ok(evaluate('!el("privacy").open&&!pinSetup()'))
+})
