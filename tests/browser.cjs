@@ -2,7 +2,7 @@ const fs=require('node:fs'),{execFileSync}=require('node:child_process')
 const src=fs.readFileSync('dist/An.html','utf8')
 const test=`
 const report=window.parent.document.documentElement.dataset
-window.addEventListener('error',e=>report.error=e.message)
+window.addEventListener('error',e=>report.error=e.message+' at '+e.lineno)
 ;(async()=>{
   const check=(a,m)=>{if(!a)throw Error(m)}
   const fit=name=>check(document.documentElement.scrollWidth<=innerWidth+1,'overflow '+name)
@@ -104,6 +104,11 @@ window.addEventListener('error',e=>report.error=e.message)
   check(tab===0&&trail[0]==='s3','open bookmark')
   keepMoment('s3','kept');keepMoment('s3','hearts')
   check(!d.kept.length&&!d.hearts.length,'remove bookmark')
+  enterMoment('l0-0')
+  check(drawer.open&&drawer.innerText.includes('Mở cả chương')&&tab===0,'read within feed')
+  closeSheet()
+  const testPoem='<div class=poem><p>Dòng một<br>Dòng hai<br>Dòng ba<br>Dòng bốn<sup>note</sup></p></div>'
+  check(poemLines(testPoem).split(String.fromCharCode(10)).length===4&&!poemLines(testPoem).includes('note'),'poem extraction')
   resetTrail()
   go(1);askMood()
   const clock=Date.now
@@ -245,7 +250,7 @@ window.addEventListener('error',e=>report.error=e.message)
   check(doc.querySelector('#setup p').getBoundingClientRect().height>20,'hidden instructions')
   check(doc.documentElement.scrollWidth<=innerWidth+1,'breath overflow')
   report.result='passed'
-})().catch(e=>report.error=e.message)
+})().catch(e=>report.error=e.message+' at '+e.lineno)
 `
 const page=src.replace('</script>',()=>test+'</script>').replaceAll('&','&amp;').replaceAll('"','&quot;')
 const file='dist/check.html'

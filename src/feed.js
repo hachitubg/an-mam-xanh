@@ -1,5 +1,6 @@
 // Stable ids only. The mood and the current position live in this tab.
 let trail=[],place=0,feeling=-1,batch=0,feedMode='all'
+const trailSeed=Math.floor(Math.random()*10000)
 const storeKeys=['hearts','kept']
 const sparks=[
   ['Nơi bàn chân chạm đất','Tâm trí vừa đi xa một chút? Thử tìm một điểm dưới gót chân. Chạm nhẹ xuống sàn, rồi thả ra. Bạn đã trở về.','Điều gì vừa kéo sự chú ý của bạn đi?'],
@@ -36,7 +37,7 @@ function momentCards(){
   })
   poetry.forEach(([name,author,body],i)=>cards.push(['w'+i,'Thơ Việt · '+author,name,body,'Đọc bài thơ','poem',i]))
   lessons.forEach((sections,j)=>sections.forEach(([title,para],k)=>{
-    const line=para.match(/^.{40,126}?[.!?](?= |$)/u)?.[0]||openings[j]
+    const line=para.length<=132?para:(para.match(/^.{32,128}?[.!?](?= |$)/u)?.[0]||para.slice(0,114).replace(/\s+\S*$/u,'')+'…')
     cards.push(['l'+j+'-'+k,'Đọc ngắn · Chương '+(j+1),title,line,'Đọc tiếp','read',j,k])
   }))
   practices.slice(1).forEach(p=>cards.push(['p'+p.id,kinds[p.kind],p.title,p.goal,'Vào bài tập','practice',p.id]))
@@ -45,7 +46,7 @@ function momentCards(){
 }
 const feedCards=momentCards()
 const modes={all:'Dành cho bạn',practice:'Thiền',read:'Đọc ngắn',write:'Chiêm nghiệm',poem:'Thơ Việt'}
-function orderMoments(round=0,mode=feedMode,m=feeling,seed=new Date().getDate()){
+function orderMoments(round=0,mode=feedMode,m=feeling,seed=trailSeed){
   const base=seed+round*7
   const choose=(prefix,index)=>prefix+((index+12)%12)
   const readAt=(j)=>'l'+j+'-'+(base%lessons[j].length)
@@ -124,6 +125,8 @@ function mountTrail(){
   const align=()=>{root.scrollTop=root.children[place].offsetTop}
   align()
   function update(){
+    // A queued scroll event can fire after opening another tab.
+    if(!root.isConnected||root!==el('stream'))return
     let i=0
     for(const child of root.children)if(child.offsetTop<=root.scrollTop+root.clientHeight*.5)i++;else break
     place=Math.max(0,i-1)
@@ -169,11 +172,14 @@ function enterMoment(id){
   if(c.kind==='sound')return soundSheet()
   if(c.kind==='write')return moodJournal(feeling,c.title)
   if(c.kind==='poem')return openPoem(c.n)
-  read(c.n,false,c.k)
-  const back=app.querySelector?.('header .back')
-  if(back){back.innerHTML=ic(8)+'Khám phá';back.onclick=()=>go(0)}
+  const [title,...ps]=lessons[c.n][c.k]
+  const exercises=practices.filter(p=>p.chapter===c.n+1)
+  const p=exercises[c.k%exercises.length]
+  sheet(esc(title),`<small>Chương ${c.n+1} · Sổ học của An</small>
+    <div class=poemBody>${ps.map(esc).join('\n\n')}</div>
+    <button class="pill wide" onclick="closeSheet();play(${p.id},0,feeling)">${ic(9,true)} ${p.title} · ${p.min} phút</button>
+    <button class=wide onclick="closeSheet();read(${c.n},false,${c.k})">${ic(1)} Mở cả chương</button>`)
 }
-
 function savedTray(key='kept'){
   if(!account)return requireAccount('Thư viện của bạn',()=>{go(1);savedTray(key)})
   const saved=d[key].map(id=>feedCards.get(id)).filter(Boolean)

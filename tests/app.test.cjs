@@ -376,3 +376,10 @@ test('poetry requests include only public title and MediaWiki parameters',()=>{
  assert.equal(url.searchParams.get('page'),'Nhàn')
  assert.deepEqual([...url.searchParams.keys()],['action','prop','format','formatversion','origin','page'])
 })
+
+test('garden seeds can all be earned by meditation alone, including breaks',()=>{
+ const {evaluate}=run()
+ assert.equal(evaluate('earnedSeeds({read:[],days:Array(2)})'),0)
+ assert.equal(evaluate('earnedSeeds({read:[],days:Array(15)})'),5)
+ assert.equal(evaluate('earnedSeeds({read:[1,3],days:Array(3)})'),3)
+})

@@ -33,12 +33,15 @@ function record(id,seconds=0){
   save()
 }
 function plantDays(k){return k?d.planted[k]?.length||0:d.days.length}
+function earnedSeeds(state){
+  return Math.min(plants.length-1,state.read.length+Math.floor(state.days.length/3))
+}
 function plantSlot(k){
   if(!account)return go(3)
   delightedUntil=performance.now()+2500
   selected=k
   if(k&&!d.planted[k]){
-    if(d.read.length<Object.keys(d.planted).length+1){selected=0;go(3);notify('Đánh dấu đọc xong một chương mới để nhận hạt giống.');return}
+    if(earnedSeeds(d)<Object.keys(d.planted).length+1){selected=0;go(3);notify('Tập đủ ba ngày hoặc đọc xong một chương để nhận thêm hạt.');return}
     d.planted[k]=[];save()
   }
   go(3)
@@ -71,8 +74,8 @@ function gardenCard(){
   if(!account)return ""
   let k=selected, days=plantDays(k),[name,skill,id]=plants[k]
   let {label,next}=growth(days),planted=!k||d.planted[k]
-  return `<small class=eyebrow>Góc bình yên</small><h1>Khu vườn nội tâm</h1><p class=muted>${d.days.length} ngày thực hành · ${d.done.length} buổi · ${Math.max(0,d.read.length-Object.keys(d.planted).length)} hạt</p>
-  <div class=row><button class=chip onclick="weatherSheet()" data-sky>${skyLabel()}</button><button class=chip onclick="weatherSheet()">Đổi cảnh</button></div>
+  return `<small class=eyebrow>Góc bình yên</small><h1>Khu vườn nội tâm</h1><p class=muted>${d.days.length} ngày thực hành · ${d.done.length} buổi · ${Math.max(0,earnedSeeds(d)-Object.keys(d.planted).length)} hạt</p>
+  <div class=row><button class=chip onclick="weatherSheet()" data-sky>${skyLabel()}</button><button class=chip onclick="greetPlant()">Chào Mầm Xanh</button></div>
   <div class=plot><canvas id=field width=720 height=760></canvas>
   ${positions.map(([x,y,s],i)=>'<button aria-label="'+plants[i][0]+'" onclick="plantSlot('+i+')" style="left:'+x/3.6+'%;top:'+(y-s*60)/3.8+'%"></button>').join('')}</div>
   <div class=card><div class=row><h2>${name}</h2><span class=badge>${planted?label:'Chưa trồng'}</span></div>
@@ -80,7 +83,7 @@ function gardenCard(){
   <p>${next?'Còn '+(next-days)+' ngày tập để đạt mốc '+growth(next).label+'.':'Hoa đã nở. Hãy tiếp tục chăm cây theo nhịp riêng.'}</p>
   <button class="pill wide" onclick="play(${id},3)">Thiền để tưới cây</button></div>
   ${recapButton()}
-  <details><summary>Chăm vườn như thế nào?</summary><p>Chạm vào dấu cộng để trồng cây. Mỗi chương đánh dấu đọc xong tặng một hạt giống. Mầm Xanh nhận nước từ mọi buổi tập. Cây phụ nhận nước khi đang được chọn hoặc khi bạn tập bài của cây ấy. Mỗi ngày tính một lần, nghỉ tập vẫn giữ nguyên.</p>
+  <details><summary>Chăm vườn như thế nào?</summary><p>Chạm vào dấu cộng để trồng cây. Cứ ba ngày có tập, bạn nhận một hạt mà không cần tập liên tiếp. Đọc xong một chương cũng nhận một hạt. Vườn có năm chỗ trồng. Mầm Xanh nhận nước từ mọi buổi tập. Cây phụ nhận nước khi đang được chọn hoặc khi bạn tập bài của cây ấy. Mỗi ngày tính một lần, nghỉ tập vẫn giữ nguyên.</p>
   ${plants.map(([v,skill],i)=>list(v,skill,'plantSlot('+i+')')).join('')}
   <p>${stages.map((s,j)=>s+' · '+thresholds[j]+' ngày').join('<br>')}</p></details>
   <button class="chip wide" onclick="plan()">Hành trình 12 tuần</button>`
