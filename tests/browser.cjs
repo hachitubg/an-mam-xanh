@@ -11,6 +11,7 @@ window.addEventListener('error',e=>report.error=e.message+' at '+e.lineno)
   d.bell=false;d.still=true
   window.confirm=()=>true
   const welcome=el('welcome')
+  window.fetch=async()=>{throw Error('offline')}
   const stream=el('stream')
   check(stream&&!welcome.open&&stream.children.length===11,'start directly in feed')
   check(stream.scrollWidth<=innerWidth+1&&stream.firstElementChild.offsetHeight===innerHeight,'feed size')
@@ -127,6 +128,22 @@ window.addEventListener('error',e=>report.error=e.message+' at '+e.lineno)
   drawer.querySelector('.pill').click()
   check(welcome.open&&welcome.textContent.includes(wisdomIndex.get('saying-tam').question),'reflection from saying')
   closeWelcome()
+  const openSample={page:77,rev:101,title:'Hạnh phúc',line:'Mỗi lần trở về với hơi thở, ta lại có một dịp để bắt đầu.'}
+  installOpen('words',[openSample],Date.now())
+  installOpen('tales',[{page:42,title:'Bài đọc thử'}],Date.now())
+  openMenu()
+  check(drawer.innerText.includes('Câu hay')&&drawer.scrollWidth<=innerWidth,'open shelf')
+  drawer.querySelector('[data-source=words]').click()
+  check(feedMode==='words'&&trail.length===1,'open quote')
+  enterMoment(trail[0])
+  check(drawer.querySelector('a').href.endsWith('oldid=101'),'quote revision')
+  closeSheet()
+  startTrail('tales')
+  const specimen='<div class="mw-parser-output"><table><tr><td><p>external</p></td></tr></table><p>'+openSample.line+'<br>Hãy thử thêm một lần nữa.<sup>note</sup></p></div>'
+  window.fetch=async()=>({ok:true,json:async()=>({parse:{pageid:42,title:'Bài đọc thử',text:specimen}})})
+  await readOpen('ws42')
+  check(el('taleBody').textContent.includes('thử thêm')&&!/note|external/.test(el('taleBody').textContent),'extract fable')
+  closeSheet()
   const testPoem='<div class=poem><p>Dòng một<br>Dòng hai<br>Dòng ba<br>Dòng bốn<sup>note</sup></p></div>'
   check(poemLines(testPoem).split(String.fromCharCode(10)).length===4&&!poemLines(testPoem).includes('note'),'poem extraction')
   resetTrail()

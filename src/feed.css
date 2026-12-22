@@ -210,3 +210,12 @@ body:not(.discover) .accountBar{border-radius:20px}
  .excerpt .verse h1,.essay .verse h1{font-size:1.68rem}
  .saying .verse h1.long{font-size:1.38rem}
 }
+
+.openShelf{margin-bottom:12px}
+#openStatus .list{margin-bottom:10px}
+.openShelf small,#openStatus small{display:block;font-size:.9rem;margin-top:4px}
+.openWords .verse h1,.openTales .verse h1,#taleBody{overflow-wrap:anywhere}
+@media(max-width:364px),(max-height:705px){
+ .openWords .verse h1.long{font-size:1.25rem}
+ .openTales .verse h1.long{font-size:1.42rem}
+}

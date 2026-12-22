@@ -19,6 +19,7 @@ let storage={},memoryOnly=true
 try{
   if(window.localStorage){storage=window.localStorage;memoryOnly=false}
 }catch{}
+restoreOpen()
 const sizes=[17,18,20,22,24]
 let d=guestState(),tab=0,timer
 const save=persist
@@ -90,7 +91,7 @@ function loadState(raw){
   const days=a=>[...new Set(strings(a).filter(v=>/^\d{4}-\d{1,2}-\d{1,2}$/.test(v)))]
   const planted={}
   for(let j=1;j<6;j++)if(Array.isArray(obj?.planted?.[j]))planted[j]=days(obj.planted[j])
-  return {...extraState(obj),...Object.fromEntries(storeKeys.map(key=>[key,[...new Set(strings(obj?.[key]).filter(id=>feedCards.has(id)&&id!=='pause'))]])),c:ints([obj?.c],9)[0]??0,mark:ints(obj?.mark,9),notes:strings(obj?.notes),done:ints(obj?.done,45),size:sizes.includes(obj?.size)?obj.size:20,read:[...new Set(ints(obj?.read,9))],days:days(obj?.days),planted,
+  return {...extraState(obj),...Object.fromEntries(storeKeys.map(key=>[key,[...new Set(strings(obj?.[key]).filter(id=>(feedCards.has(id)||openID(id))&&id!=='pause'))]])),c:ints([obj?.c],9)[0]??0,mark:ints(obj?.mark,9),notes:strings(obj?.notes),done:ints(obj?.done,45),size:sizes.includes(obj?.size)?obj.size:20,read:[...new Set(ints(obj?.read,9))],days:days(obj?.days),planted,
   highlights:strings(obj?.highlights),y:Number.isFinite(obj?.y)?obj.y:0,dark:!!obj?.dark,still:!!obj?.still,voice:!!obj?.voice,bell:obj?.bell!==false,planDay:Math.min(days(obj?.days).length,84)}
 }
 let noticeTimer

@@ -413,3 +413,49 @@ test('favorite and saved entries survive reload while old bookmarks still resolv
   assert.ok(evaluate('const copy=loadState(privateData(d));copy.kept.length===3&&copy.hearts[0]==="saying-tam"&&copy.kept.every(id=>feedCards.has(id))'))
   assert.doesNotMatch(evaluate('storage.anPreferences'),/essay-map|saying-tam|excerpt-page/)
 })
+
+const publicLine='Một giây đủ để nhận ra mình vừa đi xa.'
+function mockWiki(text){
+ return {query:{pages:[{pageid:1,title:'Hạnh phúc',revisions:[{revid:7,slots:{main:{content:text}}}]}]}}
+}
+test('remote text is limited to plain lines, deduplicated, and attributed to a revision',()=>{
+ const {evaluate,ctx}=run(false)
+ ctx.pages=mockWiki('* '+publicLine+'\n** Người được gán tên\n* '+publicLine+'\n* <a>Liên kết không đáng tin cậy</a>\n* https://example.net/khong-doc\n== Xem thêm ==\n* Một trang khác có thể được liên kết.').query.pages
+ assert.equal(evaluate("wikiWords(pages).length"),1)
+ assert.equal(evaluate("openCard('words',wikiWords(pages)[0]).rev"),7)
+ assert.equal(evaluate("openCard('tales',{title:'<img src=x>',page:12})"),undefined)
+ assert.ok(evaluate("!openID('ws1\\'')&&!openID('wq1-1<p>')&&!openID('ws-1')"))
+})
+test('one request per public API per day, independent of journal and mood, with offline fallback',async()=>{
+ const {evaluate,ctx}=run()
+ const calls=[]
+ Object.assign(ctx,{AbortController,clearTimeout,fetch:async(url,options)=>{
+   calls.push({url,options})
+   const query={categorymembers:[{ns:0,title:'Câu chuyện nhỏ',pageid:4}]}
+   return {ok:true,json:async()=>url.includes('wikiquote')?mockWiki('* '+publicLine):{query}}
+ }})
+ evaluate('feeling=3;addNote("personal")')
+ await evaluate('Promise.all([checkOpen(),checkOpen()])')
+ await evaluate('checkOpen()')
+ assert.equal(calls.length,2)
+ for(const {url,options} of calls){
+   assert.equal(options.credentials,'omit')
+   assert.equal(options.referrerPolicy,'no-referrer')
+   assert.doesNotMatch(decodeURIComponent(url),/personal|Bực bội|example.test/)
+   assert.ok(['vi.wikiquote.org','vi.wikisource.org'].includes(new URL(url).hostname))
+ }
+ assert.ok(evaluate("openPools.words.length===1&&openPools.tales[0]==='ws4'"))
+ assert.ok(evaluate("!JSON.stringify(privateData(d)).includes('Câu chuyện nhỏ')"))
+ ctx.fetch=async()=>{throw Error('network')}
+ await evaluate("openTimes.words-=openDay;openAttempts.words-=openDay;checkOpen()")
+ assert.ok(evaluate("openErrors.words&&!openErrors.tales&&openPools.words.length===1"))
+ assert.ok(evaluate("openPools.words=[];restoreOpen();openPools.words.length===1"))
+})
+test('new catalog updates without code changes and does not erase saved IDs when offline',()=>{
+ const {evaluate}=run()
+ assert.equal(evaluate("loadState(JSON.stringify({kept:['ws4','wq1-4p','ws-1']})).kept.join()"),'ws4,wq1-4p')
+ evaluate("installOpen('tales',Array.from({length:24},(_,i)=>({title:'Truyện số '+i,page:i+1})),Date.now())")
+ assert.equal(evaluate("new Set([...openBatch('tales',0),...openBatch('tales',1)]).size"),21)
+ assert.ok(evaluate("orderMoments(0,'all',1)[0]==='s1'&&orderMoments(0,'all',1)[8].startsWith('ws')"))
+ assert.ok(evaluate("installOpen('tales',[{title:'Truyện mới',page:123}],Date.now());openBatch('tales',0).join()==='ws123'"))
+})
