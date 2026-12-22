@@ -7,18 +7,31 @@ Sổ học và thực hành thiền tiếng Việt dành cho điện thoại. N�
 - Dựng bằng Node.js 22 trở lên với `node build.cjs`. Không cần cài thư viện.
 - Mở `dist/An.html` trong trình duyệt cho phép chạy JavaScript. Tệp này có sẵn chữ, phông và hình minh họa. Trên Android, tải xuống rồi mở bằng Chrome. Một số trình xem tệp chỉ hiển thị trang tĩnh.
 - Để thử bản web, phục vụ thư mục `dist` bằng máy chủ tĩnh cục bộ, ví dụ `python3 -m http.server 8080 --directory dist --bind 127.0.0.1` rồi mở http://localhost:8080/. Bản này có manifest và bộ nhớ đệm ngoại tuyến khi chạy trên localhost hoặc HTTPS. Cần tải xong lần đầu. Không có bước tự động xuất bản.
-- Lúc mở trang, bạn có thể chọn một trong sáu cảm xúc, thử bài khác, viết ngay hoặc để sau. Mở lại lời hỏi thăm bằng **Hôm nay bạn thấy thế nào?** ở trang chủ. Tùy chọn **Hôm nay đừng hỏi lại** chỉ lưu ngày trên trình duyệt.
+- Lúc mở trang, bạn có thể chọn một trong sáu cảm xúc, thử bài khác, đăng nhập để viết hoặc để sau. Mở lại lời hỏi thăm bằng **Hôm nay bạn thấy thế nào?** ở trang chủ. Tùy chọn **Hôm nay đừng hỏi lại** chỉ lưu ngày trên trình duyệt.
 - Mỗi bài có mục tiêu, lời dẫn cụ thể và một câu hỏi kết thúc riêng. Trong **Nhận ra xao nhãng**, nút **Mình vừa xao nhãng** tạm dừng đồng hồ để bạn chọn tình huống và làm theo gợi ý. Trở lại bài giữ nguyên bước và trạng thái tạm dừng trước đó.
-- Bạn có thể lưu cảm xúc trước và sau khi tập, câu trả lời cùng ghi chú vào sổ tay hoặc khép lại mà không lưu. Khi hoàn thành bài, lịch sử tập và ngày tưới cây vẫn được cập nhật.
+- Bạn có thể lưu cảm xúc trước và sau khi tập, câu trả lời cùng ghi chú vào sổ tay hoặc khép lại mà không lưu. Khi đăng nhập, lịch sử tập và ngày tưới cây được cập nhật khi hoàn tất bài.
 - Nhấn **Bắt đầu** trên trang chủ để thở tự nhiên hai phút. Trong **Thực hành → Hơi thở và cánh bướm**, chọn thở tự nhiên hoặc nhịp 4 giây vào, 6 giây ra. Hãy chọn nhịp thoải mái và dừng nếu khó chịu. Chạm màn hình để hiện nút tạm dừng.
 - **Đọc sách** có 46 mục, tìm kiếm không dấu, cỡ chữ, đánh dấu, tô sáng, ghi chú, đọc thành tiếng và 9 câu hỏi tình huống có giải thích. **Thực hành** có 45 bài trong 10 nhóm và lịch gợi ý 12 tuần. Có thể tự chuyển bước, viết hoặc tập theo thời gian. Lời dẫn chữ luôn dùng được. Âm thanh, giọng tiếng Việt, toàn màn hình và giữ màn hình sáng phụ thuộc thiết bị, trình duyệt và quyền.
-- Đọc xong một chương để nhận hạt. Chạm dấu cộng trong **Khu vườn** để trồng thêm tối đa năm cây bên cạnh Mầm Xanh. Mỗi ngày địa phương có buổi hoàn tất tính một lần. Sáu giai đoạn bắt đầu ở mốc 0, 3, 7, 14, 30 và 60 ngày. Nghỉ một ngày vẫn giữ tiến độ.
+- Sau khi đăng nhập, đánh dấu đọc xong một chương để nhận hạt. Chạm dấu cộng trong **Khu vườn** để trồng thêm tối đa năm cây bên cạnh Mầm Xanh. Mỗi ngày địa phương có buổi hoàn tất tính một lần. Sáu giai đoạn bắt đầu ở mốc 0, 3, 7, 14, 30 và 60 ngày. Nghỉ một ngày vẫn giữ tiến độ.
 
 ## Sổ tay và quyền riêng tư
 
-An không có tài khoản, máy chủ nhận ghi chú hoặc đồng bộ đám mây. Phần viết trong bài tập chỉ vào sổ khi bạn chọn lưu. Đọc thành tiếng dùng chức năng giọng nói của trình duyệt cho bài học và lời hướng dẫn. Nhật ký không được gửi đi.
+Bạn có thể đọc, nghe và thực hành khi chưa đăng nhập. Ghi chú, đánh dấu, tô sáng và chăm vườn yêu cầu tài khoản Google. Sau khi hoàn tất một buổi tập với tư cách khách, bạn có thể đăng nhập để ghi nhận buổi đó hoặc rời đi mà không lưu.
 
-Tiến độ và nhật ký dùng localStorage nếu được phép. Chế độ riêng tư, xóa dữ liệu trình duyệt, mở tệp từ đường dẫn khác hoặc chuyển giữa bản tệp và bản web có thể khiến dữ liệu cũ không còn hiện. Trước khi chuyển máy hay nâng cấp, chọn **Sổ tay → Lưu bản sao**. Giữ tệp JSON ở nơi riêng tư vì nội dung chưa mã hóa. **Khôi phục** sẽ hỏi trước khi thay thế dữ liệu hiện tại. Phiên bản cũ thiếu ngày tập vẫn giữ lịch sử buổi tập nhưng không suy ra được ngày.
+Google xác thực qua Firebase Authentication. Phiên đăng nhập nằm trong bộ nhớ của trang. Đăng xuất, đóng hoặc tải lại trang sẽ kết thúc phiên. Firestore Lite đọc dữ liệu khi đăng nhập. Đăng nhập lại để tải thay đổi từ thiết bị khác. Mỗi lần lưu dùng giao dịch kiểm tra phiên bản để tránh ghi đè dữ liệu mới hơn. Nếu thấy cảnh báo chưa đồng bộ, hãy thử lại hoặc tải bản sao trước khi rời trang.
+
+Firestore lưu ghi chú, ngày tập, bài đã hoàn thành, chương đã đọc, cây, đánh dấu và tô sáng theo UID. Chỉ gửi câu trả lời và cảm xúc khi chủ động lưu ghi chú. Quy tắc chặn khách và tài khoản khác. Quản trị viên dự án có quyền quản lý dữ liệu. Nội dung và tệp sao lưu chưa mã hóa đầu cuối. Chế độ sáng tối, cỡ chữ, vị trí đọc, âm thanh và tùy chọn lời hỏi thăm ở trên trình duyệt.
+
+Dữ liệu từ phiên bản cũ trong `anBook` vẫn nằm nguyên trên máy. Không có thông tin chứng minh dữ liệu đó thuộc về tài khoản Google nào. Trước khi nâng cấp, hãy chọn **Sổ tay → Lưu bản sao** trên trình duyệt cũ. Sau khi đăng nhập, chọn **Sổ tay → Khôi phục**, kiểm tra địa chỉ email và xác nhận. Thao tác này thay dữ liệu đang có trong tài khoản. Giữ tệp JSON riêng tư.
+
+## Cấu hình Firebase trước khi phát hành
+
+1. Dùng dự án Firebase riêng cho An, gói Spark, không liên kết thanh toán. Đăng ký ứng dụng web. Bật phương thức Google trong Authentication và thêm tên miền thực của An vào Authorized domains.
+2. Tạo Cloud Firestore mặc định trong chế độ production. Áp dụng `firestore.rules` từ kho mã. Kiểm tra quy tắc trên emulator bằng job firestore. Không áp dụng các quy tắc này lên dự án dùng chung.
+3. Đặt biến môi trường dựng `AN_FIREBASE_WEB` là JSON chỉ gồm bốn trường web công khai `apiKey`, `projectId`, `authDomain` và `appId`. Không đưa khóa tài khoản dịch vụ hoặc OAuth client secret vào ứng dụng. Dựng bằng `node build.cjs`. Khi thiếu cấu hình, phần riêng tư bị khóa. Không xuất bản bản dựng đó thay bản đang dùng.
+4. Kiểm tra đăng nhập thật trên tên miền đã khai báo bằng hai tài khoản thử, lưu và đăng xuất, đọc lại trên thiết bị thứ hai, kiểm tra chuyển tài khoản trước khi phát hành. Không chuyển ghi chú thật vào môi trường thử.
+
+Mỗi hồ sơ dùng `members/{uid}` cho phiên bản và số phần, cùng `members/{uid}/parts/{index}` cho nội dung UTF-8 chia thành tối đa 12 phần, mỗi phần 600.000 byte. Nếu vượt giới hạn, bản cũ vẫn còn và giao diện báo lỗi. Đây là đồng bộ theo lần đăng nhập và lần ghi, chưa có cập nhật trực tiếp giữa hai phiên đang mở.
 
 ## Kiểm thử
 

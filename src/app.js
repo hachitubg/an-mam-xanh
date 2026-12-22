@@ -18,7 +18,7 @@ try{
   if(window.localStorage){storage=window.localStorage;memoryOnly=false}
 }catch{}
 const sizes=[17,18,20,22,24]
-let d=loadState(storage.anPreferences),tab=0,timer
+let d=guestState(),tab=0,timer
 const save=persist
 const titles=['Trí tuệ cảm xúc','Hơi thở và sự chú ý','Chánh niệm mỗi ngày','Hiểu mình sâu hơn','Làm chủ cảm xúc','Động lực từ bên trong','Lắng nghe để đồng cảm','Lãnh đạo bằng lòng từ bi','Từ mình đến thế giới']
 function list(t,s,fn,i=7){

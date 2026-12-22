@@ -1,6 +1,8 @@
 // Only run against the local emulator. No credentials or real user data.
 import {initializeTestEnvironment,assertSucceeds,assertFails} from '@firebase/rules-unit-testing'
 import {readFileSync} from 'node:fs'
+import assert from 'node:assert/strict'
+import * as api from 'firebase/firestore'
 import {Bytes,getDoc,getDocs,collection,setDoc,deleteDoc,doc} from 'firebase/firestore'
 if(!process.env.FIRESTORE_EMULATOR_HOST)throw Error('Missing Firestore emulator')
 const env=await initializeTestEnvironment({projectId:'demo-an-mam-xanh',firestore:{rules:readFileSync('firestore.rules','utf8')}})
@@ -23,5 +25,18 @@ try{
     await assertFails(setDoc(doc(db,part),body))
     await assertFails(deleteDoc(doc(db,part)))
   }
+  const source=readFileSync('src/account.js','utf8')
+  const openVault=Function('return '+source.slice(source.indexOf('async function openVault('),source.indexOf('function requireAccount(')))()
+  const device1=await openVault(api,client('carol'),'carol')
+  const device2=await openVault(api,client('carol'),'carol')
+  const journal=JSON.stringify({notes:['🌱'.repeat(160000)],done:[0,1,39]})
+  await device1.write(journal)
+  const reopened=await openVault(api,client('carol'),'carol')
+  assert.equal(reopened.raw,journal)
+  await assert.rejects(device2.write(journal),/conflict/)
+  await reopened.write('{"notes":[],"done":[]}')
+  assert.equal((await getDoc(doc(client('carol'),'members/carol/parts/1'))).exists(),false)
+  await assertFails(openVault(api,client('bob'),'carol'))
+  console.log('PASS multi-document transactions, conflicts, deletion and second-device reload')
   console.log('PASS owner access, revision checks, unauthenticated, cross-account and non-Google denials')
 }finally{await env.cleanup()}

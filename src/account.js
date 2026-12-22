@@ -9,6 +9,9 @@ function settings(state){
   const {size,c,y,still,voice,bell,dark}=state
   return {size,c,y,still,voice,bell,dark}
 }
+function guestState(){
+  return Object.assign(loadState(null),settings(loadState(storage.anPreferences)))
+}
 function persist(){
   try{storage.anPreferences=JSON.stringify(settings(d))}catch{memoryOnly=true}
   if(account)queueSync(account)
@@ -169,7 +172,7 @@ function logout(){
   if(!account)return
   if((account.sending||account.saved!==privateData(d))&&!confirm('Có dữ liệu chưa đồng bộ. Đăng xuất sẽ bỏ phần này. Bạn vẫn muốn tiếp tục?'))return
   account=null
-  d=loadState(storage.anPreferences)
+  d=guestState()
   selected=0
   if(el('welcome').open){el('welcome').close();el('welcome').innerHTML=''}
   if(el('layer').open){el('layer').close();el('layer').innerHTML=''}
