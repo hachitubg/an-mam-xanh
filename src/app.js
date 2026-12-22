@@ -29,6 +29,7 @@ function list(t,s,fn,i=7){
 paths.push('M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0ZM16 8l-2.4 5.6L8 16l2.4-5.6Z',
 'M12 22V11Q1 12 2 4Q11 3 12 11M12 14Q12 4 22 3Q23 13 12 14',
 'M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0ZM8 14q4 5 8 0M9 9v1m6-1v1')
+paths.push('M4 12C4 8 6 5 10 4M4 12h6v7H4ZM14 12C14 8 16 5 20 4M14 12h6v7h-6Z')
 const tabs=['Khám phá','Thư viện','Thực hành','Khu vườn','Sổ tay']
 const tabIcons=[14,1,2,15,4]
 function show(html,t=tab,reading=false){

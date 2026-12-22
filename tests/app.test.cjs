@@ -383,3 +383,33 @@ test('garden seeds can all be earned by meditation alone, including breaks',()=>
  assert.equal(evaluate('earnedSeeds({read:[],days:Array(15)})'),5)
  assert.equal(evaluate('earnedSeeds({read:[1,3],days:Array(3)})'),3)
 })
+
+test('wisdom entries have stable ids, explicit sources and separate commentary',()=>{
+  const {evaluate}=run()
+  assert.equal(evaluate('wisdomIndex.size'),50)
+  assert.equal(evaluate('sayings.length+excerpts.length+essays.length'),50)
+  const data=JSON.parse(evaluate('JSON.stringify([...wisdomIndex.values()])'))
+  for(const c of data){
+    assert.ok(c.comment&&c.passage&&c.question.endsWith('?'))
+    assert.match(c.id,/^(essay|saying|excerpt)-[a-z]+$/)
+    if(c.kind==='essay')assert.ok(!c.url&&c.author==='An')
+    else{
+      assert.ok(c.book&&c.author&&c.part&&c.credit)
+      assert.equal(new URL(c.url).protocol,'https:')
+    }
+  }
+})
+test('each mood receives a relevant saying, reading and original reflection, also available separately',()=>{
+  const {evaluate}=run()
+  assert.ok(evaluate(`moods.every((_,m)=>Object.keys(wisdomKinds).every(kind=>{
+    const picked=orderMoments(0,'all',m,1).map(id=>wisdomIndex.get(id)).find(c=>c?.kind===kind)
+    const group=orderMoments(0,kind,-1,1)
+    return picked?.mood===m&&group.length===11&&group.slice(0,10).every(id=>wisdomIndex.get(id)?.kind===kind)
+  }))`))
+})
+test('favorite and saved entries survive reload while old bookmarks still resolve',()=>{
+  const {evaluate}=run()
+  evaluate('keepMoment("saying-tam","hearts");keepMoment("essay-map","kept");keepMoment("excerpt-page","kept");keepMoment("t0","kept")')
+  assert.ok(evaluate('const copy=loadState(privateData(d));copy.kept.length===3&&copy.hearts[0]==="saying-tam"&&copy.kept.every(id=>feedCards.has(id))'))
+  assert.doesNotMatch(evaluate('storage.anPreferences'),/essay-map|saying-tam|excerpt-page/)
+})

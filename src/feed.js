@@ -42,10 +42,14 @@ function momentCards(){
   }))
   practices.slice(1).forEach(p=>cards.push(['p'+p.id,kinds[p.kind],p.title,p.goal,'Vào bài tập','practice',p.id]))
   quotes.forEach(([line],i)=>cards.push(['t'+i,'Search Inside Yourself','“'+line+'”','Chade-Meng Tan · An dịch','Ngồi yên một lát','quick',0]))
+  for(const c of wisdomIndex.values()){
+    const label=wisdomKinds[c.kind]+(c.kind==='essay'?' · An viết':'')
+    cards.push([c.id,label,c.title,c.body,c.kind==='saying'?'Suy ngẫm':'Đọc tiếp',c.kind])
+  }
   return new Map(cards.map(([id,label,title,body,cta,kind,n,k])=>[id,{id,label,title,body,cta,kind,n,k}]))
 }
 const feedCards=momentCards()
-const modes={all:'Dành cho bạn',practice:'Thiền',read:'Đọc ngắn',write:'Chiêm nghiệm',poem:'Thơ Việt'}
+const modes={all:'Dành cho bạn',practice:'Thiền',...wisdomKinds,read:'Đọc ngắn',write:'Chiêm nghiệm',poem:'Thơ Việt'}
 function orderMoments(round=0,mode=feedMode,m=feeling,seed=trailSeed){
   const base=seed+round*7
   const choose=(prefix,index)=>prefix+((index+12)%12)
@@ -54,12 +58,18 @@ function orderMoments(round=0,mode=feedMode,m=feeling,seed=trailSeed){
   const slot=(i)=>lines[(base+i)%lines.length]
   const fresh=round===0,day=(base+8)%9
   const j=m<0?base%12:(m+round*2)%12
+  const saying=pickWisdom('saying',seed,round,m)
+  const excerpt=pickWisdom('excerpt',seed+1,round,m)
+  const essay=pickWisdom('essay',seed+2,round,m)
   const all=[
     fresh?(m<0?'start':'s'+m):slot(0),
-    m<0||!fresh?choose('s',base):'q'+m,
-    'mini',readAt(m<0||!fresh?day:[1,2,3,4,6,8][m]),'w'+(base%6),
-    choose('q',j+2),'p'+(m<0||!fresh?1+(base*3)%44:moods[m][2]),'night',
-    't'+(base%quotes.length),slot(6)
+    m>=0&&fresh?'q'+m:saying,
+    'mini',essay,excerpt,
+    m>=0&&fresh?saying:choose('q',j+2),
+    'p'+(m<0||!fresh?1+(base*3)%44:moods[m][2]),
+    base%2?'night':'w'+((seed+round)%6),
+    readAt(m<0||!fresh?day:[1,2,3,4,6,8][m]),
+    base%2?choose('s',base):'t'+(base%quotes.length)
   ]
   let ids=all
   if(mode!=='all'){
@@ -82,6 +92,7 @@ function resetTrail(){
   place=batch=0;feeling=-1;feedMode='all';trail=[]
 }
 function moreMoments(){
+  if(place<trail.length-1){stepFeed(1);return}
   if(feedMode==='poem')return startTrail()
   const next=orderMoments(++batch)
   if(next[0]===trail.at(-1))[next[0],next[1]]=[next[1],next[0]]
@@ -97,15 +108,18 @@ function feedChooser(){
 }
 function feedEntry(id,i){
   const c=feedCards.get(id),rest=id==='pause'
+  const extra=wisdomIndex.get(id)
+  const isText=extra||['read','poem','write'].includes(c.kind)
   const duration=c.kind==='practice'?practices[c.n].min+' phút':c.kind==='quick'?'30 giây':''
-  const icon={practice:10,quick:10,write:4,rest:11,read:1,poem:1}
-  return `<article class="moment ${id==='start'?'first':''}" aria-label="${esc(c.title)}" data-moment="${id}" ${i!==place?'inert':''}>
+  const icon={practice:10,quick:10,write:4,rest:11,read:1,poem:1,saying:17,excerpt:1,essay:11}
+  return `<article class="moment ${extra?c.kind:''} ${id==='start'?'first':''}" aria-label="${esc(c.title)}" data-moment="${id}" ${i!==place?'inert':''}>
   <div class=verse>
     <div class=kind>${c.kind==='sound'?soundIcon():ic(icon[c.kind])} ${c.label}${duration?'<i></i>'+duration:''}</div>
     <h1 class="${c.title.length>52?'long':c.title.length>29?'mid':''}">${c.id==='start'?'Thở cùng<br><em>Mầm Xanh</em>':esc(c.title)}</h1>
     <p>${esc(c.body)}</p>
+    ${extra?.kind==='excerpt'?`<small class=credit>${esc(extra.byline)}</small>`:''}
     <div class=responses>
-      <button class="pill begin" onclick="enterMoment('${id}')">${ic(c.kind==='write'?4:['read','poem'].includes(c.kind)?1:9,!['read','write','poem'].includes(c.kind))} ${c.cta}</button>
+      <button class="pill begin" onclick="enterMoment('${id}')">${ic(isText?c.kind==='write'?4:1:9,!isText)} ${c.cta}</button>
       ${rest?'<button class="outline" onclick="moreMoments()">Xem tiếp</button>':storeKeys.map((key,j)=>`<button class="round ${key}" data-set="${key}" aria-label="${j?'Lưu bài':'Yêu thích'}" aria-pressed="${d[key].includes(id)}" onclick="keepMoment('${id}','${key}')">${ic(j?6:12,d[key].includes(id))}</button>`).join('')}
     </div>
   </div></article>`
@@ -166,6 +180,7 @@ function keepMoment(id,key){
 }
 function enterMoment(id){
   const c=feedCards.get(id)
+  if(wisdomIndex.has(id))return readWisdom(id)
   if(c.kind==='practice')return play(c.n,0,feeling)
   if(c.kind==='quick')return breathe(0,0,feeling,30)
   if(c.kind==='rest')return breathe(0,0,feeling,60)
@@ -190,7 +205,10 @@ function shelf(){
   return `<small class=eyebrow>Góc đọc</small><h1>Thư viện</h1>
   <div class=choices>${storeKeys.map((key,j)=>`<button class=outline onclick="savedTray('${key}')">${ic(j?6:12)} ${j?'Đã lưu':'Yêu thích'}${account?' · '+d[key].length:''}</button>`).reverse().join('')}</div>
   <div class=heading><h2>Đọc một chút</h2></div>
-  <div class=choices><button class="tile poemTile" onclick="startTrail('poem')">${ic(1)}Thơ Việt</button>
+  <div class="choices shelves">
+  ${Object.entries(wisdomKinds).map(([key,name],i)=>`<button class="tile ${i%2?'':'poemTile'}" onclick="startTrail('${key}')">${ic([17,1,11][i])}${name}</button>`).join('')}
+  <button class=tile onclick="startTrail('read')">${ic(1)}Đọc ngắn</button>
+  <button class="tile poemTile"  onclick="startTrail('poem')">${ic(1)}Thơ Việt</button>
   <button class=tile onclick="startTrail('write')">${ic(4)}Chiêm nghiệm</button></div>
   ${quotePanel()}<div class=heading><h2>Sách đang đọc</h2></div>
   <div class=bookTitle><span class=bookIcon>${ic(1)}<i></i></span><span>Search Inside Yourself<small>Chade-Meng Tan · Sổ học do An biên soạn</small></span></div>`

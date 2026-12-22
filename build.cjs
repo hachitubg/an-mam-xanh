@@ -6,7 +6,7 @@ if(config){
   if(Object.keys(config).some(k=>!keys.includes(k))||keys.some(k=>!config[k]||!/^[\w.:-]+$/.test(config[k]))
     ||config.authDomain!==config.projectId+'.firebaseapp.com')throw Error('Invalid Firebase web identifiers')
 }
-const code=['growth.js','book.js','practices.js','art.js','session.js','quotes.js','checkin.js','account.js','privacy.js','sounds.js','journey.js','feed.js','app.js']
+const code=['growth.js','book.js','practices.js','art.js','session.js','quotes.js','checkin.js','account.js','privacy.js','sounds.js','journey.js','wisdom.js','feed.js','app.js']
   .map(get).join('\n').replace('__FIREBASE_WEB__',()=>JSON.stringify(config)).replace('__BREATH__',()=>Buffer.from(get('breath.html')).toString('base64'))
 new Function(code)
 fs.mkdirSync('dist',{recursive:true})

@@ -107,6 +107,26 @@ window.addEventListener('error',e=>report.error=e.message+' at '+e.lineno)
   enterMoment('l0-0')
   check(drawer.open&&drawer.innerText.includes('Mở cả chương')&&tab===0,'read within feed')
   closeSheet()
+  for(const kind of Object.keys(wisdomKinds)){
+    startTrail(kind)
+    check(trail.slice(0,10).every(id=>feedCards.get(id).kind===kind),'filter '+kind)
+    for(const c of wisdomIndex.values()){
+      if(c.kind!==kind)continue
+      const slot=el('stream').firstElementChild
+      slot.outerHTML=feedEntry(c.id,0)
+      const current=el('stream').firstElementChild
+      check(current.scrollWidth<=innerWidth+1&&current.querySelector('.responses').getBoundingClientRect().bottom<innerHeight-106,'moment layout '+c.id)
+      current.querySelector('.begin').click()
+      check(drawer.open&&drawer.scrollWidth<=drawer.clientWidth+1&&drawer.textContent.includes(c.question),'detail '+c.id)
+      check(Boolean(drawer.querySelector('blockquote[cite]'))===Boolean(c.url),'source '+c.id)
+      closeSheet()
+    }
+  }
+  startTrail('saying')
+  enterMoment('saying-tam')
+  drawer.querySelector('.pill').click()
+  check(welcome.open&&welcome.textContent.includes(wisdomIndex.get('saying-tam').question),'reflection from saying')
+  closeWelcome()
   const testPoem='<div class=poem><p>Dòng một<br>Dòng hai<br>Dòng ba<br>Dòng bốn<sup>note</sup></p></div>'
   check(poemLines(testPoem).split(String.fromCharCode(10)).length===4&&!poemLines(testPoem).includes('note'),'poem extraction')
   resetTrail()

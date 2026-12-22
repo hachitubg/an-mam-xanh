@@ -185,3 +185,28 @@ body:not(.discover) .accountBar{border-radius:20px}
 .tile{background:linear-gradient(120deg,#fff4d6e8,#fff6e5c9),var(--lake) center 82%/cover}
 .poemTile{background:linear-gradient(120deg,#dcf2d7da,#e0f4e8bd),var(--lake) left bottom/180%}
 .daily{margin-bottom:16px}
+
+/* Keep the original words visually distinct from An's reflection. */
+.wisdomText blockquote,.wisdomText p,.excerpt .verse p{font:normal 1.2rem/1.6 var(--display);color:var(--ink);white-space:pre-line;margin:14px 0}
+.wisdomText blockquote{font-size:1.34rem;color:var(--green)}
+.wisdomText .sourceNote{padding:0 0 18px;border-bottom:1px solid var(--line);margin-bottom:17px}
+.sourceNote a{display:inline-flex;align-items:center;min-height:44px;font-size:.9rem}
+.wisdomText .hint{font:1.03rem/1.5 var(--title)}
+.saying .verse h1{white-space:pre-line;line-height:1.17;letter-spacing:-.028em}
+.saying .verse p,.verse .credit{font:1rem/1.4 var(--title);color:var(--green);margin-bottom:24px}
+.saying .verse .kind svg{fill:currentColor;stroke-width:1.3}
+.excerpt .verse p{font-size:clamp(1.17rem,1.85vw,1.54rem);line-height:1.42;margin:0 auto 11px 0}
+.dark .excerpt .verse p{color:var(--ink)}
+.shelves .tile{min-height:92px}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+ .excerpt .verse p{font-size:1.13rem;margin:0 auto 10px}
+ .saying .verse p,.verse .credit{font-size:.92rem;margin-bottom:16px}
+ .saying .verse h1.long{font-size:clamp(1.47rem,6.45vw,2.1rem)}
+ .excerpt .verse h1,.essay .verse h1{font-size:clamp(1.7rem,8.4vw,2.7rem)}
+}
+@media(max-width:364px),(max-height:705px){
+ .excerpt .verse p{font-size:1rem}
+ .saying .verse p,.verse .credit{font-size:.85rem;margin-bottom:10px}
+ .excerpt .verse h1,.essay .verse h1{font-size:1.68rem}
+ .saying .verse h1.long{font-size:1.38rem}
+}
