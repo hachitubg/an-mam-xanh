@@ -251,7 +251,7 @@ function addNote(text){if(!account)return;d.notes.unshift(new Date().toLocaleStr
 function notebook(){
   if(!account)return go(4)
   show(`${statusBar()}<small class=eyebrow>Góc riêng của bạn</small><h1>Sổ tay</h1><p class=muted>Viết vài dòng cho chính mình.</p>
-  <textarea id=note maxlength=50000 aria-label="Ghi chú mới" placeholder="Bạn vừa nhận ra điều gì?"></textarea>
+  ${legacyPanel()}<textarea id=note maxlength=50000 aria-label="Ghi chú mới" placeholder="Bạn vừa nhận ra điều gì?"></textarea>
   <button class="pill wide" onclick="writeNote()">Lưu ghi chú</button>
   <aside class=hint><b>Đồng bộ theo tài khoản</b><p>Đăng nhập cùng tài khoản Google trên thiết bị khác để xem dữ liệu đã đồng bộ. Tệp sao lưu chứa nhật ký riêng tư.</p></aside>
   <div class=flex><button class=chip onclick="backup()">Lưu bản sao</button><button class=chip onclick="el('file').click()">Khôi phục</button></div>

@@ -22,7 +22,7 @@ Google xác thực qua Firebase Authentication. Phiên đăng nhập nằm trong
 
 Firestore lưu ghi chú, ngày tập, bài đã hoàn thành, chương đã đọc, cây, đánh dấu và tô sáng theo UID. Chỉ gửi câu trả lời và cảm xúc khi chủ động lưu ghi chú. Quy tắc chặn khách và tài khoản khác. Quản trị viên dự án có quyền quản lý dữ liệu. Nội dung và tệp sao lưu chưa mã hóa đầu cuối. Chế độ sáng tối, cỡ chữ, vị trí đọc, âm thanh và tùy chọn lời hỏi thăm ở trên trình duyệt.
 
-Dữ liệu từ phiên bản cũ trong `anBook` vẫn nằm nguyên trên máy. Không có thông tin chứng minh dữ liệu đó thuộc về tài khoản Google nào. Trước khi nâng cấp, hãy chọn **Sổ tay → Lưu bản sao** trên trình duyệt cũ. Sau khi đăng nhập, chọn **Sổ tay → Khôi phục**, kiểm tra địa chỉ email và xác nhận. Thao tác này thay dữ liệu đang có trong tài khoản. Giữ tệp JSON riêng tư.
+Dữ liệu cũ trong `anBook` vẫn nằm nguyên trên máy. Sau khi đăng nhập trên trình duyệt cũ, chọn **Sổ tay → Chuyển dữ liệu cũ** và kiểm tra email trước khi xác nhận. An gộp các mục và giữ số lượt tập cao hơn của từng bài để tránh đếm hai lần khi thử lại. Lần xác nhận đầu tiên gắn thao tác chuyển trên trình duyệt này với UID đã chọn. Bản cũ không có danh tính nên không thể chứng minh chủ sở hữu trên máy dùng chung. Giữ trình duyệt riêng tư. Nếu đã có tệp JSON, **Khôi phục** sẽ hỏi trước khi thay dữ liệu hiện có trong tài khoản.
 
 ## Cấu hình Firebase trước khi phát hành
 

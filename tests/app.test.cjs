@@ -18,7 +18,7 @@ function run(signedIn=true){
       setAttribute:noop,append:noop,showModal(){this.open=true},close(){this.open=false},value:''}
   }
   const canvas=new Proxy({},{get:(obj,k)=>obj[k]||(()=>({addColorStop:noop}))})
-  const ctx=vm.createContext({TextEncoder,TextDecoder,atob,clearInterval,setInterval:noop,setTimeout:noop,
+  const ctx=vm.createContext({location:{protocol:'https:'},TextEncoder,TextDecoder,atob,clearInterval,setInterval:noop,setTimeout:noop,
     window:{addEventListener:(e,f)=>handlers[e]=f},document:{body:{...element(),append(e){frame=e}},
     addEventListener:noop,createElement:element,getElementById:k=>['mini','garden'].includes(k)?null:(nodes[k]??=element())},
     app:element(),nav:element(),performance:{now:()=>ms},scrollTo:noop,scrollY:0,confirm:()=>true,Path2D:class{},canvas})
@@ -256,4 +256,20 @@ test('cloud transaction handles Unicode across chunks, stale devices and account
   await assert.rejects(stale.write(large),/conflict/)
   await first.write('{"notes":[],"done":[]}')
   assert.equal(data.size,2)
+})
+
+test('legacy transfer requires confirmation and never reopens for another account',async()=>{
+  const {evaluate}=run(false)
+  evaluate('storage.anBook=JSON.stringify({notes:["legacy"],days:["2026-1-1"],done:[2,2]}); let copies=[];useAccount({uid:"u1",email:"first",raw:null,write:async p=>copies.push(p)})')
+  evaluate('confirm=()=>false;importLegacy()')
+  assert.equal(evaluate('copies.length+d.notes.length'),0)
+  evaluate('confirm=()=>true;importLegacy()')
+  await new Promise(setImmediate)
+  assert.equal(evaluate('copies.length'),1)
+  assert.equal(evaluate('d.notes[0]'),"legacy")
+  assert.equal(evaluate('d.done.length'),2)
+  assert.equal(evaluate('storage.anImported'),"1")
+  evaluate('logout();useAccount({uid:"u2",email:"second",raw:null,write:async p=>copies.push(p)});importLegacy()')
+  assert.equal(evaluate('copies.length'),1)
+  assert.equal(evaluate('d.notes.length'),0)
 })

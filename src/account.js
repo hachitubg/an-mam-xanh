@@ -45,6 +45,7 @@ async function queueSync(a){
       await a.write(payload)
       a.saved=payload
     }
+    finishLegacy(a)
   }catch(err){
     if(account!==a)return
     a.error=err.message==='conflict'?'Có thay đổi trên thiết bị khác. Hãy lưu bản sao trước khi đăng nhập lại.':
@@ -179,4 +180,59 @@ function logout(){
   session=null
   go(0)
   firebaseClient?.signOut().catch(()=>location.reload())
+}
+
+// Legacy profiles were device-only. Never attach one silently to the first login.
+function legacyAvailable(){
+  try{
+    if(!account||!storage.anBook||storage.anImported||
+       (storage.anClaim&&storage.anClaim!==account.uid))return false
+    const old=JSON.parse(storage.anBook)
+    return Array.isArray(old?.notes)&&Array.isArray(old?.done)&&
+      accountFields.some(key=>Object.keys(old[key]||{}).length)
+  }catch{return false}
+}
+function legacyPanel(){
+  if(!legacyAvailable())return ''
+  return `<aside id=legacyImport class=hint><b>Dữ liệu cũ trên máy này</b>
+    <p>Chỉ chuyển nếu bạn là người đã dùng An trên trình duyệt này. Ghi chú và khu vườn cũ sẽ được gộp vào tài khoản bạn đang dùng.</p>
+    <button class="outline wide" onclick="importLegacy()">Chuyển dữ liệu cũ</button></aside>`
+}
+function importLegacy(){
+  if(!legacyAvailable())return
+  const a=account
+  if(a.sending||a.error){notify(syncText(a));return}
+  if(el('note')?.value.trim()){notify('Hãy lưu dòng bạn đang viết trước khi chuyển.');return}
+  if(!confirm('Bạn xác nhận đây là dữ liệu của mình và muốn gửi lên Firebase, gộp vào '+a.email+'? Không chuyển dữ liệu của người khác trên máy dùng chung.'))return
+  try{
+    storage.anClaim=a.uid
+    if(storage.anClaim!==a.uid)throw Error()
+  }catch{notify('Không thể ghi nhận tài khoản trên máy này. Hãy dùng bản sao riêng.');return}
+  const old=loadState(storage.anBook)
+  const union=(curr,prev)=>[...new Set([...curr,...prev])]
+  for(const key of ['days','mark','read','highlights'])d[key]=union(d[key],old[key])
+  for(const [k,days] of Object.entries(old.planted))d.planted[k]=union(d.planted[k]||[],days)
+  const known=new Set(d.notes)
+  d.notes.push(...old.notes.filter(note=>!known.has(note)))
+  // Preserve repeat sessions, including when retrying an interrupted transfer.
+  const counts=new Map()
+  for(const id of d.done)counts.set(id,(counts.get(id)||0)+1)
+  for(const id of old.done){
+    if(counts.get(id))counts.set(id,counts.get(id)-1)
+    else d.done.push(id)
+  }
+  d.planDay=Math.min(d.days.length,84)
+  a.importing=true
+  save()
+  if(!a.sending&&!a.error)finishLegacy(a)
+  notebook()
+}
+function finishLegacy(a){
+  if(!a.importing||a!==account)return
+  try{
+    storage.anImported='1'
+    a.importing=false
+    document.querySelector?.('#legacyImport')?.remove()
+    notify('Đã gộp dữ liệu cũ vào tài khoản.')
+  }catch{notify('Đã đồng bộ. Máy này chưa lưu được trạng thái chuyển dữ liệu.')}
 }
