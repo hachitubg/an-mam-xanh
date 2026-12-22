@@ -125,7 +125,9 @@ function checkOpen(manual=false){
 function openMenu(requested){
   sheet('Kho mở','<div id="openStatus" aria-live="polite"></div><p class=muted>An kiểm tra hai kho tiếng Việt sau mỗi 24 giờ khi bạn khám phá. Bài mới tùy cộng đồng đóng góp. Các câu trên Wikiquote có thể thiếu nguồn gốc.</p><button class="wide outline" onclick="retryOpen()">Kiểm tra lại</button><button class=wide onclick="startTrail()">Dành cho bạn</button>')
   const status=el('openStatus')
-  checkOpen().then(()=>{
+  const ready=requested?Promise.resolve(refreshOpen(requested)):checkOpen()
+  if(requested)checkOpen()
+  ready.then(()=>{
     if(requested&&status.isConnected&&el('sheet').open&&openPools[requested].length)startTrail(requested)
   })
   updateOpenSheet()

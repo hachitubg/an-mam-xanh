@@ -143,6 +143,21 @@ function mountTrail(){
       lastOpenCheck=Date.now()
       checkOpen()
     }
+    if(place===trail.length-1&&trail.length>1){
+      const next=orderMoments(++batch)
+      if(next.length>1){
+        if(next[0]===trail.at(-1))[next[0],next[1]]=[next[1],next[0]]
+        const start=trail.length
+        trail.push(...next)
+        root.insertAdjacentHTML('beforeend',next.map((id,k)=>feedEntry(id,start+k)).join(''))
+        if(trail.length>40){
+          const excess=trail.length-40
+          trail.splice(0,excess);place-=excess
+          for(let j=0;j<excess;j++)root.firstElementChild.remove()
+          align()
+        }
+      }
+    }
     Array.from(root.children).forEach((a,j)=>a.inert=j!==place)
     if(feedCards.get(trail[place])?.kind==='tales')previewTale(root.children[place],trail[place])
     const next=app.querySelector('.nextMoment'),last=place===trail.length-1

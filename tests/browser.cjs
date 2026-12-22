@@ -110,6 +110,16 @@ window.addEventListener('error',e=>report.error=e.message+' at '+e.lineno)
   check(!d.kept.length,'remove bookmark')
   closeSheet()
   enterMoment('l0-0')
+  const selection=window.getSelection(),range=document.createRange()
+  const snippet=drawer.querySelector('.prose p')
+  range.selectNodeContents(snippet)
+  selection.removeAllRanges()
+  selection.addRange(range)
+  document.dispatchEvent(new Event('selectionchange'))
+  check(!drawer.querySelector('.saveClip').hidden,'contextual clip')
+  drawer.querySelector('.saveClip').click()
+  check(d.notes[0].includes(snippet.textContent)&&d.notes[0].includes(feedCards.get('l0-0').title),'source and snippet')
+  deleteNote(0)
   check(drawer.open&&!drawer.innerText.includes('Mở cả chương')&&tab===0,'read legacy clip')
   closeSheet()
   for(const kind of Object.keys(wisdomKinds)){
@@ -128,7 +138,7 @@ window.addEventListener('error',e=>report.error=e.message+' at '+e.lineno)
     }
   }
   startTrail('excerpt')
-  for(let k=0;k<13;k++){
+  for(let k=0;k<43;k++){
     const id=trail[place]
     enterMoment(id)
     check(!drawer.querySelector('.thoughtBtn'),'no generic journal CTA')

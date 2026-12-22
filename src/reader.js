@@ -32,9 +32,11 @@ function reader(id,type,title,credit,body,notes='',action=''){
     <div class=prose>${body}</div>${notes}${action}
     </article></div>
     <footer class=readFoot data-moment="${id}">${saveButton(id)}
+    <button class=saveClip hidden onpointerdown="event.preventDefault()">Lưu đoạn</button>
     <button class="pill continue" onclick="continueReading()">Tiếp tục khám phá ${ic(7)}</button></footer>`
   if(!modal.open)modal.showModal()
   modal.scrollTop=0
+  setupClip(modal,title,credit)
   modal.querySelector('.readScroll')?.focus({preventScroll:true})
 }
 function readerSize(){
@@ -87,7 +89,10 @@ async function previewTale(card,id){
   card.dataset.preview='true'
   try{
     const first=paragraphParts(await loadTale(id))[0]
-    if(card.isConnected&&first)card.querySelector('p').textContent=first.length<=100?first:first.slice(0,98).replace(/\s+\S*$/u,'')+'…'
+    if(card.isConnected&&first){
+      const opening=first.match(/^.{35,98}?[.!?](?= |$)/u)?.[0]
+      card.querySelector('p').textContent=first.length<=100?first:opening||first.slice(0,98).replace(/\s+\S*$/u,'').replace(/[.,;:…]+$/u,'')+'…'
+    }
   }catch{delete card.dataset.preview}
 }
 async function readOpen(id){
@@ -104,5 +109,41 @@ async function readOpen(id){
     body.innerHTML=paragraphs(text)
   }catch{
     body.innerHTML=`<p>Chưa tải được truyện này. Bạn có thể thử lại hoặc đọc bản gốc.</p><button class="outline wide" onclick="readOpen('${id}')">Thử lại</button>`
+  }
+}
+
+// The selected text belongs to the open dialog only. Save it only on an explicit click.
+let clipEvents
+function setupClip(modal,title,credit){
+  clipEvents?.abort()
+  const button=modal.querySelector('.saveClip')
+  if(!button)return
+  const page=modal.querySelector('.readPage')
+  const toggle=modal.querySelector('.kept')
+  const abort=clipEvents=new AbortController()
+  let clip=''
+  document.addEventListener('selectionchange',()=>{
+    if(!page.isConnected||!modal.open){abort.abort();return}
+    const selected=window.getSelection()
+    if(document.activeElement===button)return
+    clip=selected&&!selected.isCollapsed&&page.contains(selected.anchorNode)&&page.contains(selected.focusNode)?selected.toString().trim():''
+    button.hidden=!clip
+    toggle.hidden=!!clip
+  },{signal:abort.signal})
+  modal.addEventListener('close',()=>{if(!page.isConnected||!modal.open)abort.abort()},{signal:abort.signal})
+  button.onclick=()=>{
+    if(!clip)return
+    const text=[title,credit,clip].filter(Boolean).join('\n\n')
+    if(text.length>50000)return notify('Hãy chọn một đoạn ngắn hơn.')
+    const keep=()=>{
+      addNote(text)
+      window.getSelection()?.removeAllRanges()
+      clip=''
+      button.hidden=true
+      toggle.hidden=false
+      notify('Đã thêm đoạn trích vào nhật ký')
+    }
+    if(account)keep()
+    else requireAccount('Lưu đoạn vào sổ tay',keep)
   }
 }

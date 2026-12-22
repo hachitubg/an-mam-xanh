@@ -291,3 +291,11 @@ nav button,nav .on{font-size:clamp(.78rem,3vw,.9rem);gap:4px}
 .savedRow .fill{display:block;text-align:left;font:1.13rem/1.4 var(--display)}
 #sheet .savedRow small{margin:0 0 4px;font:.85rem var(--title);display:block;color:var(--sub)}
 .savedRow .round{flex:none}
+
+.focusChips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.focusChips .chip{padding-inline:3px;font-size:.9rem}
+@media(max-width:390px){.focusChips{grid-template-columns:1fr 1fr}}
+.readFoot .saveClip{border-radius:18px;background:var(--tint);font-size:.94rem;padding:7px 11px}
+.readFoot [hidden]{display:none}
+.readPage ::selection{background:#95c69775}
+@media(max-width:360px){.readFoot:has(.saveClip:not([hidden])) .continue{font-size:.91rem}.readFoot:has(.saveClip:not([hidden])) svg{display:none}}
