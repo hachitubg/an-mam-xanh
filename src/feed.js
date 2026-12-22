@@ -16,6 +16,34 @@ const sparks=[
   ['Gọi tên điều đang có','Nếu cảm giác lúc này là thời tiết, bầu trời trong bạn đang thế nào? Nắng nhẹ, nhiều mây hay một cơn mưa?','Hãy kể về thời tiết trong lòng bạn bằng một câu.'],
   ['Một việc thôi','Chọn một việc nhỏ bạn có thể làm trong hai phút. Khép các cửa sổ khác lại và dành trọn hai phút cho việc ấy.','Việc nhỏ nào đáng để bạn dành sự chú ý bây giờ?']
 ]
+// Keep q0–q11 attached to the original prompts for existing bookmarks.
+// The theme is for filtering only. It isn't an answer or a reported mood.
+const reflections=[
+  [0,sparks[0][2],'Nhớ lại khoảnh khắc ngay trước khi bạn mở An.'],
+  [1,sparks[1][2],'Thử nghĩ đến một việc trong danh sách hôm nay.'],
+  [2,sparks[2][2],'Kể cả những việc chỉ mình bạn biết.'],
+  [3,sparks[3][2],'Bạn có thể thử viết ở đây rồi để đó.'],
+  [4,sparks[4][2],'Thử nói lời ấy với chính mình.'],
+  [5,sparks[5][2],'Nhớ lại một cử chỉ nhỏ của người ấy.'],
+  [5,sparks[6][2],'Có thể là mùi cà phê hay một vệt nắng trên tường.'],
+  [4,sparks[7][2],'Người ấy đã làm gì để bạn thấy dễ nói hơn?'],
+  [2,sparks[8][2],'Hình dung một bữa cơm hay đoạn đường về nhà.'],
+  [5,sparks[9][2],'Dành một nhịp để nghe lại trong trí nhớ.'],
+  [1,sparks[10][2],'Trời có thể vừa mưa vừa nắng.'],
+  [0,sparks[11][2],'Thử chọn một việc làm được trong hai phút.'],
+  [0,'Khi đặt điện thoại xuống, bạn muốn làm gì đầu tiên?','Hình dung động tác đầu tiên của mình.'],
+  [1,'Điều bạn đang lo có phần nào còn chưa chắc sẽ xảy ra?','Thử kể lại riêng những gì bạn biết chắc.'],
+  [2,'Nếu có mười phút thật sự rảnh, bạn muốn dùng chúng thế nào?','Nghỉ một lát cũng là một lựa chọn.'],
+  [3,'Trong chuyện vừa rồi, điều gì khiến bạn thấy mình chưa được hiểu?','Thử bắt đầu bằng “Mình đã mong…”.'],
+  [4,'Nếu một người bạn cũng trải qua hôm nay, bạn sẽ nói gì với họ?','Đọc lại lời ấy như thể họ đang nói với bạn.'],
+  [5,'Khoảnh khắc nào hôm nay bạn muốn được sống lại một lần nữa?','Nhớ thêm một chi tiết nhỏ của lúc ấy.'],
+  [0,'Trước khi bị ngắt quãng, bạn đang làm đến đâu?','Tìm lại dòng đang đọc hoặc câu đang viết dở.'],
+  [1,'Có điều gì bạn có thể nhờ người khác giúp một tay?','Thử nghĩ đến một người và một lời nhờ cụ thể.'],
+  [2,'Lúc này, phần nào trên cơ thể bạn đang muốn được nghỉ?','Để ý đôi mắt, quai hàm và hai vai.'],
+  [3,'Nếu đợi thêm một phút rồi mới trả lời, bạn sẽ chọn lời nào?','Thử đọc thầm câu ấy một lần.'],
+  [4,'Có ai bạn thấy dễ chịu khi ngồi cạnh, kể cả lúc cả hai im lặng?','Bạn có thể chỉ nhớ đến họ một lát.'],
+  [3,'Sau cuộc trò chuyện này, bạn mong điều gì sẽ thay đổi?','Chọn một điều bạn có thể nói ra thật nhẹ nhàng.']
+]
 const poetry=[
  ['Nhàn','Nguyễn Bỉnh Khiêm','Nếu có một khoảng thảnh thơi giữa ngày, bạn muốn dành nó ở đâu?'],
  ['Thu điếu','Nguyễn Khuyến','Đọc thật chậm và thử hình dung một gợn sóng nhỏ trên mặt ao.'],
@@ -31,9 +59,11 @@ function momentCards(){
     ['pause','Một khoảng nghỉ','Đến lúc ngẩng nhìn','Bạn vừa đi qua mười khoảnh khắc. Thử đặt điện thoại xuống, nhìn ra xa và để mắt nghỉ một lát.','Nghỉ cùng Mầm','rest',0],
     ['night','Âm thanh thiên nhiên','Dưới tán lá','Nghe một chút mưa, tiếng suối hay khu vườn về đêm. Bạn có thể nhắm mắt và nghỉ ở đây một lát.','Chọn âm thanh','sound',0]
   ]
-  sparks.forEach(([title,body,question],i)=>{
+  sparks.forEach(([title,body],i)=>{
     cards.push(['s'+i,'Một chút bình yên',title,body,'Thử thực hành','practice',moods[i]?.[1]??[10,11,4,7,16,6][i-6]])
-    cards.push(['q'+i,'Chiêm nghiệm',question,'Nếu muốn, bạn có thể giữ lại câu trả lời trong sổ tay của mình.','Viết vài dòng','write',i])
+  })
+  reflections.forEach(([theme,question,hint],i)=>{
+    cards.push(['q'+i,'Câu hỏi cho mình',question,hint,'Viết vài dòng','write',theme])
   })
   poetry.forEach(([name,author,body],i)=>cards.push(['w'+i,'Thơ Việt · '+author,name,body,'Đọc bài thơ','poem',i]))
   lessons.forEach((sections,j)=>sections.forEach(([title,para],k)=>{
@@ -49,23 +79,32 @@ function momentCards(){
   return new Map(cards.map(([id,label,title,body,cta,kind,n,k])=>[id,{id,label,title,body,cta,kind,n,k}]))
 }
 const feedCards=momentCards()
-const modes={all:'Dành cho bạn',excerpt:'Trích sách',saying:'Danh ngôn',essay:'Triết lý',poem:'Thơ Việt',tales:'Ngụ ngôn'}
+const modes={all:'Dành cho bạn',excerpt:'Trích sách',saying:'Danh ngôn',essay:'Triết lý',poem:'Thơ Việt',tales:'Ngụ ngôn',write:'Câu hỏi'}
 const themes=['Tập trung','An tâm','Nghỉ ngơi','Bình tĩnh','An ủi','Biết ơn']
 function orderMoments(round=0,mode=feedMode,m=feeling,seed=trailSeed){
   if(openNames[mode])return openBatch(mode,round)
+  const questions=reflections.flatMap(([theme],i)=>mode==='write'||m<0||theme===m?['q'+i]:[])
+  const questionAt=index=>questions[(seed+index)%questions.length]
+  if(mode==='write')return Array.from({length:10},(_,i)=>questionAt(round*10+i))
   const pool=mode==='poem'?poetry.map((_,i)=>'w'+i):[...wisdomIndex.values()].filter(c=>mode==='all'?(m<0||c.mood===m):c.kind===mode).map(c=>c.id)
   if(mode==='all'&&m<0){
     // Interleave shorter and longer pieces. The feed never requires a login.
-    const ids=[],counts={saying:0,excerpt:0,essay:0}
-    for(const kind of ['saying','excerpt','essay','saying','poem','essay','excerpt','saying','essay','saying']){
+    const ids=[],counts={saying:0,excerpt:0,essay:0,write:0}
+    for(const kind of ['saying','excerpt','write','saying','poem','essay','excerpt','write','essay','saying']){
       const slot=kind==='poem'?'w'+((seed+round)%poetry.length):
-        pickWisdom(kind,seed,round*({saying:4,excerpt:2,essay:3}[kind])+counts[kind]++,-1)
+        kind==='write'?questionAt(round*2+counts.write++):
+        pickWisdom(kind,seed,round*({saying:3,excerpt:2,essay:2}[kind])+counts[kind]++,-1)
       ids.push(slot)
     }
     return mixedOpen(ids,mode,round,0,0,m)
   }
-  const page=Math.min(10,pool.length)
+  const page=Math.min(mode==='all'?8:10,pool.length)
   const ids=Array.from({length:page},(_,i)=>pool[(seed+round*page+i)%pool.length])
+  if(mode==='all'){
+    const count=page>=7?2:1
+    ids.splice(2,0,questionAt(round*count))
+    if(count===2)ids.splice(7,0,questionAt(round*count+1))
+  }
   return mixedOpen(ids,mode,round,0,0,m)
 }
 function startTrail(mode='all',m=-1,id){
@@ -103,17 +142,17 @@ function saveButton(id){
 }
 function feedEntry(id,i){
   const c=feedCards.get(id),extra=wisdomIndex.get(id)
-  const type=c.kind==='words'?'saying openWords':c.kind==='tales'?'excerpt openTales':extra?c.kind:''
+  const type=c.kind==='write'?'reflection':c.kind==='words'?'saying openWords':c.kind==='tales'?'excerpt openTales':extra?c.kind:''
   const badge=c.kind==='excerpt'?'Trích sách':c.kind==='essay'?'Triết lý':c.label
   const byline=c.kind==='excerpt'?extra.author+' · '+extra.book:c.kind==='tales'?'La Fontaine · Wikisource':''
   return `<article class="moment ${type}" aria-label="${esc(c.title)}" data-moment="${id}" ${i!==place?'inert':''}>
     <div class=verse>
-      <div class=kind>${ic(({saying:17,words:17,essay:11})[c.kind]??1)} ${esc(badge)}</div>
+      <div class=kind>${ic(({saying:17,words:17,essay:11,write:4})[c.kind]??1)} ${esc(badge)}</div>
       <h1 class="${c.title.length>52?'long':c.title.length>29?'mid':''}">${esc(c.title)}</h1>
       <p>${esc(c.kind==='tales'?'Một truyện ngụ ngôn ngắn':c.body)}</p>
       ${byline?`<small class=credit>${esc(byline)}</small>`:''}
       <div class=responses>
-        <button class="pill begin" onclick="enterMoment('${id}')">${ic(1)} ${c.cta}</button>
+        <button class="pill begin" onclick="enterMoment('${id}')">${ic(c.kind==='write'?4:1)} ${c.cta}</button>
         ${saveButton(id)}
       </div>
     </div></article>`
@@ -202,7 +241,7 @@ function enterMoment(id){
   if(c.kind==='quick')return breathe(0,0,feeling,30)
   if(c.kind==='rest')return breathe(0,0,feeling,60)
   if(c.kind==='sound')return soundSheet()
-  if(c.kind==='write')return moodJournal(feeling,c.title)
+  if(c.kind==='write')return moodJournal(-1,c.title,true)
   if(c.kind==='poem')return openPoem(c.n)
   const [title,...ps]=lessons[c.n][c.k]
   reader(id,'Bài đọc',title,'An',paragraphs(ps.join('\n\n')))

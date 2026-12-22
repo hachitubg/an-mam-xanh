@@ -325,12 +325,12 @@ test('real Web Crypto PIN setup, failed unlock, successful unlock, removal',asyn
   assert.ok(evaluate('!el("privacy").open&&!pinSetup()'))
 })
 
-test('reading only feed, unique pages and mood-specific themes',()=>{
+test('readings and questions, unique pages and mood-specific themes',()=>{
  const {evaluate}=run()
  assert.ok(evaluate(`Object.keys(modes).filter(key=>key!=='tales').every(mode=>Array.from({length:31},(_,i)=>[-1,0,1,2,3,4,5].every(m=>{
     const ids=orderMoments(0,mode,m,i)
-    return ids.length>1&&new Set(ids).size===ids.length&&ids.every(id=>feedCards.has(id)&&['essay','saying','excerpt','poem'].includes(feedCards.get(id).kind))&&
-      (mode!=='all'||m<0||ids.every(id=>wisdomIndex.get(id).mood===m))
+    return ids.length>1&&new Set(ids).size===ids.length&&ids.every(id=>feedCards.has(id)&&['essay','saying','excerpt','poem','write'].includes(feedCards.get(id).kind))&&
+      (mode!=='all'||m<0||ids.every(id=>(wisdomIndex.get(id)?.mood??feedCards.get(id).n)===m))
   })).every(Boolean))`))
 })
 test('feed saves ids to the account only and drops invalid ids on import and logout',()=>{
@@ -424,4 +424,21 @@ test('new catalog updates without code changes and does not erase saved IDs when
  assert.equal(evaluate("new Set([...openBatch('tales',0),...openBatch('tales',1)]).size"),20)
  assert.ok(evaluate("orderMoments(0,'all',-1)[6].startsWith('ws')"))
  assert.ok(evaluate("installOpen('tales',[{title:'Truyện mới',page:123}],Date.now());openBatch('tales',0).join()==='ws123'"))
+})
+
+test('reflections rotate across batches, respect themes and leave genre filters alone',()=>{
+ const {evaluate}=run()
+ assert.ok(evaluate(`
+   reflections.length===24 && sparks.every((s,i)=>feedCards.get('q'+i).title===s[2]) &&
+   new Set(reflections.map(r=>r[1])).size===24 &&
+   themes.every((_,m)=>reflections.filter(r=>r[0]===m).length===4&&orderMoments(0,'all',m)[2].startsWith('q')) &&
+   [0,11,24,301].every(seed=>{
+     const ids=Array.from({length:12},(_,r)=>orderMoments(r,'all',-1,seed)).flat()
+     const only=Array.from({length:3},(_,r)=>orderMoments(r,'write',-1,seed)).flat()
+     return ids.every((id,i)=>(feedCards.get(id).kind==='write')===(i%5===2)) &&
+       new Set(ids.filter(id=>id.startsWith('q'))).size===24 &&
+       only.every(id=>feedCards.get(id).kind==='write')&&new Set(only.slice(0,24)).size===24 &&
+       ['poem','saying','excerpt','essay'].every(kind=>orderMoments(1,kind,-1,seed).every(id=>feedCards.get(id).kind===kind))
+   })
+ `))
 })

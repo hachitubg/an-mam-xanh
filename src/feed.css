@@ -305,3 +305,10 @@ nav button,nav .on{font-size:clamp(.78rem,3vw,.9rem);gap:4px}
 .readFoot [hidden]{display:none}
 .readPage ::selection{background:#95c69775}
 @media(max-width:360px){.readFoot:has(.saveClip:not([hidden])) .continue{font-size:.91rem}.readFoot:has(.saveClip:not([hidden])) svg{display:none}}
+
+.reflection .verse h1{line-height:1.22;letter-spacing:-.025em}
+.reflection .verse p{font-family:var(--display);font-size:clamp(1.05rem,1.5vw,1.3rem);line-height:1.5;max-width:34ch}
+@media(max-width:364px),(max-height:705px){
+ .reflection .verse h1.long{font-size:1.4rem}
+ .reflection .verse p{font-size:1rem}
+}

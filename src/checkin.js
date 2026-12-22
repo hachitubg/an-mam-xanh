@@ -54,23 +54,25 @@ function suggestMood(i,alternate=false){
     <button class=wide onclick="suggestMood(${i},${!alternate})">${alternate?'Xem lại bài đầu':'Thử bài khác'}</button>
 `)
 }
-function moodJournal(i=-1,prompt){
-  if(!account)return requireAccount('Viết vài dòng',()=>moodJournal(i,prompt))
+function moodJournal(i=-1,prompt,stayInFeed=false){
+  if(!account)return requireAccount('Viết vài dòng',()=>moodJournal(i,prompt,stayInFeed))
   openWelcome(`${welcomeTop('Sổ tay')}
     <h2 id=welcomeTitle>${i<0?'Một chút cho mình':moods[i][0]}</h2>
     <label for=thought>${prompt?esc(prompt):i<0?'Lúc này bạn muốn viết điều gì?':moods[i][4]}</label>
     <textarea maxlength=50000 id=thought placeholder="Bạn có thể bắt đầu bằng vài từ…" oninput="el('keepThought').disabled=!this.value.trim()"></textarea>
     <small>Chỉ gửi phần viết và cảm xúc đến tài khoản của bạn khi bạn bấm lưu.</small>
-    <button class="pill wide" id=keepThought disabled onclick="keepThoughtNote(${i})">Lưu vào sổ tay</button>
+    <button class="pill wide" id=keepThought disabled onclick="keepThoughtNote(${i},${stayInFeed})">Lưu vào sổ tay</button>
     <button class=wide onclick="if(closeWelcome())${prompt?'void 0':i<0?'askMood()':'suggestMood('+i+')'}">Quay lại</button>`)
 }
-function keepThoughtNote(i){
+function keepThoughtNote(i,stayInFeed=false){
   if(!account)return
   const field=el('thought'),value=field.value.trim()
   if(!value)return
   const question=el('welcome').querySelector('label[for=thought]')?.textContent
   addNote((question&&question!==moods[i]?.[4]&&question!=='Lúc này bạn muốn viết điều gì?'?question+'\n':'')+(moods[i]?moods[i][0]+'\n':'')+value,i)
-  field.value='';closeWelcome();go(4);notify(syncText(account))
+  field.value='';closeWelcome()
+  if(!stayInFeed)go(4)
+  notify(syncText(account))
 }
 function firstVisit(){
   el('welcome').oncancel=e=>{e.preventDefault();closeWelcome()}

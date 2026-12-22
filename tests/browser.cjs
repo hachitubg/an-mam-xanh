@@ -21,6 +21,13 @@ window.addEventListener('error',e=>report.error=e.message+' at '+e.lineno)
   check(place===1&&!stream.children[1].inert&&stream.children[0].inert,'next moment')
   stepFeed(-1);stream.onscroll()
   check(place===0,'previous moment')
+  stepFeed(1);stream.onscroll();stepFeed(1);stream.onscroll()
+  check(place===2&&stream.children[2].classList.contains('reflection')&&!document.querySelector('dialog[open]'),'guest can reflect')
+  stream.children[2].querySelector('.begin').click()
+  check(el('login').open&&!el('thought'),'guest writing gated')
+  dismissLogin()
+  stepFeed(1);stream.onscroll()
+  check(place===3&&!el('login').open,'skip reflection')
   app.querySelector('.moodEntry').click()
   check(welcome.open,'missing check-in')
   const gate=el('login')
@@ -95,7 +102,7 @@ window.addEventListener('error',e=>report.error=e.message+' at '+e.lineno)
   savePath()
   check(d.goal===2&&d.budget===3&&app.querySelector('.daily'),'path')
   startTrail('all',3)
-  check(trail.every(id=>wisdomIndex.get(id).mood===3),'mood feed')
+  check(trail.every(id=>(wisdomIndex.get(id)?.mood??feedCards.get(id).n)===3),'mood feed')
   const clip=trail[0]
   enterMoment(clip)
   drawer.querySelector('.kept').click()
@@ -136,6 +143,20 @@ window.addEventListener('error',e=>report.error=e.message+' at '+e.lineno)
       check(Boolean(drawer.querySelector('a[href]'))===Boolean(c.url),'source '+c.id)
       closeSheet()
     }
+  }
+  startTrail('write')
+  const question=feedCards.get(trail[0]).title
+  el('stream').firstElementChild.querySelector('.begin').click()
+  check(welcome.open&&welcome.querySelector('label').textContent===question,'prompt copied')
+  const answer=el('thought')
+  answer.value='Một việc thôi'
+  answer.dispatchEvent(new Event('input'))
+  el('keepThought').click()
+  check(d.notes[0].includes(question)&&d.notes[0].endsWith('Một việc thôi')&&!welcome.open&&tab===0&&place===0,'answer stays in feed')
+  for(let i=0;i<reflections.length;i++){
+    el('stream').firstElementChild.outerHTML=feedEntry('q'+i,0)
+    const card=el('stream').firstElementChild
+    check(card.scrollWidth<=innerWidth+1&&card.querySelector('.responses').getBoundingClientRect().bottom<innerHeight-106,'prompt layout '+i)
   }
   startTrail('excerpt')
   for(let k=0;k<43;k++){
