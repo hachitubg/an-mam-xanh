@@ -1,25 +1,31 @@
 # An · Mầm Xanh
 
-Sổ học và thực hành thiền tiếng Việt dành cho điện thoại. Nội dung do An biên soạn dựa trên chủ đề của chín chương *Search Inside Yourself* (Chade-Meng Tan, 2012). Có thể đọc song song với sách. Ví dụ, câu hỏi, thời lượng và lộ trình do An thiết kế. Tham khảo liên kết trong **Đọc sách → Thuật ngữ & tài liệu**.
+An mở thẳng vào Khám phá, nơi bạn vuốt để thiền, đọc một đoạn ngắn hoặc tự hỏi mình một câu. Phần sổ học trong Thư viện dựa trên chủ đề của chín chương *Search Inside Yourself* (Chade-Meng Tan, 2012). Có thể đọc song song với sách. Ví dụ, câu hỏi, thời lượng và lộ trình do An thiết kế. Tham khảo liên kết trong **Thư viện → Thuật ngữ & tài liệu**.
 
-## An 1.4 · 22/12/2026
+## An 1.5 · 22/12/2026
 
 - **1.1** · Tùy chọn ghi nhớ Google trên thiết bị riêng, nhận thay đổi khi mở An trên máy khác, khóa giao diện bằng PIN.
 - **1.2** · Chạm biểu tượng sóng âm để thử Mưa trên lá, Suối đá, Vườn đêm, chỉnh âm lượng, chuông và ba tốc độ đọc. Âm nền do trình duyệt tạo. Giọng tiếng Việt tùy thiết bị. Khi chỉnh âm thanh giữa bài, chọn **Tiếp tục** để tập tiếp.
 - **1.3** · Mầm Xanh đáp lại khi được chào. Vườn đổi theo giờ trên máy, có đom đóm ban đêm và các lựa chọn thời tiết minh họa. An không hỏi vị trí. Tùy chọn giảm chuyển động ở Sổ tay.
-- **1.4** · Mở **Trang chủ → Điều chỉnh**, chọn mục tiêu và 3, 5, 10 hoặc 15 phút. Mỗi ngày có một gợi ý đọc và tập. Sau khi đăng nhập, chọn **Nhìn lại tuần này** để xem lịch sử, biểu đồ và thư từ Mầm Xanh. Thư dùng mẫu viết sẵn dựa trên thống kê, không đọc nội dung ghi chú.
+- **1.4** · Mở **Thực hành → Điều chỉnh**, chọn mục tiêu và 3, 5, 10 hoặc 15 phút. Mỗi ngày có một gợi ý đọc và tập. Sau khi đăng nhập, chọn **Nhìn lại tuần này** để xem lịch sử, biểu đồ và thư từ Mầm Xanh. Thư dùng mẫu viết sẵn dựa trên thống kê, không đọc nội dung ghi chú.
+
+- **1.5** · Chọn **Dành cho bạn** để chuyển sang Thiền, Đọc ngắn, Chiêm nghiệm hoặc Thơ Việt. Vuốt dọc, cuộn, dùng phím mũi tên hoặc nút chuyển bài. Trong luồng tổng hợp sau mười thẻ, An mời nghỉ một lát. Chọn **Xem tiếp** để xem nhóm tiếp theo. Thư viện có hai danh sách riêng cho các bài yêu thích và đã lưu.
 
 ## Dùng thử
 
 - Dựng bằng Node.js 22 trở lên với `node build.cjs`. Không cần cài thư viện.
 - Mở `dist/An.html` trong trình duyệt cho phép chạy JavaScript. Tệp này có sẵn chữ, phông và hình minh họa. Trên Android, tải xuống rồi mở bằng Chrome. Một số trình xem tệp chỉ hiển thị trang tĩnh.
 - Để thử bản web, phục vụ thư mục `dist` bằng máy chủ tĩnh cục bộ, ví dụ `python3 -m http.server 8080 --directory dist --bind 127.0.0.1` rồi mở http://localhost:8080/. Bản này có manifest và bộ nhớ đệm ngoại tuyến khi chạy trên localhost hoặc HTTPS. Cần tải xong lần đầu. Không có bước tự động xuất bản.
-- Lúc mở trang, bạn có thể chọn một trong sáu cảm xúc, thử bài khác, đăng nhập để viết hoặc để sau. Mở lại lời hỏi thăm bằng **Hôm nay bạn thấy thế nào?** ở trang chủ. Tùy chọn **Hôm nay đừng hỏi lại** chỉ lưu ngày trên trình duyệt.
+- Chạm mặt cười trên đầu trang để chọn một trong sáu cảm xúc. Có thể bắt đầu bài tập, khám phá theo cảm xúc hoặc mở ghi chú. Khi chưa đăng nhập, chỉ các thao tác riêng tư mới mở lời mời đăng nhập.
 - Mỗi bài có mục tiêu, lời dẫn cụ thể và một câu hỏi kết thúc riêng. Trong **Nhận ra xao nhãng**, nút **Mình vừa xao nhãng** tạm dừng đồng hồ để bạn chọn tình huống và làm theo gợi ý. Trở lại bài giữ nguyên bước và trạng thái tạm dừng trước đó.
 - Bạn có thể lưu cảm xúc trước và sau khi tập, câu trả lời cùng ghi chú vào sổ tay hoặc khép lại mà không lưu. Khi đăng nhập, lịch sử tập và ngày tưới cây được cập nhật khi hoàn tất bài.
-- Nhấn **Bắt đầu** trên trang chủ để thở tự nhiên hai phút. Trong **Thực hành → Hơi thở và cánh bướm**, chọn thở tự nhiên hoặc nhịp 4 giây vào, 6 giây ra. Hãy chọn nhịp thoải mái và dừng nếu khó chịu. Chạm màn hình để hiện nút tạm dừng.
-- **Đọc sách** có 46 mục, tìm kiếm không dấu, cỡ chữ, đánh dấu, tô sáng, ghi chú, đọc thành tiếng và 9 câu hỏi tình huống có giải thích. **Thực hành** có 45 bài trong 10 nhóm và lịch gợi ý 12 tuần. Có thể tự chuyển bước, viết hoặc tập theo thời gian. Lời dẫn chữ luôn dùng được. Âm thanh, giọng tiếng Việt, toàn màn hình và giữ màn hình sáng phụ thuộc thiết bị, trình duyệt và quyền.
-- Sau khi đăng nhập, đánh dấu đọc xong một chương để nhận hạt. Chạm dấu cộng trong **Khu vườn** để trồng thêm tối đa năm cây bên cạnh Mầm Xanh. Mỗi ngày địa phương có buổi hoàn tất tính một lần. Sáu giai đoạn bắt đầu ở mốc 0, 3, 7, 14, 30 và 60 ngày. Nghỉ một ngày vẫn giữ tiến độ.
+- Nhấn **Bắt đầu thở** ở Khám phá để thở tự nhiên hai phút. Trong **Thực hành → Hơi thở và cánh bướm**, chọn thở tự nhiên hoặc nhịp 4 giây vào, 6 giây ra. Hãy chọn nhịp thoải mái và dừng nếu khó chịu. Chạm màn hình để hiện nút tạm dừng.
+- **Thư viện** có 46 mục, tìm kiếm không dấu, cỡ chữ, đánh dấu, tô sáng, ghi chú, đọc thành tiếng và 9 câu hỏi tình huống có giải thích. **Thực hành** có 45 bài trong 10 nhóm và lịch gợi ý 12 tuần. Có thể tự chuyển bước, viết hoặc tập theo thời gian. Lời dẫn chữ luôn dùng được. Âm thanh, giọng tiếng Việt, toàn màn hình và giữ màn hình sáng phụ thuộc thiết bị, trình duyệt và quyền.
+- Sau khi đăng nhập, cứ ba ngày có tập hoặc đánh dấu đọc xong một chương sẽ nhận một hạt, tối đa năm hạt. Chạm dấu cộng trong **Khu vườn** để trồng thêm tối đa năm cây bên cạnh Mầm Xanh. Mỗi ngày địa phương có buổi hoàn tất tính một lần. Sáu giai đoạn bắt đầu ở mốc 0, 3, 7, 14, 30 và 60 ngày. Nghỉ một ngày vẫn giữ tiến độ.
+
+## Đọc trong An
+
+An biên soạn đoạn ngắn tại `src/feed.js` và `src/book.js`. Các câu trích dẫn có nguồn trong `src/quotes.js`. Khi nhấn **Đọc bài thơ**, trình duyệt gọi [Wikisource tiếng Việt](https://vi.wikisource.org/) bằng MediaWiki Action API với tên tác phẩm cố định, không dùng khóa hay tài khoản dịch vụ. Văn bản được lọc thành chữ thuần, có tên tác giả, liên kết nguồn và giấy phép. Đã tải thành công thì giữ trong bộ nhớ đến khi đóng hoặc tải lại trang. Nếu mất mạng, bạn có thể chuyển sang bài có sẵn. Ảnh bìa Khám phá là minh họa tạo riêng cho An, lưu dưới dạng WebP trong `src/lake.webp.b64`.
 
 ## Sổ tay và quyền riêng tư
 
@@ -29,7 +35,7 @@ Google xác thực qua Firebase Authentication. Mặc định, phiên được g
 
 Khi có mạng, An theo dõi phiên bản trên Firestore và tải lại hồ sơ khi có thay đổi. Khi có xung đột, An giữ bản đang làm trong bộ nhớ và báo lỗi. Lưu bản sao trước khi rời trang, rồi đối chiếu với máy kia. Chờ **Đã đồng bộ** trước khi đổi máy.
 
-Firestore lưu mục tiêu, thời lượng đã chọn, thời gian từng buổi từ 1.4, ghi chú, ngày tập, bài đã hoàn thành, chương đã đọc, cây, đánh dấu và tô sáng theo UID. Chỉ gửi câu trả lời và cảm xúc khi chủ động lưu ghi chú. Quy tắc chặn khách và tài khoản khác. Quản trị viên dự án có quyền quản lý dữ liệu. Nội dung và tệp sao lưu chưa mã hóa đầu cuối. Chế độ sáng tối, cỡ chữ, vị trí đọc, âm thanh và tùy chọn lời hỏi thăm ở trên trình duyệt.
+Firestore lưu mục tiêu, thời lượng đã chọn, thời gian từng buổi từ 1.4, bài yêu thích và đã lưu, ghi chú, ngày tập, bài đã hoàn thành, chương đã đọc, cây, đánh dấu và tô sáng theo UID. Chỉ gửi câu trả lời và cảm xúc khi chủ động lưu ghi chú. Quy tắc chặn khách và tài khoản khác. Quản trị viên dự án có quyền quản lý dữ liệu. Nội dung và tệp sao lưu chưa mã hóa đầu cuối. Chế độ sáng tối, cỡ chữ, vị trí đọc, âm thanh và tùy chọn lời hỏi thăm ở trên trình duyệt.
 
 Dữ liệu cũ trong `anBook` vẫn nằm nguyên trên máy. Sau khi đăng nhập trên trình duyệt cũ, chọn **Sổ tay → Chuyển dữ liệu cũ** và kiểm tra email trước khi xác nhận. An gộp các mục và giữ số lượt tập cao hơn của từng bài để tránh đếm hai lần khi thử lại. Lần xác nhận đầu tiên gắn thao tác chuyển trên trình duyệt này với UID đã chọn. Bản cũ không có danh tính nên không thể chứng minh chủ sở hữu trên máy dùng chung. Giữ trình duyệt riêng tư. Nếu đã có tệp JSON, **Khôi phục** sẽ hỏi trước khi thay dữ liệu hiện có trong tài khoản.
 
