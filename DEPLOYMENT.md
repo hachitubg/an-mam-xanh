@@ -4,7 +4,7 @@
 
 Địa chỉ chia sẻ với bạn bè là **https://an-mam-xanh.t-h-ch-1372.chatgpt.site/**
 
-Bản đối chiếu ngày **22/12/2026** · An **1.6** · ChatGPT Sites **v8** · Truy cập công khai · Firebase **Spark**.
+Bản đối chiếu ngày **22/12/2026** · An **1.7** · ChatGPT Sites **v9** · Truy cập công khai · Firebase **Spark**.
 
 Khách có thể đọc sách và thiền ngay. An yêu cầu đăng nhập Google khi mở Sổ tay, chăm Khu vườn hoặc lưu tiến độ cá nhân. Chia sẻ đường dẫn website không chia sẻ phiên đăng nhập hay nhật ký.
 
@@ -31,22 +31,31 @@ Khách có thể đọc sách và thiền ngay. An yêu cầu đăng nhập Goog
 - **Firebase Authentication** xác thực Google và cấp một UID cho mỗi tài khoản. **Cloud Firestore Standard** lưu dữ liệu cá nhân trong cơ sở dữ liệu `(default)`, vùng `asia-southeast1` (Singapore). Ứng dụng gọi Firebase trực tiếp từ trình duyệt.
 - **Trình duyệt** lưu cỡ chữ, giao diện sáng tối, âm thanh, vị trí đọc và tùy chọn lời hỏi thăm. [Service worker](src/sw.js) lưu bản sao các tệp tĩnh để đọc và tập ngoại tuyến sau lần tải thành công. Đăng nhập và đồng bộ cần mạng.
 
-### Mốc đối chiếu khi cần tìm lại bản 1.6
+### Mốc đối chiếu khi cần tìm lại bản 1.7
 
 | Thành phần | Định danh |
 | --- | --- |
 | Dự án ChatGPT Sites | `appgprj_6b29db27fec88191b324d19f2977c78e` |
-| Bản phát hành Sites | v8 · commit trong kho nguồn riêng của Sites `ddde26d8058689b7e807dda50ed6a96c9dae416d` |
-| Mã ứng dụng trên GitHub | [5779e54](https://github.com/hachitubg/an-mam-xanh/commit/5779e54e1bbc9b5a509c16626a8c505c9ed4110f) · [Kết quả kiểm thử](https://github.com/hachitubg/an-mam-xanh/actions/runs/51010102114) |
+| Bản phát hành Sites | v9 · commit trong kho nguồn riêng của Sites `749e5850ecd633c3a7cfdb84ae969af9420fbc0c` |
+| Mã ứng dụng trên GitHub | [093eb64](https://github.com/hachitubg/an-mam-xanh/commit/093eb6417b28e2afbcaa96227bc0fc5ec43879de) · [Kết quả kiểm thử](https://github.com/hachitubg/an-mam-xanh/actions/runs/51013733735) |
 | Firebase | Dự án `an-mam-xanh` · ứng dụng web **An – Mầm Xanh Web** · đăng nhập Google |
 
-Hai mã commit thuộc hai kho khác nhau. Mốc trước khi nâng cấp là Sites v7 (`ab8568743fb85087095c7cfe7f9a1d21b9581de1`) và [mã GitHub 1.5](https://github.com/hachitubg/an-mam-xanh/commit/f7f7b6121d24843dc044271c8cf695caac856eb7). Khi cập nhật tài liệu này, kiểm tra bản đang phục vụ người dùng trong Sites trước khi thay các mốc trên.
+Hai mã commit thuộc hai kho khác nhau. Mốc trước khi nâng cấp là Sites v8 (`ddde26d8058689b7e807dda50ed6a96c9dae416d`) và [mã GitHub 1.6](https://github.com/hachitubg/an-mam-xanh/commit/5779e54e1bbc9b5a509c16626a8c505c9ed4110f). Khi cập nhật tài liệu này, kiểm tra bản đang phục vụ người dùng trong Sites trước khi thay các mốc trên.
 
 ## 3. Dữ liệu riêng, đồng bộ và sao lưu
 
 An lưu ghi chú, lịch sử tập, ngày tập, các cây, chương đã đọc, đánh dấu và tô sáng theo UID. Sau khi đăng nhập, hoàn tất buổi tập sẽ cập nhật tiến độ. Cảm xúc và phần viết trong bài chỉ được đưa vào Sổ tay khi người dùng chọn lưu.
 
 **Trước khi đổi thiết bị**, chờ dòng **Đã đồng bộ**. Đăng nhập cùng tài khoản Google trên thiết bị mới. An theo dõi thay đổi phiên bản hồ sơ trên Firestore và tải dữ liệu mới khi có mạng. Chỉ nội dung đã lưu mới đồng bộ. Bản nháp đang gõ nằm trong trang. Tránh sửa cùng lúc trên hai thiết bị.
+
+### Kho mở từ An 1.7
+
+Mở **Thư viện → Kho mở** để xem số mục và giờ tải gần nhất của từng nguồn. Cả hai dùng MediaWiki Action API trực tiếp trên trình duyệt, không cần khóa API. Chỉ gửi danh sách chủ đề, tên thể loại hoặc mã trang công khai. Máy chủ Wikimedia nhận địa chỉ IP khi kết nối. Yêu cầu bỏ cookie và trang giới thiệu, không có UID, tâm trạng hay nội dung sổ tay.
+
+- [Wikiquote](https://vi.wikiquote.org/) trả các phiên bản mới nhất theo danh sách 50 chủ đề, tác giả và bộ tục ngữ trong [src/open.js](src/open.js). An lọc dòng ngắn, loại trùng, bỏ mã đánh dấu, gắn liên kết tới phiên bản nguồn. Tên chủ đề không xác thực tác giả. Nội dung cộng đồng có thể có sai sót.
+- [Wikisource](https://vi.wikisource.org/) trả tối đa 500 mục trong thể loại **Truyện ngụ ngôn La Fontaine**. Khi người đọc mở một truyện, An tải văn bản theo mã trang, lọc định dạng và giữ trong bộ nhớ của phiên. Có thể xem nguyên bản nếu cấu trúc trang không phù hợp.
+- Sau 24 giờ kể từ lần tải thành công, An kiểm tra từng nguồn khi vuốt luồng chung, mở danh ngôn hoặc vào Kho mở. Không có tác vụ chạy khi đóng ứng dụng. Dùng **Kiểm tra lại** để làm mới sớm, tối thiểu 30 giây giữa các lần gọi thủ công. Thay đổi trên các trang hoặc trong thể loại sẽ được lấy theo chu kỳ. Thêm chủ đề mới ngoài phạm vi này cần sửa mã rồi phát hành lại.
+- Trình duyệt lưu riêng hai bản công khai `anOpenV1words` và `anOpenV1tales` nếu được phép. Khi nguồn lỗi hoặc dữ liệu rỗng, An giữ bộ gần nhất, vẫn có thể đọc các bài 1.6. Nếu bài đã lưu biến mất ở nguồn, định danh vẫn còn trong hồ sơ để người dùng tự bỏ. Không lưu văn bản của kho mở vào Firestore khi yêu thích hoặc đánh dấu.
 
 ### Nội dung đọc từ An 1.6
 

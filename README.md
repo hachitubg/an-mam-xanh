@@ -2,7 +2,7 @@
 
 An mở thẳng vào Khám phá, nơi bạn vuốt để thiền, đọc một đoạn ngắn hoặc tự hỏi mình một câu. Phần sổ học trong Thư viện dựa trên chủ đề của chín chương *Search Inside Yourself* (Chade-Meng Tan, 2012). Có thể đọc song song với sách. Ví dụ, câu hỏi, thời lượng và lộ trình do An thiết kế. Tham khảo liên kết trong **Thư viện → Thuật ngữ & tài liệu**.
 
-## An 1.6 · 22/12/2026
+## An 1.7 · 22/12/2026
 
 - **1.1** · Tùy chọn ghi nhớ Google trên thiết bị riêng, nhận thay đổi khi mở An trên máy khác, khóa giao diện bằng PIN.
 - **1.2** · Chạm biểu tượng sóng âm để thử Mưa trên lá, Suối đá, Vườn đêm, chỉnh âm lượng, chuông và ba tốc độ đọc. Âm nền do trình duyệt tạo. Giọng tiếng Việt tùy thiết bị. Khi chỉnh âm thanh giữa bài, chọn **Tiếp tục** để tập tiếp.
@@ -10,6 +10,7 @@ An mở thẳng vào Khám phá, nơi bạn vuốt để thiền, đọc một �
 - **1.4** · Mở **Thực hành → Điều chỉnh**, chọn mục tiêu và 3, 5, 10 hoặc 15 phút. Mỗi ngày có một gợi ý đọc và tập. Sau khi đăng nhập, chọn **Nhìn lại tuần này** để xem lịch sử, biểu đồ và thư từ Mầm Xanh. Thư dùng mẫu viết sẵn dựa trên thống kê, không đọc nội dung ghi chú.
 - **1.5** · Chọn **Dành cho bạn** để chuyển sang Thiền, Đọc ngắn, Chiêm nghiệm hoặc Thơ Việt. Vuốt dọc, cuộn, dùng phím mũi tên hoặc nút chuyển bài. Trong luồng tổng hợp sau mười thẻ, An mời nghỉ một lát. Chọn **Xem tiếp** để xem nhóm tiếp theo. Thư viện có hai danh sách riêng cho các bài yêu thích và đã lưu.
 - **1.6** · Mở **Dành cho bạn** hoặc **Thư viện** để chọn 20 danh ngôn, 12 trích đoạn và 18 bài triết lý do An viết. Chạm **Suy ngẫm** hoặc **Đọc tiếp** để xem nguồn của câu trích, đọc câu hỏi, mở sổ tay hoặc thở 30 giây. Ba bộ này có sẵn trong ứng dụng. Chỉ cần mạng nếu muốn mở liên kết nguồn hoặc đồng bộ hồ sơ.
+- **1.7** · Chọn **Dành cho bạn → Kho mở** hoặc **Thư viện → Kho mở** để xem số câu, số truyện và thời điểm tải gần nhất. Vuốt trong luồng chung cũng gặp thẻ từ hai nguồn. Kho mở kiểm tra lại sau 24 giờ khi có người dùng trên thiết bị, hoặc khi chọn **Kiểm tra lại**.
 
 ## Dùng thử
 
@@ -24,6 +25,8 @@ An mở thẳng vào Khám phá, nơi bạn vuốt để thiền, đọc một �
 - Sau khi đăng nhập, cứ ba ngày có tập hoặc đánh dấu đọc xong một chương sẽ nhận một hạt, tối đa năm hạt. Chạm dấu cộng trong **Khu vườn** để trồng thêm tối đa năm cây bên cạnh Mầm Xanh. Mỗi ngày địa phương có buổi hoàn tất tính một lần. Sáu giai đoạn bắt đầu ở mốc 0, 3, 7, 14, 30 và 60 ngày. Nghỉ một ngày vẫn giữ tiến độ.
 
 ## Đọc trong An
+
+Từ 1.7, `src/open.js` lấy câu theo chủ đề từ Wikiquote tiếng Việt và danh mục ngụ ngôn La Fontaine từ Wikisource tiếng Việt. Câu và danh mục đã tải có thể dùng ngoại tuyến nếu trình duyệt cho phép lưu cục bộ. Mở truyện lần đầu trong phiên cần mạng. Xem [chi tiết vận hành](DEPLOYMENT.md) về cách lọc, làm mới, ghi nguồn và lưu bài.
 
 An biên soạn đoạn ngắn tại `src/feed.js` và `src/book.js`. Các câu trích dẫn có nguồn trong `src/quotes.js`. Khi nhấn **Đọc bài thơ**, trình duyệt gọi [Wikisource tiếng Việt](https://vi.wikisource.org/) bằng MediaWiki Action API với tên tác phẩm cố định, không dùng khóa hay tài khoản dịch vụ. Văn bản được lọc thành chữ thuần, có tên tác giả, liên kết nguồn và giấy phép. Đã tải thành công thì giữ trong bộ nhớ đến khi đóng hoặc tải lại trang. Nếu mất mạng, bạn có thể chuyển sang bài có sẵn. Ảnh bìa Khám phá là minh họa tạo riêng cho An, lưu dưới dạng WebP trong `src/lake.webp.b64`.
 
