@@ -2,14 +2,14 @@
 
 An mở thẳng vào Khám phá, nơi bạn vuốt để thiền, đọc một đoạn ngắn hoặc tự hỏi mình một câu. Phần sổ học trong Thư viện dựa trên chủ đề của chín chương *Search Inside Yourself* (Chade-Meng Tan, 2012). Có thể đọc song song với sách. Ví dụ, câu hỏi, thời lượng và lộ trình do An thiết kế. Tham khảo liên kết trong **Thư viện → Thuật ngữ & tài liệu**.
 
-## An 1.5 · 22/12/2026
+## An 1.6 · 22/12/2026
 
 - **1.1** · Tùy chọn ghi nhớ Google trên thiết bị riêng, nhận thay đổi khi mở An trên máy khác, khóa giao diện bằng PIN.
 - **1.2** · Chạm biểu tượng sóng âm để thử Mưa trên lá, Suối đá, Vườn đêm, chỉnh âm lượng, chuông và ba tốc độ đọc. Âm nền do trình duyệt tạo. Giọng tiếng Việt tùy thiết bị. Khi chỉnh âm thanh giữa bài, chọn **Tiếp tục** để tập tiếp.
 - **1.3** · Mầm Xanh đáp lại khi được chào. Vườn đổi theo giờ trên máy, có đom đóm ban đêm và các lựa chọn thời tiết minh họa. An không hỏi vị trí. Tùy chọn giảm chuyển động ở Sổ tay.
 - **1.4** · Mở **Thực hành → Điều chỉnh**, chọn mục tiêu và 3, 5, 10 hoặc 15 phút. Mỗi ngày có một gợi ý đọc và tập. Sau khi đăng nhập, chọn **Nhìn lại tuần này** để xem lịch sử, biểu đồ và thư từ Mầm Xanh. Thư dùng mẫu viết sẵn dựa trên thống kê, không đọc nội dung ghi chú.
-
 - **1.5** · Chọn **Dành cho bạn** để chuyển sang Thiền, Đọc ngắn, Chiêm nghiệm hoặc Thơ Việt. Vuốt dọc, cuộn, dùng phím mũi tên hoặc nút chuyển bài. Trong luồng tổng hợp sau mười thẻ, An mời nghỉ một lát. Chọn **Xem tiếp** để xem nhóm tiếp theo. Thư viện có hai danh sách riêng cho các bài yêu thích và đã lưu.
+- **1.6** · Mở **Dành cho bạn** hoặc **Thư viện** để chọn 20 danh ngôn, 12 trích đoạn và 18 bài triết lý do An viết. Chạm **Suy ngẫm** hoặc **Đọc tiếp** để xem nguồn của câu trích, đọc câu hỏi, mở sổ tay hoặc thở 30 giây. Ba bộ này có sẵn trong ứng dụng. Chỉ cần mạng nếu muốn mở liên kết nguồn hoặc đồng bộ hồ sơ.
 
 ## Dùng thử
 
@@ -20,7 +20,7 @@ An mở thẳng vào Khám phá, nơi bạn vuốt để thiền, đọc một �
 - Mỗi bài có mục tiêu, lời dẫn cụ thể và một câu hỏi kết thúc riêng. Trong **Nhận ra xao nhãng**, nút **Mình vừa xao nhãng** tạm dừng đồng hồ để bạn chọn tình huống và làm theo gợi ý. Trở lại bài giữ nguyên bước và trạng thái tạm dừng trước đó.
 - Bạn có thể lưu cảm xúc trước và sau khi tập, câu trả lời cùng ghi chú vào sổ tay hoặc khép lại mà không lưu. Khi đăng nhập, lịch sử tập và ngày tưới cây được cập nhật khi hoàn tất bài.
 - Nhấn **Bắt đầu thở** ở Khám phá để thở tự nhiên hai phút. Trong **Thực hành → Hơi thở và cánh bướm**, chọn thở tự nhiên hoặc nhịp 4 giây vào, 6 giây ra. Hãy chọn nhịp thoải mái và dừng nếu khó chịu. Chạm màn hình để hiện nút tạm dừng.
-- **Thư viện** có 46 mục, tìm kiếm không dấu, cỡ chữ, đánh dấu, tô sáng, ghi chú, đọc thành tiếng và 9 câu hỏi tình huống có giải thích. **Thực hành** có 45 bài trong 10 nhóm và lịch gợi ý 12 tuần. Có thể tự chuyển bước, viết hoặc tập theo thời gian. Lời dẫn chữ luôn dùng được. Âm thanh, giọng tiếng Việt, toàn màn hình và giữ màn hình sáng phụ thuộc thiết bị, trình duyệt và quyền.
+- Sổ học trong **Thư viện** có 46 mục, tìm kiếm không dấu, cỡ chữ, đánh dấu, tô sáng, ghi chú, đọc thành tiếng và 9 câu hỏi tình huống có giải thích. **Thực hành** có 45 bài trong 10 nhóm và lịch gợi ý 12 tuần. Có thể tự chuyển bước, viết hoặc tập theo thời gian. Lời dẫn chữ luôn dùng được. Âm thanh, giọng tiếng Việt, toàn màn hình và giữ màn hình sáng phụ thuộc thiết bị, trình duyệt và quyền.
 - Sau khi đăng nhập, cứ ba ngày có tập hoặc đánh dấu đọc xong một chương sẽ nhận một hạt, tối đa năm hạt. Chạm dấu cộng trong **Khu vườn** để trồng thêm tối đa năm cây bên cạnh Mầm Xanh. Mỗi ngày địa phương có buổi hoàn tất tính một lần. Sáu giai đoạn bắt đầu ở mốc 0, 3, 7, 14, 30 và 60 ngày. Nghỉ một ngày vẫn giữ tiến độ.
 
 ## Đọc trong An

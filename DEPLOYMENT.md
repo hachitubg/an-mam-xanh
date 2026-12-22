@@ -4,7 +4,7 @@
 
 Địa chỉ chia sẻ với bạn bè là **https://an-mam-xanh.t-h-ch-1372.chatgpt.site/**
 
-Bản đối chiếu ngày **22/12/2026** · An **1.5** · ChatGPT Sites **v7** · Truy cập công khai · Firebase **Spark**.
+Bản đối chiếu ngày **22/12/2026** · An **1.6** · ChatGPT Sites **v8** · Truy cập công khai · Firebase **Spark**.
 
 Khách có thể đọc sách và thiền ngay. An yêu cầu đăng nhập Google khi mở Sổ tay, chăm Khu vườn hoặc lưu tiến độ cá nhân. Chia sẻ đường dẫn website không chia sẻ phiên đăng nhập hay nhật ký.
 
@@ -31,22 +31,27 @@ Khách có thể đọc sách và thiền ngay. An yêu cầu đăng nhập Goog
 - **Firebase Authentication** xác thực Google và cấp một UID cho mỗi tài khoản. **Cloud Firestore Standard** lưu dữ liệu cá nhân trong cơ sở dữ liệu `(default)`, vùng `asia-southeast1` (Singapore). Ứng dụng gọi Firebase trực tiếp từ trình duyệt.
 - **Trình duyệt** lưu cỡ chữ, giao diện sáng tối, âm thanh, vị trí đọc và tùy chọn lời hỏi thăm. [Service worker](src/sw.js) lưu bản sao các tệp tĩnh để đọc và tập ngoại tuyến sau lần tải thành công. Đăng nhập và đồng bộ cần mạng.
 
-### Mốc đối chiếu khi cần tìm lại bản 1.5
+### Mốc đối chiếu khi cần tìm lại bản 1.6
 
 | Thành phần | Định danh |
 | --- | --- |
 | Dự án ChatGPT Sites | `appgprj_6b29db27fec88191b324d19f2977c78e` |
-| Bản phát hành Sites | v7 · commit trong kho nguồn riêng của Sites `ab8568743fb85087095c7cfe7f9a1d21b9581de1` |
-| Mã ứng dụng trên GitHub | [f7f7b61](https://github.com/hachitubg/an-mam-xanh/commit/f7f7b6121d24843dc044271c8cf695caac856eb7) · [Kết quả kiểm thử](https://github.com/hachitubg/an-mam-xanh/actions/runs/51007324641) |
+| Bản phát hành Sites | v8 · commit trong kho nguồn riêng của Sites `ddde26d8058689b7e807dda50ed6a96c9dae416d` |
+| Mã ứng dụng trên GitHub | [5779e54](https://github.com/hachitubg/an-mam-xanh/commit/5779e54e1bbc9b5a509c16626a8c505c9ed4110f) · [Kết quả kiểm thử](https://github.com/hachitubg/an-mam-xanh/actions/runs/51010102114) |
 | Firebase | Dự án `an-mam-xanh` · ứng dụng web **An – Mầm Xanh Web** · đăng nhập Google |
 
-Hai mã commit thuộc hai kho khác nhau. Mốc trước khi nâng cấp là Sites v6 (`5dfc84900ec1320999466356110b447759fe2629`) và [mã GitHub 1.4](https://github.com/hachitubg/an-mam-xanh/commit/0560cb72622941950a237200796a34941290437a). Khi cập nhật tài liệu này, kiểm tra bản đang phục vụ người dùng trong Sites trước khi thay các mốc trên.
+Hai mã commit thuộc hai kho khác nhau. Mốc trước khi nâng cấp là Sites v7 (`ab8568743fb85087095c7cfe7f9a1d21b9581de1`) và [mã GitHub 1.5](https://github.com/hachitubg/an-mam-xanh/commit/f7f7b6121d24843dc044271c8cf695caac856eb7). Khi cập nhật tài liệu này, kiểm tra bản đang phục vụ người dùng trong Sites trước khi thay các mốc trên.
 
 ## 3. Dữ liệu riêng, đồng bộ và sao lưu
 
 An lưu ghi chú, lịch sử tập, ngày tập, các cây, chương đã đọc, đánh dấu và tô sáng theo UID. Sau khi đăng nhập, hoàn tất buổi tập sẽ cập nhật tiến độ. Cảm xúc và phần viết trong bài chỉ được đưa vào Sổ tay khi người dùng chọn lưu.
 
 **Trước khi đổi thiết bị**, chờ dòng **Đã đồng bộ**. Đăng nhập cùng tài khoản Google trên thiết bị mới. An theo dõi thay đổi phiên bản hồ sơ trên Firestore và tải dữ liệu mới khi có mạng. Chỉ nội dung đã lưu mới đồng bộ. Bản nháp đang gõ nằm trong trang. Tránh sửa cùng lúc trên hai thiết bị.
+
+### Nội dung đọc từ An 1.6
+
+- [src/wisdom.js](src/wisdom.js) chứa 20 danh ngôn, 12 trích đoạn và 18 bài triết lý. Các thẻ được đóng gói cùng trang. Mở **Xem nguồn** mới đi tới trang của bên thứ ba. Không cần dịch vụ mới, khóa API hay thay đổi Firestore.
+- Khi biên tập, giữ nguyên mã định danh để các bài đã lưu vẫn mở đúng. Đối chiếu từng câu với tác phẩm, ghi rõ vị trí, nguồn và người dịch. Tách lời bình khỏi câu trích. Chạy lại kiểm thử và thử cả ba bộ lọc trong **Dành cho bạn**, bao gồm **Đọc tiếp**, **Suy ngẫm**, **Viết suy nghĩ** và **Thở 30 giây**.
 
 ### Khám phá từ An 1.5
 
