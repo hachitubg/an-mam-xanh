@@ -1,8 +1,16 @@
 const tip='Khi tâm trí đi xa, hãy nhẹ nhàng trở về với hơi thở.';const breatheFile='__BREATH__'
-let panel,source,which
-function breathe(j,from){source=from;which=j;panel=document.createElement('iframe');panel.title='Thở cùng Mầm Xanh';panel.allowFullscreen=true;panel.srcdoc=new TextDecoder().decode(Uint8Array.from(atob(breatheFile),v=>v.charCodeAt(0)));document.body.style.overflow='hidden';panel.onload=()=>{let q=panel.contentDocument;if(d.still)panel.contentWindow.postMessage("reduce-motion","*");if(j===1)q.querySelector('#dur button:nth-child(2)').click();if(j===0){if(d.voice)q.getElementById('voice').click();q.getElementById('modes').children[1].click();q.getElementById('startBtn').click()}};document.body.append(panel)}
-window.addEventListener('message',e=>{if(!panel||e.source!==panel.contentWindow)return;if(e.data==='complete'){record(which)}if(e.data==='back'){silence();panel.remove();panel=null;document.body.style.overflow='';if(source===3)go(3)}})
-
+let panel,source,which,breathMood
+function breathe(j,from,mood){breathMood=mood;source=from;which=j;panel=document.createElement('iframe');panel.title='Thở cùng Mầm Xanh';panel.allowFullscreen=true;panel.srcdoc=new TextDecoder().decode(Uint8Array.from(atob(breatheFile),v=>v.charCodeAt(0)));document.body.style.overflow='hidden';panel.onload=()=>{let q=panel.contentDocument;panel.contentWindow.postMessage({cues:practices[j].steps},'*');if(d.still)panel.contentWindow.postMessage("reduce-motion","*");if(j===1)q.querySelector('#dur button:nth-child(2)').click();if(j===0){if(d.voice)q.getElementById('voice').click();q.getElementById('modes').children[1].click();q.getElementById('startBtn').click()}};document.body.append(panel)}
+window.addEventListener('message',e=>{
+  if(!panel||e.source!==panel.contentWindow||!['complete','back'].includes(e.data))return
+  silence();panel.remove();panel=null;document.body.style.overflow=''
+  if(source===3&&e.data==='back')go(3)
+  if(e.data==='complete'){
+    session={p:practices[which],from:source,mood:breathMood,answers:[],running:false,finished:false}
+    showLayer();finishPractice()
+  }
+  breathMood=null
+})
 const paths=['M3 10L12 3L21 10V21H15V14H9V21H3Z','M12 6Q8 3 2 5V20Q8 18 12 21Q16 18 22 20V5Q16 3 12 6V21','M12 20Q3 21 2 10Q7 10 9 13M12 20Q21 21 22 10Q17 10 15 13M12 20Q4 13 12 3Q20 13 12 20Z','M5 18C5 8 18 18 18 6M5 21a3 3 0 1 1 .1 0M18 6a2.5 2.5 0 1 1 .1 0','M5 3H20V21H5ZM3 8H7M3 16H7M11 8H16M11 12H15','M21 14A9 9 0 0 1 10 3A9 9 0 1 0 21 14Z','M6 3H18V21L12 17L6 21Z','M9 6L15 12L9 18','M15 6L9 12L15 18','M6 3L20 12L6 21Z','M2 9H14C21 9 17 2 14 5M3 13H19C23 13 22 8 20 9M5 17H14C18 17 17 22 14 21','M3 14Q7 11 11 14T21 14M3 18Q7 15 11 18T21 18M7 10A5 5 0 0 1 17 10M12 1V3M3 5L5 7M21 5L19 7','M12 6C5 -1 -3 9 12 21C27 9 19 -1 12 6Z','M12 7A5 5 0 1 0 12.1 7M12 1V3M12 21V23M1 12H3M21 12H23M4 4L6 6M18 18L20 20M4 20L6 18M18 6L20 4']
 function ic(i,f=false){return '<svg viewBox="0 0 24 24" fill="'+(f?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[i]+'"/></svg>'}
 let storage={},memoryOnly=true
@@ -55,6 +63,7 @@ function homePage(){
     <button class=pill aria-label="Thở cùng Mầm Xanh, 2 phút" onclick="play(0,0)">${ic(9,true)} Bắt đầu</button></div>
     <canvas id=mini width=556 height=680 aria-hidden=true></canvas>
   </section>
+  <button class="moodEntry wide" onclick="askMood()">${ic(12)} Hôm nay bạn thấy thế nào? ${ic(7)}</button>
   <div class=heading><h2>Đọc tiếp</h2><button onclick="go(1)">Mục lục ${ic(7)}</button></div>
   <button class="cover row" onclick="read(d.c,true)">
     <span class=bookIcon>${ic(1)}<i></i></span>
@@ -221,7 +230,7 @@ function library(){
   filter()
 }
 function filter(){
-  const rows=practices.filter(p=>p.min<=Number(el('lengthFilter').value)&&(!el('kind').value||p.kind===el('kind').value)&&norm(p.title+' '+p.steps.join(' ')).includes(norm(el('q').value))).sort((a,b)=>a.chapter-b.chapter)
+  const rows=practices.filter(p=>p.min<=Number(el('lengthFilter').value)&&(!el('kind').value||p.kind===el('kind').value)&&norm([p.title,p.goal,...p.steps,p.id===6?'phát hiện sự xao nhãng mất tập trung':''].join(' ')).includes(norm(el('q').value))).sort((a,b)=>a.chapter-b.chapter)
   el('results').innerHTML=`<p class=count role=status>${rows.length?rows.length+' bài tập':'Chưa tìm thấy bài phù hợp. Bạn thử đổi bộ lọc nhé.'}</p>`+rows.map(p=>practiceRow(p)).join('')
 }
 
@@ -269,6 +278,7 @@ async function restoreBackup(file){
 }
 el('layer').oncancel=e=>{e.preventDefault();exitSession()}
 go(0)
+firstVisit()
 
 function toggleTheme(btn){
   d.dark=!d.dark;save()
