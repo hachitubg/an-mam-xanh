@@ -1,15 +1,4 @@
-// Keep chapter, section and paragraph indexes stable for saved highlights.
-const openings=[
-  "Đôi khi, ta nhận ra mình đang giận ngay trước khi nhấn Gửi. Chỉ một thoáng ấy cũng đáng quý.",
-  "Hơi thở vẫn ở đây, kể cả những lúc ta quên mất nó. Mỗi lần nhớ ra, bạn đều có thể bắt đầu lại.",
-  "Bạn có thể mang điều vừa tập trên ghế vào một bước chân, một bữa cơm hay một lần ngồi nghe người thân kể chuyện.",
-  "Có những ngày ta chỉ biết mình thấy “sao sao”. Đôi khi, tìm được một từ gần đúng đã là một cách chăm sóc mình.",
-  "Một lời nói có thể làm ta đau trong chốc lát. Ta có thể dành cho mình thêm chút thời gian trước khi quyết định sẽ làm gì với cảm giác ấy.",
-  "Bạn có nhớ lần gần đây nhất mình mải làm một việc đến quên cả nhìn đồng hồ? Có lẽ khoảnh khắc ấy đang mách bạn điều gì đó.",
-  "Có khi món quà dễ chịu nhất trong một ngày khó khăn là được kể hết câu chuyện của mình, bên một người chưa vội đưa lời khuyên.",
-  "Có những lúc sự quan tâm bắt đầu bằng một câu hỏi rất nhỏ. “Lúc này, mình có thể đỡ bạn phần nào?”",
-  "Từ hơi thở đầu tiên đến cách ta ở bên nhau mỗi ngày, có lẽ quãng đường ấy gần hơn mình vẫn nghĩ."
-]
+// Keep previous saved passages and highlights readable.
 const lessons=[
   [
     [
@@ -251,28 +240,3 @@ const lessons=[
     ]
   ]
 ]
-const checks=[
- ['Một đồng nghiệp nói “Bản này khó đọc”. Bạn nóng mặt. Bạn muốn hiểu thêm điều khiến họ thấy khó đọc.','Đoán họ đang định làm bạn mất mặt.','Đợi một nhịp rồi hỏi họ thấy khó đọc ở đoạn nào.',1,'Bạn có thể nhận ra mình đang ngượng và vẫn dành chỗ để nghe người kia giải thích.'],
- ['Đang ngồi thiền, bạn chợt nhận ra mình đã nghĩ đến công việc suốt mấy phút.','Nhẹ nhàng trở về với một hơi thở.','Tập bù bằng cách ép mình thở sâu.',0,'Nhận ra và trở lại là một lượt luyện tập trọn vẹn.'],
- ['Một người bạn đang kể chuyện. Bạn bỗng nghĩ ra một lời khuyên có thể giúp họ.','Ngắt lời ngay để khỏi quên.','Nghe hết câu rồi hỏi xem bạn mình có muốn nghe gợi ý không.',1,'Lắng nghe tạo cơ hội hiểu nhu cầu trước khi đưa giải pháp.'],
- ['Câu nào giúp bạn tự đánh giá sát hơn?','Trong phần hỏi đáp, tôi bỏ sót hai ý.','Tôi chẳng có khả năng thuyết trình.',0,'Mô tả cụ thể chỉ ra bước tiếp theo, chẳng hạn ghi lại từng ý người nghe hỏi.'],
- ['Bạn bị ngắt lời hai lần. Cách nào vừa tôn trọng cảm xúc vừa đặt giới hạn?','Cười cho qua dù trong lòng rất bực.','Dừng một nhịp và xin nói hết ý trước khi nghe phản hồi.',1,'Bạn có thể giữ bình tĩnh và vẫn đưa ra một đề nghị rõ ràng.'],
- ['Một lần thử không thành. Bạn có thể kiểm chứng kết luận nào?','Tôi sẽ luôn thất bại.','Lần này tôi chưa hỏi người dùng trước khi làm.',1,'Một giả thuyết cụ thể mở ra cơ hội đổi cách thử.'],
- ['Người kia im lặng khi nghe đề xuất. Bạn muốn biết họ cảm thấy gì.','Hỏi xem họ muốn chia sẻ băn khoăn hay cần thêm thời gian.','Kết luận họ không ủng hộ mình.',0,'Hãy để người kia xác nhận hoặc sửa cách hiểu của bạn.'],
- ['Một thay đổi bất ngờ khiến nhóm lo mất quyền quyết định. Nên bắt đầu từ đâu?','Nói rõ phần bắt buộc và cho nhóm chọn cách thực hiện.','Chỉ nhắc lại rằng quyết định đã chốt.',0,'Phân biệt điều cố định với điều được lựa chọn giúp làm rõ cả sự chắc chắn lẫn quyền tự chủ.'],
- ['Bạn muốn biết thói quen dừng trước khi trả lời có giúp lắng nghe tốt hơn không.','Dựa vào tổng số phút đã thiền.','Ghi lại lần bạn ngắt lời và hỏi người cùng trò chuyện.',1,'Hành vi thực tế và phản hồi của người trong cuộc liên quan trực tiếp hơn tới kỹ năng muốn quan sát.']
-]
-function quiz(j){
-  const [question,...rest]=checks[j]
-  return `<section class=quiz id=quiz>
-    <small class=eyebrow>Tự kiểm tra · Chương ${j+1}</small>
-    <h2>Bạn sẽ chọn cách nào?</h2>
-    <p>${question}</p>
-    ${rest.slice(0,2).map((v,n)=>`<button aria-pressed=false onclick="answerQuiz(${j},${n})"><span>${n?'B':'A'}</span>${v}</button>`).join('')}
-    <p id=feedback aria-live=polite></p></section>`
-}
-function answerQuiz(j,n){
-  const q=checks[j]
-  el('quiz').querySelectorAll?.('button').forEach((btn,k)=>btn.setAttribute('aria-pressed',k===n))
-  el('feedback').textContent=(n===q[3]?'Đúng hướng. ':'Bạn thử nghĩ thêm về cách '+(q[3]?'B':'A')+' nhé. ')+q[4]
-}

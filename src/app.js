@@ -6,7 +6,6 @@ window.addEventListener('message',e=>{
   const seconds=panel.contentWindow?.breathDuration?.()||practices[which].min*60
   if(el('sheet').open)closeSheet()
   silence();stopNature();panel.remove();panel=null;document.body.style.overflow=''
-  if(source===3&&e.data==='back')go(3)
   if(e.data==='complete'){
     session={seconds,p:practices[which],from:source,mood:breathMood,answers:[],running:false,finished:false}
     showLayer();finishPractice()
@@ -31,55 +30,29 @@ paths.push('M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0ZM16 8l-2.4 5.6L8 16l2
 'M12 22V11Q1 12 2 4Q11 3 12 11M12 14Q12 4 22 3Q23 13 12 14',
 'M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0ZM8 14q4 5 8 0M9 9v1m6-1v1')
 paths.push('M4 12C4 8 6 5 10 4M4 12h6v7H4ZM14 12C14 8 16 5 20 4M14 12h6v7h-6Z')
-const tabs=['Khám phá','Thư viện','Thực hành','Khu vườn','Sổ tay']
-const tabIcons=[14,1,2,15,4]
-function show(html,t=tab,reading=false){
+const tabs=[[0,14,'Khám phá'],[2,2,'Thiền'],[4,4,'Sổ tay']]
+function show(html,t=tab){
   silence();clearInterval(timer);tab=t
   document.body.classList.toggle('still',d.still)
   document.body.classList.toggle('dark',!!d.dark)
-  document.body.classList.toggle('reading',reading)
   document.body.classList.toggle('discover',t===0)
   const theme=`<button class=round aria-label="Đổi nền" onclick="toggleTheme(this)">${ic(d.dark?13:5)}</button>`
-  const book=reading?`<button class=back onclick="go(1)">${ic(8)}Thư viện</button>`:
-    `<button class=brand onclick="go(0)"><span>${ic(15)}</span>An</button>`
-  const bookmark=reading?`<button class=round id=bookmark aria-label="Đánh dấu chương" aria-pressed="${d.mark.includes(d.c)}" onclick="mark()">${ic(6,d.mark.includes(d.c))}</button>`:
-    `<button class=round aria-label="Đã đánh dấu" onclick="go(4)">${ic(6,d.mark.length)}</button>`
-  app.innerHTML=`<header>${book}<div>${t===0?`<button class=moodEntry aria-label="Hôm nay bạn thấy thế nào?" onclick="askMood()">${feeling<0?ic(16):moodIcon(feeling)}<span>Hôm nay bạn thế nào?</span></button>`:''}${reading?'':soundButton()}${theme}${t===0?'':bookmark}</div></header>`+html
-  nav.innerHTML=reading?`<button onclick="scrollTo(0,0)">${ic(1)}Đầu chương</button>
-    <button onclick="resize()" aria-label="Đổi cỡ chữ"><strong>Aa</strong>Cỡ chữ</button>
-    <button onclick="jumpTo('quiz')">${ic(4)}Tự kiểm tra</button>
-    <button onclick="jumpTo('related')">${ic(2)}Bài tập</button>`:
-    [0,2,3,4,1].map(i=>`<button ${t===i?'aria-current="page" class=on':''} onclick="go(${i})">${ic(tabIcons[i])}${tabs[i]}</button>`).join('')
+  const mood=`<button class=moodEntry aria-label="Hôm nay bạn thấy thế nào?" onclick="askMood()">${feeling<0?ic(16):moodIcon(feeling)}<span>Hôm nay bạn thế nào?</span></button>`
+  app.innerHTML=`<header><button class=brand onclick="go(0)" aria-label="An"><span>${ic(15)}</span>An</button><div>${t===0?mood:t===2?soundButton():''}${theme}</div></header>`+html
+  nav.innerHTML=tabs.map(([i,icon,name])=>`<button ${t===i?'aria-current="page" class=on':''} onclick="go(${i})">${ic(icon)}${name}</button>`).join('')
   scrollTo(0,0)
   if(!t)mountTrail()
 }
+function leaveNote(){
+  return tab!==4||!el('note')?.value?.trim()||confirm('Rời trang và bỏ dòng đang viết?')
+}
 function go(i){
-  if(account&&tab===4&&el('note')?.value?.trim()&&document.activeElement&& !confirm('Rời trang và bỏ dòng đang viết?'))return
-  if(i>=3&&!account)return requireAccount(i===3?'Khu vườn của bạn':'Sổ tay của bạn',()=>go(i))
-  const c=d.c
-  if(!i)show(homePage(),0)
-  if(i===1)show(`${shelf()}
-    <p class=muted>${d.read.length}/9 chương đã đọc · ${lessons.flat().length} mục</p>
-    <button class="pill wide" onclick="read(${c},true)">${ic(1)} Đọc tiếp chương ${c+1}</button>
-    <details><summary>Cách dùng sổ học</summary>
-    <p>An cùng bạn khám phá chín chủ đề trong cuốn sách của Chade-Meng Tan. Bạn có thể đọc song song với bản sách mình đang có. Các ví dụ, lời dẫn và lộ trình do An biên soạn.</p>
-    <p>Chạm vào dấu ba chấm bên tên mục để tô sáng hoặc ghi chú. Thanh dưới cùng đưa bạn đến câu hỏi và bài tập khi bạn đã sẵn sàng.</p></details>
-    <div class=heading><h2>Mục lục</h2></div>
-    <input class=search type=search placeholder="Tìm chương hoặc nội dung…" aria-label="Tìm trong sách" oninput="findText(this.value)">
-    <div id=results>${chapters()}</div>
-
-<details><summary>Thuật ngữ & tài liệu</summary>
-<p><b>EQ</b> · Khả năng nhận ra và sử dụng thông tin cảm xúc trong ứng xử.</p>
-<p><b>Chánh niệm</b> · Chú ý có chủ đích tới trải nghiệm hiện tại với thái độ cởi mở.</p>
-<p><b>Điểm tựa</b> · Cảm giác hoặc âm thanh đã chọn để quay về khi xao nhãng.</p>
-<p><b>Đồng cảm</b> · Thử hiểu trải nghiệm của người khác. <b>Từ bi</b> · Mong giảm khó khăn và sẵn lòng giúp phù hợp.</p>
-<p><b>SCARF</b> · Năm khía cạnh của tương tác xã hội, xem chương 8.</p>
-<p>Chade-Meng Tan, <i>Search Inside Yourself</i> (2012), chương 1–9. Bản Việt do Kiều Anh Tú dịch. Các nhãn chương cho biết chủ đề tham chiếu, không phải nguyên văn.</p>
-<p><a href="https://www.siyglobal.com/emotional-intelligence-programs/search-inside-yourself-program" target="_blank" rel="noopener noreferrer">Chương trình SIY Global</a></p>
-<p><a href="https://www.siyglobal.com/hubfs/SIY%20Program%20Practices%20Handout%20%28EN%29.pdf" target="_blank" rel="noopener noreferrer">Bài tập bổ trợ của SIY Global (PDF)</a></p></details>`,1)
-if(i===2)library()
-if(i===3){show(statusBar()+gardenCard(),3);drawGarden(el('field'))}
-if(i===4)notebook()
+  if(i===tab&&i===4&&el('note')?.isConnected){scrollTo(0,0);return}
+  if(!leaveNote())return
+  if(i===4&&!account)return requireAccount('Sổ tay của bạn',()=>go(4))
+  if(i===4)return notebook()
+  if(i===2)return library()
+  show(homePage(),0)
 }
 function el(id){return document.getElementById(id)}
 function esc(value){return String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')}
@@ -101,126 +74,32 @@ function notify(text){
   msg.className='toast';msg.setAttribute('role','status');msg.textContent=text;tip.append(msg)
   setTimeout(()=>msg.remove(),3300)
 }
-function chapters(){
-  return titles.map((v,j)=>list(v,'Chương '+(j+1)+(d.read.includes(j)?' · Đã đọc':j===d.c?' · Đang đọc':''),'read('+j+')')).join('')
-}
 function norm(v){return v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d').trim()}
-function findText(q){
-  let v=norm(q)
-  el('results').innerHTML=v?lessons.flatMap((l,j)=>l.map(([name,...ps],k)=>norm([titles[j],name,...ps,...(k===0?[openings[j]]:[])].join(' ')).includes(v)?list(name,'Chương '+(j+1)+' · '+titles[j],'read('+j+',false,'+k+')'):'')).join('')||'<p>Chưa có kết quả.</p>':chapters()
-}
-document.addEventListener('click',event=>{
-  for(const tools of document.querySelectorAll('.tools[open]'))if(!tools.contains(event.target))tools.open=false
-})
-function jumpTo(id){el(id)?.scrollIntoView({block:'start'})}
-function sectionHtml(j,k,[name,...ps]){
-  const lit=d.highlights.includes(j+'-'+k+'-0')
-  return `<section id="part${k}">
-    <div class=sectionHeading>
-      <h2>${name}</h2>
-      <details class=tools>
-        <summary aria-label="Công cụ cho mục ${name}">•••</summary>
-        <div><button id="lit${k}" onclick="highlight(${k});this.closest('details').open=false">${lit?'Bỏ tô sáng':'Tô sáng mục'}</button>
-        <button onclick="this.closest('details').open=false;annotate(${k})">Ghi chú</button></div>
-      </details>
-    </div>
-    ${ps.map((v,r)=>`<p id="line${k}-${r}" class="${d.highlights.includes([j,k,r].join('-'))?'highlight':''}">${v}</p>`).join('')}
-  </section>`
-}
-function read(j,res=false,anchor=-1){
-  const y=res?d.y:0
-  d.c=j;d.y=y;save()
-  const parts=lessons[j]
-  const related=practices.filter(p=>p.chapter===j+1)
-  show(`<div id=chapterHead>
-    <small class=eyebrow>Chương ${j+1} / 9</small><h1>${titles[j]}</h1>
-    <div class=audioTools><button id=listen class=outline onclick="readAloud()">${ic(9)} Nghe chương</button>
-    <button class=outline onclick="silence()">Dừng đọc</button></div>
-    <details><summary>Trong chương này · ${parts.length} mục</summary>
-    ${parts.map(([name],k)=>list(name,'Mục '+(k+1),"jumpTo('part"+k+"')")).join('')}</details>
-  </div>
-  <article id=bodytext style="font-size:${d.size}px">
-    <p class=lead>${openings[j]}</p>
-    ${parts.map((p,k)=>sectionHtml(j,k,p)).join('')}
-  </article>
-  <div class=chapterEnd><small>Hết chương ${j+1}</small>
-    <button class="pill wide" id=readDone onclick="doneReading()">${d.read.includes(j)?'Đã đọc xong · Về vườn':'Đọc xong · Nhận hạt giống'}</button></div>
-  ${quiz(j)}
-  <section id=related><small class=eyebrow>Thực hành · Chương ${j+1}</small>
-    <h2>Thử một bài cùng Mầm</h2>
-    <p class=muted>Chọn một bài phù hợp với thời gian bạn có hôm nay.</p>
-    ${related.map(p=>practiceRow(p,1)).join('')}</section>
-  <div class=next>${j<8?list(titles[j+1],'Chương kế tiếp','read('+(j+1)+')'):list('Khu vườn nội tâm','Về vườn','go(3)')}</div>`,1,true)
-  if(anchor>=0)jumpTo('part'+anchor)
-  else scrollTo(0,y)
-}
-function readAloud(){narrate([titles[d.c],openings[d.c],...lessons[d.c].flat()].join('\n'))}
-function resize(){
-  d.size=sizes[(sizes.indexOf(d.size)+1)%sizes.length]
-  const article=el('bodytext'),lines=article.querySelectorAll?.('p,h2')
-  const current=lines&&Array.from(lines).find(p=>p.getBoundingClientRect().bottom>0)
-  const top=current?.getBoundingClientRect().top
-  article.style.fontSize=d.size+'px'
-  if(current)scrollBy(0,current.getBoundingClientRect().top-top)
-  save()
-}
-function mark(){
-  if(!account)return requireAccount('Đánh dấu chương',()=>{read(d.c,true);if(!d.mark.includes(d.c))mark()})
-  const j=d.c,on=!d.mark.includes(j)
-  d.mark=on?d.mark.concat(j):d.mark.filter(v=>v!==j)
-  el('bookmark').innerHTML=ic(6,on)
-  el('bookmark').setAttribute('aria-pressed',on)
-  save()
-}
-
-function doneReading(){
-  if(!account)return requireAccount('Nhận hạt giống',()=>{read(d.c,true);doneReading()})
-  if(d.read.includes(d.c)){go(3);return}
-  d.read.push(d.c);save();el('readDone').textContent='Đã nhận hạt · Về vườn';notify('Bạn đã nhận một hạt giống.')
-}
-
-function highlight(k){
-  if(!account)return requireAccount('Tô sáng mục',()=>{read(d.c,true);if(!d.highlights.includes(d.c+'-'+k+'-0'))highlight(k)})
-  const key=d.c+'-'+k+'-',on=!d.highlights.includes(key+0)
-  d.highlights=d.highlights.filter(v=>!v.startsWith(key))
-  el('lit'+k).textContent=on?'Bỏ tô sáng':'Tô sáng mục'
-  lessons[d.c][k].slice(1).forEach((v,r)=>{el('line'+k+'-'+r).classList.toggle('highlight',on);if(on)d.highlights.push(key+r)})
-  save()
-}
-function annotate(k){
-  if(!account)return requireAccount('Ghi chú khi đọc',()=>annotate(k))
-  const text=prompt('Ghi chú riêng cho “'+lessons[d.c][k][0]+'”')
-  if(text?.trim()){addNote('Chương '+(d.c+1)+' · '+lessons[d.c][k][0]+'\n'+text.trim());notify(syncText(account))}
-}
-window.addEventListener('scroll',()=>{if(el('bodytext')&&!panel){d.y=scrollY;clearTimeout(noticeTimer);noticeTimer=setTimeout(save,180)}})
-window.addEventListener('pagehide',save)
 function practiceRow(p,from=2){
   return `<button class="practice row" onclick="play(${p.id},${from})">
     <span class=play>${ic(9,true)}</span>
-    <span class=fill><b>${p.title}</b><small>${kinds[p.kind]} · Ch. ${p.chapter}${p.extra?' · Mở rộng':''}${d.done.includes(p.id)?' · Đã tập':''}</small></span>
+    <span class=fill><b>${p.title}</b><small>${kinds[p.kind]}${p.extra?' · Mở rộng':''}${d.done.includes(p.id)?' · Đã tập':''}</small></span>
     <span class=time>${p.min} phút</span></button>`
 }
 function library(){
-  show(`<small class=eyebrow>Cùng Mầm Xanh</small><h1>Thực hành</h1>
-    <button class="cover row quickTile" onclick="breathe(0,2,-1,30)"><span class=play>${ic(9,true)}</span><span class=fill><b>Thở cùng Mầm Xanh</b><small>Nghỉ một chút · 30 giây</small></span></button>
-    ${dayCard()}${account?recapButton():''}
-    <button class="outline wide" onclick="plan()">Lịch tập 12 tuần ${ic(7)}</button>
-    <details><summary>Chọn nhanh theo cảm xúc</summary>
-    <div class=flex>${[['Bình tâm',0],['Tập trung',13],['Đang giận',39],['Khó mở lời',35],['Sau thất bại',26],['Thấu hiểu',28],['Tự do',9]].map(([v,i])=>`<button class=chip onclick="play(${i},2)">${v}</button>`).join('')}</div></details>
-    <div class=heading><h2>Thư viện bài tập</h2></div>
+  show(`<small class=eyebrow>Dành một chút thời gian</small><h1>Thiền</h1>
+    <button class="cover row quickTile" onclick="breathe(0,2,-1,30)"><span class=play>${ic(9,true)}</span><span class=fill><b>Thở 30 giây</b><small>Thả lỏng và chú ý tới hơi thở</small></span></button>
+    <div class=focusChips>${[['Tập trung',6],['Bình tâm',0],['Thả lỏng',2],['Bớt giận',39]].map(([v,i])=>`<button class=chip onclick="play(${i},2)">${v}</button>`).join('')}</div>
+    <div class=heading><h2>Chọn bài tập</h2><button onclick="askMood()">Theo cảm xúc</button></div>
     <input type=search class=search id=q aria-label="Tìm bài tập" placeholder="Tìm bài tập…" oninput="filter()">
     <div class=filters><select aria-label="Chủ đề" id=kind onchange="filter()"><option value="">Mọi chủ đề</option>${Object.entries(kinds).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>
     <select id=lengthFilter aria-label="Thời lượng" onchange="filter()"><option value="60">Mọi thời lượng</option><option value="3">Tối đa 3 phút</option><option value="5">Tối đa 5 phút</option><option value="10">Tối đa 10 phút</option></select></div>
     <div id=results></div>
-    <p class=muted>Các bài có nhãn “Mở rộng” là những gợi ý tập thêm của An.</p>`,2)
+    <p class=muted>Các bài tập dựa trên chủ đề của <i>Search Inside Yourself</i>. Những bài có nhãn “Mở rộng” do An thiết kế thêm.</p>`,2)
   filter()
 }
 function filter(){
-  const rows=practices.filter(p=>p.min<=Number(el('lengthFilter').value)&&(!el('kind').value||p.kind===el('kind').value)&&norm([p.title,p.goal,...p.steps,p.id===6?'phát hiện sự xao nhãng mất tập trung':''].join(' ')).includes(norm(el('q').value))).sort((a,b)=>a.chapter-b.chapter)
+  const rows=practices.filter(p=>p.min<=Number(el('lengthFilter').value)&&(!el('kind').value||p.kind===el('kind').value)&&norm([p.title,p.goal,...p.steps,p.id===6?'phát hiện sự xao nhãng mất tập trung':''].join(' ')).includes(norm(el('q').value||''))).sort((a,b)=>a.chapter-b.chapter)
   el('results').innerHTML=`<p class=count role=status>${rows.length?rows.length+' bài tập':'Chưa tìm thấy bài phù hợp. Bạn thử đổi bộ lọc nhé.'}</p>`+rows.map(p=>practiceRow(p)).join('')
 }
 
 function plan(){
+  if(!leaveNote())return
   const day=Math.min(83,d.days.length-Number(d.days.includes(dayKey())))
   show('<h1>12 tuần cùng Mầm</h1><p>Mỗi ngày thực hành đưa bạn đi thêm một ngày. Các gợi ý có thể đổi hoặc lặp tùy ý.</p>'+
     (d.days.length>=84?'<p>Đã đi qua 84 ngày. Bạn có thể tập lại bất kỳ tuần nào.</p>':'')+
@@ -230,22 +109,37 @@ function plan(){
     }).join('')}</details>`).join(''),2)
 }
 function addNote(text,before,after){if(!account)return;d.feelings.unshift(moodEntry(before,after));d.notes.unshift(new Date().toLocaleString('vi-VN')+'\n'+text);save()}
+function oldClips(){
+  const ids=new Set(d.highlights.map(k=>'l'+k.split('-').slice(0,2).join('-')))
+  for(const j of d.mark)lessons[j].forEach((_,k)=>ids.add('l'+j+'-'+k))
+  const items=[...ids].filter(id=>feedCards.has(id))
+  return items.length?`<details><summary>Đoạn đã đánh dấu trước đây · ${items.length}</summary>${items.map(id=>list(esc(feedCards.get(id).title),'An',`openSaved('${id}')`)).join('')}</details>`:''
+}
 function notebook(){
   if(!account)return go(4)
-  show(`${statusBar()}<small class=eyebrow>Góc riêng của bạn</small><h1>Sổ tay</h1><p class=muted>Viết vài dòng cho chính mình.</p>
-  ${legacyPanel()}<textarea id=note maxlength=50000 aria-label="Ghi chú mới" placeholder="Bạn vừa nhận ra điều gì?"></textarea>
-  <button class="pill wide" onclick="writeNote()">Lưu ghi chú</button>
-  ${recapButton()}
-  <aside class=hint><b>Đồng bộ theo tài khoản</b><p>Đăng nhập cùng tài khoản Google trên thiết bị khác để xem dữ liệu đã đồng bộ. Tệp sao lưu chứa nhật ký riêng tư.</p></aside>
+  show(`<h1>Sổ tay</h1>
+  <div class="choices collections"><button class="outline wide" onclick="savedTray()">${ic(6)} Đã lưu · ${d.kept.length}</button>
+    ${d.hearts.length?`<button class="outline wide" onclick="savedTray('hearts')">${ic(12)} Yêu thích · ${d.hearts.length}</button>`:''}</div>
+  ${legacyPanel()}
+  <section class=journal><label for=note>Nhật ký</label>
+    <textarea id=note maxlength=50000 aria-label="Ghi chú mới" placeholder="Điều gì đang ở trong tâm trí bạn?"></textarea>
+    <div class=row><small class=fill data-sync role=status>${syncText(account)}</small><button class=pill onclick="writeNote()">Lưu ghi chú</button></div>
+  </section>
+  ${d.notes.map((n,i)=>{
+    const [stamp,...lines]=n.split('\n')
+    return `<article class="card note"><div class=row><small class=fill>${lines.length?esc(stamp):''}</small><button class=chip aria-label="Xóa ghi chú ${i+1}" onclick="deleteNote(${i})">Xóa</button></div>${esc(lines.length?lines.join('\n'):stamp)}</article>`
+  }).join('')}
+  ${oldClips()}
+  <details><summary>Hoạt động thiền</summary>${recapButton()}${dayCard()}
+    <button class="outline wide" onclick="plan()">Lịch tập 12 tuần</button>
+    <p>${d.done.length} buổi · ${d.days.length} ngày tập</p>${d.done.slice().reverse().map(j=>list(practices[j].title,'Tập lại','play('+j+',4)')).join('')}</details>
+  <details><summary>Tài khoản và sao lưu</summary>${statusBar()}
+  <p>Đăng nhập cùng tài khoản Google để xem dữ liệu đã đồng bộ. Bản sao chứa nhật ký riêng tư.</p>
   <div class=flex><button class=chip onclick="backup()">Lưu bản sao</button><button class=chip onclick="el('file').click()">Khôi phục</button></div>
   <input hidden type=file id=file accept=".json" onchange="restoreBackup(this.files[0]);this.value='' ">
-  <p><label><input type=checkbox ${d.still?'checked':''} onchange="d.still=this.checked;save();document.body.classList.toggle('still',d.still)"> Giảm chuyển động</label></p>
-  <details><summary>Đã đánh dấu · ${d.mark.length}</summary>${d.mark.map(j=>list(titles[j],'Chương '+(j+1),'read('+j+')')).join('')}</details>
-  <details><summary>Đoạn tô sáng</summary>${d.highlights.map(v=>{let [j,k,r]=v.split('-').map(Number);return lessons[j]?.[k]?.[r+1]?list(lessons[j][k][r+1],'Chương '+(j+1)+' · '+lessons[j][k][0],'read('+j+',false,'+k+')'):''}).join('')}</details>
-  <details><summary>Lịch sử · ${d.done.length} buổi</summary><p>${d.days.length} ngày tập</p>${d.done.slice().reverse().map(j=>list(practices[j].title,'Tập lại','play('+j+',4)')).join('')}</details>
-  <h2>Nhật ký</h2>${d.notes.map((n,i)=>'<div class="card note">'+esc(n)+'<br><button class=chip onclick="deleteNote('+i+')">Xóa</button></div>').join('')||'<p>Chưa có ghi chú.</p>'}`,4)
+  <p><label><input type=checkbox ${d.still?'checked':''} onchange="d.still=this.checked;save();document.body.classList.toggle('still',d.still)"> Giảm chuyển động</label></p></details>`,4)
 }
-function writeNote(){if(!account)return go(4);if(el('note').value.trim()){addNote(el('note').value.trim());notebook()}}
+function writeNote(){if(!account)return go(4);if(!el('note').value.trim())return el('note').focus();addNote(el('note').value.trim());notebook()}
 function deleteNote(i){if(!account)return;if(confirm('Xóa ghi chú này?')){d.notes.splice(i,1);d.feelings.splice(i,1);save();refreshView()}}
 function backupText(){if(!account)return '';return JSON.stringify({version:1,an:d})}
 function backup(){
@@ -264,7 +158,7 @@ async function restoreBackup(file){
       ||x.an.notes.some(v=>typeof v!=='string')
       ||x.an.done.some(v=>!Number.isInteger(v)||!practices[v]))throw Error()
     const next=loadState(JSON.stringify(x.an))
-    if(account===owner&&confirm('Thay dữ liệu của '+owner.email+' trên Firebase bằng bản sao chứa '+next.notes.length+' ghi chú?')){d=next;selected=0;save();notebook()}
+    if(account===owner&&confirm('Thay dữ liệu của '+owner.email+' trên Firebase bằng bản sao chứa '+next.notes.length+' ghi chú?')){d=next;save();notebook()}
   }catch{notify('Không đọc được bản sao An.')}
 }
 el('layer').oncancel=e=>{e.preventDefault();exitSession()}
@@ -276,5 +170,5 @@ function toggleTheme(btn){
   d.dark=!d.dark;save()
   document.body.classList.toggle('dark',d.dark)
   btn.innerHTML=ic(d.dark?13:5)
-  if(tab===3||tab===0)go(tab)
+  if(tab===0)go(0)
 }

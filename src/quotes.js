@@ -1,3 +1,4 @@
+// Retain sources for bookmarks from earlier versions.
 // Short Vietnamese translations by An. Each blockquote cites the English excerpt.
 const bookQuotes='https://www.goodreads.com/work/quotes/18076457-search-inside-yourself-the-unexpected-path-to-achieving-success-happin'
 const authorQuotes='https://www.goodreads.com/author/quotes/5285801.Chade_Meng_Tan?page='
@@ -18,32 +19,3 @@ const quotes=[
   ['Cảm xúc chỉ là điều bạn cảm thấy, chứ không phải con người bạn.',bookNotes],
   ['Hạnh phúc đơn giản là được hiện hữu.',bookQuotes+'?page=2']
 ]
-const quoteInterval=15*60*1000
-function quoteAt(ms){
-  return quotes[Math.floor(ms/quoteInterval)%quotes.length]
-}
-function quotePanel(){
-  const [line,source]=quoteAt(Date.now())
-  return `<figure class=bookQuote>
-    <blockquote cite="${source}">${line}</blockquote>
-    <figcaption>Chade-Meng Tan · <cite>Search Inside Yourself</cite> · An dịch</figcaption>
-  </figure>`
-}
-// Re-sync after a suspended tab or a cached page restore. Leave open forms intact.
-let quoteTimer
-function syncQuotes(){
-  if(quoteTimer)clearTimeout(quoteTimer)
-  if(document.hidden)return
-  const now=Date.now()
-  const [line,source]=quoteAt(now)
-  document.querySelectorAll?.('.bookQuote blockquote').forEach(node=>{
-    if(node.textContent!==line){
-      node.textContent=line
-      node.cite=source
-    }
-  })
-  quoteTimer=setTimeout(syncQuotes,quoteInterval-now%quoteInterval)
-}
-document.addEventListener('visibilitychange',syncQuotes)
-window.addEventListener('pageshow',syncQuotes)
-syncQuotes()

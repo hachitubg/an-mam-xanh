@@ -38,7 +38,7 @@ function momentCards(){
   poetry.forEach(([name,author,body],i)=>cards.push(['w'+i,'Thơ Việt · '+author,name,body,'Đọc bài thơ','poem',i]))
   lessons.forEach((sections,j)=>sections.forEach(([title,para],k)=>{
     const line=para.length<=132?para:(para.match(/^.{32,128}?[.!?](?= |$)/u)?.[0]||para.slice(0,114).replace(/\s+\S*$/u,'')+'…')
-    cards.push(['l'+j+'-'+k,'Đọc ngắn · Chương '+(j+1),title,line,'Đọc tiếp','read',j,k])
+    cards.push(['l'+j+'-'+k,'Bài đọc · An',title,line,'Đọc tiếp','read',j,k])
   }))
   practices.slice(1).forEach(p=>cards.push(['p'+p.id,kinds[p.kind],p.title,p.goal,'Vào bài tập','practice',p.id]))
   quotes.forEach(([line],i)=>cards.push(['t'+i,'Search Inside Yourself','“'+line+'”','Chade-Meng Tan · An dịch','Ngồi yên một lát','quick',0]))
@@ -49,91 +49,80 @@ function momentCards(){
   return new Map(cards.map(([id,label,title,body,cta,kind,n,k])=>[id,{id,label,title,body,cta,kind,n,k}]))
 }
 const feedCards=momentCards()
-const modes={all:'Dành cho bạn',practice:'Thiền',...wisdomKinds,read:'Đọc ngắn',write:'Chiêm nghiệm',poem:'Thơ Việt'}
+const modes={all:'Dành cho bạn',excerpt:'Trích sách',saying:'Danh ngôn',essay:'Triết lý',poem:'Thơ Việt',tales:'Ngụ ngôn'}
+const themes=['Tập trung','An tâm','Nghỉ ngơi','Bình tĩnh','An ủi','Biết ơn']
 function orderMoments(round=0,mode=feedMode,m=feeling,seed=trailSeed){
   if(openNames[mode])return openBatch(mode,round)
-  const base=seed+round*7
-  const choose=(prefix,index)=>prefix+((index+12)%12)
-  const readAt=(j)=>'l'+j+'-'+(base%lessons[j].length)
-  const lines=[...feedCards.keys()].filter(id=>id[0]==='l')
-  const slot=(i)=>lines[(base+i)%lines.length]
-  const fresh=round===0,day=(base+8)%9
-  const j=m<0?base%12:(m+round*2)%12
-  const saying=pickWisdom('saying',seed,round,m)
-  const excerpt=pickWisdom('excerpt',seed+1,round,m)
-  const essay=pickWisdom('essay',seed+2,round,m)
-  const all=[
-    fresh?(m<0?'start':'s'+m):slot(0),
-    m>=0&&fresh?'q'+m:saying,
-    'mini',essay,excerpt,
-    m>=0&&fresh?saying:choose('q',j+2),
-    'p'+(m<0||!fresh?1+(base*3)%44:moods[m][2]),
-    base%2?'night':'w'+((seed+round)%6),
-    readAt(m<0||!fresh?day:[1,2,3,4,6,8][m]),
-    base%2?choose('s',base):'t'+(base%quotes.length)
-  ]
-  let ids=all
-  if(mode!=='all'){
-    const pool=[...feedCards.values()].filter(c=>c.kind===mode||(mode==='read'&&c.id.startsWith('t'))||(mode==='practice'&&c.kind==='quick'))
-    ids=Array.from({length:Math.min(10,pool.length)},(_,i)=>pool[(i+round*10+(mode==='practice'?0:seed))%pool.length].id)
+  const pool=mode==='poem'?poetry.map((_,i)=>'w'+i):[...wisdomIndex.values()].filter(c=>mode==='all'?(m<0||c.mood===m):c.kind===mode).map(c=>c.id)
+  if(mode==='all'&&m<0){
+    // Interleave shorter and longer pieces. The feed never requires a login.
+    const ids=[],counts={saying:0,excerpt:0,essay:0}
+    for(const kind of ['saying','excerpt','essay','saying','poem','essay','excerpt','saying','essay','saying']){
+      const slot=kind==='poem'?'w'+((seed+round)%poetry.length):
+        pickWisdom(kind,seed,round*({saying:4,excerpt:2,essay:3}[kind])+counts[kind]++,-1)
+      ids.push(slot)
+    }
+    return mixedOpen(ids,mode,round,0,0,m)
   }
-  const unique=[...new Set(ids)]
-  if(mode==='all')for(const id of lines){if(unique.length===10)break;if(!unique.includes(id))unique.push(id)}
-  if(unique.length===10)unique.push('pause')
-  return mixedOpen(unique,mode,round,0,0,m)
+  const page=Math.min(10,pool.length)
+  const ids=Array.from({length:page},(_,i)=>pool[(seed+round*page+i)%pool.length])
+  return mixedOpen(ids,mode,round,0,0,m)
 }
 function startTrail(mode='all',m=-1,id){
+  if(!leaveNote())return
+  if(openNames[mode]&&!openPools[mode].length)return openMenu(mode)
   closeSheet()
-  if(openNames[mode]&&!openPools[mode].length)return openMenu()
   if(mode==='saying'||openNames[mode])checkOpen()
   batch=0;place=0;feeling=m;feedMode=mode
   trail=orderMoments()
-  if(id)trail=[id,...trail.filter(x=>x!==id&&x!=='pause')].slice(0,10).concat('pause')
-  go(0)
+  if(id&&feedCards.has(id))trail=[id,...trail.filter(x=>x!==id)].slice(0,10)
+  show(homePage(),0)
 }
 function resetTrail(){
   place=batch=0;feeling=-1;feedMode='all';trail=[]
 }
 function moreMoments(){
   if(place<trail.length-1){stepFeed(1);return}
-  if(feedMode==='poem')return startTrail()
-  if(openNames[feedMode]&&openPools[feedMode].length<10)return openMenu()
   const next=orderMoments(++batch)
+  if(next.length<2&&next[0]===trail.at(-1))return startTrail()
   if(next[0]===trail.at(-1))[next[0],next[1]]=[next[1],next[0]]
   trail.push(...next)
   place=trail.length-next.length
-  if(trail.length>44){trail.splice(0,next.length);place-=next.length}
+  if(trail.length>40){trail.splice(0,next.length);place-=next.length}
   go(0)
 }
 function feedChooser(){
-  sheet('Bạn muốn làm gì?',`<div class=choices>${Object.entries(modes).map(([key,label])=>`<button class=outline aria-pressed="${key===feedMode&&feeling<0}" onclick="startTrail('${key}')">${label}</button>`).join('')}</div>
-    <button class="wide pill" onclick="openMenu()">${ic(1)} Kho mở · Câu hay và ngụ ngôn</button>
-    <button class="outline wide" onclick="closeSheet();askMood()">${ic(12)} Chọn theo cảm xúc</button>
-    <button class=wide onclick="closeSheet();go(1)">${ic(6)} Xem bài đã lưu</button>`)
+  sheet('Chọn chủ đề',`<div class=choices>${Object.entries(modes).map(([key,label])=>`<button class=outline aria-pressed="${key===feedMode&&feeling<0}" onclick="startTrail('${key}')">${label}</button>`).join('')}</div>
+    <h3>Theo tâm trạng</h3>
+    <div class=chips>${themes.map((v,i)=>`<button class=chip aria-pressed="${feeling===i}" onclick="startTrail('all',${i})">${v}</button>`).join('')}</div>
+    <button class="outline wide" onclick="openMenu()">${ic(1)} Kho mở</button>`)
+}
+function saveButton(id){
+  const active=d.kept.includes(id)
+  return `<button class="round kept" data-set="kept" aria-label="${active?'Bỏ lưu':'Lưu vào sổ tay'}" aria-pressed="${active}" onclick="keepMoment('${id}','kept')">${ic(6,active)}</button>`
 }
 function feedEntry(id,i){
-  const c=feedCards.get(id),rest=id==='pause'
-  const extra=wisdomIndex.get(id)||openNames[c.kind]
-  const isText=extra||['read','poem','write'].includes(c.kind)
-  const duration=c.kind==='practice'?practices[c.n].min+' phút':c.kind==='quick'?'30 giây':''
-  const icon={practice:10,quick:10,write:4,rest:11,read:1,poem:1,saying:17,excerpt:1,essay:11,words:17,tales:1}
-  return `<article class="moment ${c.kind==='words'?'saying openWords':c.kind==='tales'?'essay openTales':extra?c.kind:''} ${id==='start'?'first':''}" aria-label="${esc(c.title)}" data-moment="${id}" ${i!==place?'inert':''}>
-  <div class=verse>
-    <div class=kind>${c.kind==='sound'?soundIcon():ic(icon[c.kind])} ${c.label}${duration?'<i></i>'+duration:''}</div>
-    <h1 class="${c.title.length>52?'long':c.title.length>29?'mid':''}">${c.id==='start'?'Thở cùng<br><em>Mầm Xanh</em>':esc(c.title)}</h1>
-    <p>${esc(c.body)}</p>
-    ${extra?.kind==='excerpt'?`<small class=credit>${esc(extra.byline)}</small>`:''}
-    <div class=responses>
-      <button class="pill begin" onclick="enterMoment('${id}')">${ic(isText?c.kind==='write'?4:1:9,!isText)} ${c.cta}</button>
-      ${rest?'<button class="outline" onclick="moreMoments()">Xem tiếp</button>':storeKeys.map((key,j)=>`<button class="round ${key}" data-set="${key}" aria-label="${j?'Lưu bài':'Yêu thích'}" aria-pressed="${d[key].includes(id)}" onclick="keepMoment('${id}','${key}')">${ic(j?6:12,d[key].includes(id))}</button>`).join('')}
-    </div>
-  </div></article>`
+  const c=feedCards.get(id),extra=wisdomIndex.get(id)
+  const type=c.kind==='words'?'saying openWords':c.kind==='tales'?'excerpt openTales':extra?c.kind:''
+  const badge=c.kind==='excerpt'?'Trích sách':c.kind==='essay'?'Triết lý':c.label
+  const byline=c.kind==='excerpt'?extra.author+' · '+extra.book:c.kind==='tales'?'La Fontaine · Wikisource':''
+  return `<article class="moment ${type}" aria-label="${esc(c.title)}" data-moment="${id}" ${i!==place?'inert':''}>
+    <div class=verse>
+      <div class=kind>${ic(({saying:17,words:17,essay:11})[c.kind]??1)} ${esc(badge)}</div>
+      <h1 class="${c.title.length>52?'long':c.title.length>29?'mid':''}">${esc(c.title)}</h1>
+      <p>${esc(c.kind==='tales'?'Một truyện ngụ ngôn ngắn':c.body)}</p>
+      ${byline?`<small class=credit>${esc(byline)}</small>`:''}
+      <div class=responses>
+        <button class="pill begin" onclick="enterMoment('${id}')">${ic(1)} ${c.cta}</button>
+        ${saveButton(id)}
+      </div>
+    </div></article>`
 }
 function homePage(){
   if(!trail.length)trail=orderMoments()
   return `<div class=land aria-hidden=true></div>
   <div class=skyGlow aria-hidden=true></div>
-  <button class=topic onclick="feedChooser()">${moods[feeling]?.[0]||modes[feedMode]||openNames[feedMode]} ${ic(7)}</button>
+  <button class=topic onclick="feedChooser()">${themes[feeling]||modes[feedMode]||openNames[feedMode]} ${ic(7)}</button>
   <div class=stream id=stream aria-label="Khoảnh khắc của An">${trail.map(feedEntry).join('')}</div>
   <div class=rail><button class=round aria-label="Bài trước" onclick="stepFeed(-1)">${ic(8)}</button><div class=dots aria-hidden=true>${'<i></i>'.repeat(5)}</div><button class=round aria-label="Bài tiếp theo" onclick="stepFeed(1)">${ic(7)}</button></div>
   <button class=nextMoment onclick="stepFeed(1)"><span></span>${ic(7)}</button>`
@@ -155,18 +144,18 @@ function mountTrail(){
       checkOpen()
     }
     Array.from(root.children).forEach((a,j)=>a.inert=j!==place)
+    if(feedCards.get(trail[place])?.kind==='tales')previewTale(root.children[place],trail[place])
     const next=app.querySelector('.nextMoment'),last=place===trail.length-1
-    next.querySelector('span').textContent=last?(feedMode==='poem'?'Dành cho bạn':'Xem thêm'):window.matchMedia('(max-width:760px),(max-aspect-ratio:1/1)').matches?'Vuốt lên':'Lướt để khám phá'
-    next.hidden=trail[place]==='pause'
+    next.querySelector('span').textContent=last?'Xem thêm':window.matchMedia('(max-width:760px),(max-aspect-ratio:1/1)').matches?'Vuốt lên':'Lướt để khám phá'
     const arrows=app.querySelectorAll('.rail button')
-    arrows[0].disabled=place===0;arrows[1].disabled=next.hidden
+    arrows[0].disabled=place===0;arrows[1].disabled=false
     app.querySelectorAll('.dots i').forEach((dot,j)=>dot.classList.toggle('now',j===place%5))
     app.dataset.palette=place%5
   }
   root.onscroll=update;update()
 }
 function stepFeed(dir){
-  if(dir>0&&place===trail.length-1){if(trail[place]!=='pause')moreMoments();return}
+  if(dir>0&&place===trail.length-1){moreMoments();return}
   const root=el('stream')
   const target=root.children[Math.max(0,place+dir)]
   root.scrollTo({top:target.offsetTop,behavior:lowMotion()?'instant':'smooth'})
@@ -178,19 +167,21 @@ document.addEventListener('keydown',e=>{
   }
 })
 function keepMoment(id,key){
-  if(!account)return requireAccount(key==='kept'?'Lưu vào thư viện':'Bài yêu thích',()=>{keepMoment(id,key);refreshView()})
+  if(!account)return requireAccount(key==='kept'?'Lưu vào sổ tay':'Bài yêu thích',()=>{keepMoment(id,key);refreshView()})
   const active=d[key].includes(id)
   d[key]=active?d[key].filter(x=>x!==id):[id,...d[key]]
   save()
-  app.querySelectorAll?.(`[data-moment="${id}"] [data-set="${key}"]`).forEach(btn=>{
+  document.querySelectorAll?.(`[data-moment="${id}"] [data-set="${key}"]`).forEach(btn=>{
     btn.setAttribute('aria-pressed',!active)
+    if(key==='kept')btn.setAttribute('aria-label',active?'Lưu vào sổ tay':'Bỏ lưu')
     btn.innerHTML=ic(key==='hearts'?12:6,!active)
   })
-  notify(active?'Đã bỏ khỏi danh sách':key==='kept'?'Đã lưu vào Thư viện':'Đã thêm vào Yêu thích')
+  notify(active?'Đã bỏ khỏi danh sách':key==='kept'?'Đã lưu vào sổ tay':'Đã thêm vào Yêu thích')
 }
 function enterMoment(id){
   const c=feedCards.get(id)
   if(openID(id))return readOpen(id)
+  if(/^t\d+$/.test(id))return reader(id,'Danh ngôn',c.title,c.body,'',sourceInfo('Xem nguồn',quotes[+id.slice(1)][1]))
   if(wisdomIndex.has(id))return readWisdom(id)
   if(c.kind==='practice')return play(c.n,0,feeling)
   if(c.kind==='quick')return breathe(0,0,feeling,30)
@@ -199,33 +190,22 @@ function enterMoment(id){
   if(c.kind==='write')return moodJournal(feeling,c.title)
   if(c.kind==='poem')return openPoem(c.n)
   const [title,...ps]=lessons[c.n][c.k]
-  const exercises=practices.filter(p=>p.chapter===c.n+1)
-  const p=exercises[c.k%exercises.length]
-  sheet(esc(title),`<small>Chương ${c.n+1} · Sổ học của An</small>
-    <div class=poemBody>${ps.map(esc).join('\n\n')}</div>
-    <button class="pill wide" onclick="closeSheet();play(${p.id},0,feeling)">${ic(9,true)} ${p.title} · ${p.min} phút</button>
-    <button class=wide onclick="closeSheet();read(${c.n},false,${c.k})">${ic(1)} Mở cả chương</button>`)
+  reader(id,'Bài đọc',title,'An',paragraphs(ps.join('\n\n')))
+}
+function openSaved(id){
+  startTrail('all',-1,id)
+  if(tab===0&&trail[place]===id)enterMoment(id)
 }
 function savedTray(key='kept'){
-  if(!account)return requireAccount('Thư viện của bạn',()=>{go(1);savedTray(key)})
+  if(!account)return requireAccount('Sổ tay của bạn',()=>{go(4);savedTray(key)})
   const saved=d[key].map(id=>feedCards.get(id)||{id,missing:true})
-  sheet(key==='kept'?'Đã lưu':'Yêu thích',saved.length?saved.map(c=>c.missing?`<div class=hint>Bài từ Kho mở chưa có trên thiết bị hoặc đã thay đổi.<button class=wide onclick="openMenu()">Kiểm tra Kho mở</button><button class=wide onclick="keepMoment('${c.id}','${key}');savedTray('${key}')">Bỏ khỏi danh sách</button></div>`:list(esc(c.title),c.label,`startTrail('all',-1,'${c.id}')`)).join(''):
-    `<p>Bạn có thể chạm biểu tượng ${key==='kept'?'đánh dấu':'trái tim'} trên một bài để xem lại ở đây.</p><button class="wide pill" onclick="startTrail()">Khám phá</button>`)
+  sheet(key==='kept'?'Đã lưu':'Yêu thích',saved.length?saved.map(c=>{
+    const prompt=c.missing?'Bài chưa có trên máy hoặc đã thay đổi.':esc(c.title)
+    return `<div class="row savedRow"><button class=fill onclick="${c.missing?'openMenu()':`openSaved('${c.id}')`}"><small>${c.missing?'Kiểm tra Kho mở':esc(c.label)}</small>${prompt}</button>
+    <button class=round aria-label="Bỏ khỏi danh sách" onclick="keepMoment('${c.id}','${key}');savedTray('${key}')">${ic(key==='kept'?6:12,true)}</button></div>`
+  }).join(''):
+    `<p>${key==='kept'?'Chạm biểu tượng đánh dấu trên một bài để giữ lại ở đây.':'Các bài bạn từng yêu thích sẽ hiện ở đây.'}</p><button class="wide pill" onclick="startTrail()">Khám phá</button>`)
 }
-function shelf(){
-  return `<small class=eyebrow>Góc đọc</small><h1>Thư viện</h1>
-  <div class=choices>${storeKeys.map((key,j)=>`<button class=outline onclick="savedTray('${key}')">${ic(j?6:12)} ${j?'Đã lưu':'Yêu thích'}${account?' · '+d[key].length:''}</button>`).reverse().join('')}</div>
-  <div class=heading><h2>Đọc một chút</h2></div>
-  <button class="row list openShelf" onclick="openMenu()">${ic(1)}<span class=fill><b>Kho mở</b><small>Câu hay và ngụ ngôn từ cộng đồng</small></span>${ic(7)}</button>
-  <div class="choices shelves">
-  ${Object.entries(wisdomKinds).map(([key,name],i)=>`<button class="tile ${i%2?'':'poemTile'}" onclick="startTrail('${key}')">${ic([17,1,11][i])}${name}</button>`).join('')}
-  <button class=tile onclick="startTrail('read')">${ic(1)}Đọc ngắn</button>
-  <button class="tile poemTile"  onclick="startTrail('poem')">${ic(1)}Thơ Việt</button>
-  <button class=tile onclick="startTrail('write')">${ic(4)}Chiêm nghiệm</button></div>
-  ${quotePanel()}<div class=heading><h2>Sách đang đọc</h2></div>
-  <div class=bookTitle><span class=bookIcon>${ic(1)}<i></i></span><span>Search Inside Yourself<small>Chade-Meng Tan · Sổ học do An biên soạn</small></span></div>`
-}
-// Only fixed Vietnamese work titles leave the device. Render text, never remote HTML.
 function poemURL(title){
   return 'https://vi.wikisource.org/w/api.php?action=parse&prop=text&format=json&formatversion=2&origin=*&page='+encodeURIComponent(title)
 }
@@ -243,10 +223,9 @@ function poemLines(html){
 const poetryCache=new Map()
 async function openPoem(i){
   const [name,author,question]=poetry[i]
-  sheet(name,`<small>${author}</small><div class=poemBody role=status>Đang mở bài thơ…</div>
-    <p>${question}</p><button class="pill wide" onclick="closeSheet();moodJournal(feeling,poetry[${i}][2])">${ic(4)} Viết cảm nhận</button>
-    <p class=muted>Nguồn <a href="https://vi.wikisource.org/wiki/${encodeURIComponent(name)}" target="_blank" rel="noreferrer">Wikisource tiếng Việt</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a> · chỉ hiện phần thơ</p>`)
-  const body=el('sheet').querySelector('.poemBody')
+  reader('w'+i,'Thơ Việt',name,author,'<div class=stanza role=status>Đang mở bài thơ…</div>',
+    sourceInfo('Wikisource tiếng Việt','https://vi.wikisource.org/wiki/'+encodeURIComponent(name),true))
+  const body=el('sheet').querySelector('.stanza')
   const stop=new AbortController(),limit=setTimeout(()=>stop.abort(),8000)
   try{
     if(!poetryCache.has(name)){
@@ -258,6 +237,6 @@ async function openPoem(i){
     }
     body.textContent=poetryCache.get(name)
   }catch{
-    body.innerHTML=`<p>Chưa tải được bài thơ từ Wikisource.</p><button class="outline wide" onclick="openPoem(${i})">Thử lại</button><button class=wide onclick="startTrail('read')">Đọc bài có sẵn của An</button>`
+    body.innerHTML=`<p>Chưa tải được bài thơ từ Wikisource.</p><button class="outline wide" onclick="openPoem(${i})">Thử lại</button>`
   }finally{clearTimeout(limit)}
 }

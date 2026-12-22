@@ -32,19 +32,12 @@ function welcomeTop(label){
     <button class=round aria-label="Đóng lời hỏi thăm" onclick="closeWelcome()">×</button></div>`
 }
 function askMood(){
-  openWelcome(`<div class=welcomeView><canvas id=hello width=860 height=244 aria-hidden=true></canvas>${welcomeTop(conditions().tones[0])}</div>
-    ${quotePanel()}
+  openWelcome(`${welcomeTop('Dừng lại một lát')}
     <h2 id=welcomeTitle>Bạn đang cảm thấy thế nào?</h2>
     <div class=moods>${moods.map(([name],i)=>`<button class=outline onclick="suggestMood(${i})">${moodIcon(i)}${name}</button>`).join('')}</div>
     <button class="wide outline" onclick="moodJournal()">${ic(4)} Mình chỉ muốn viết</button>
     <button class=wide onclick="closeWelcome()">Để sau</button>
 `)
-  const ctx=el('hello')?.getContext?.('2d')
-  if(ctx){
-    ctx.scale(2,2)
-    landscape(ctx,430,122,0,conditions(),true)
-    ctx.translate(287,68);ctx.scale(.37,.37);render(ctx,430,122,2,false)
-  }
 }
 function suggestMood(i,alternate=false){
   const [name,first,second,reason]=moods[i]
@@ -55,11 +48,11 @@ function suggestMood(i,alternate=false){
     <h2 id=welcomeTitle>${p.title}</h2>
     <small>${p.min} phút · ${kinds[p.kind]}</small>
     <p>${alternate?p.goal:reason}</p>
-    <button class="wide pill" onclick="closeWelcome();play(${p.id},0,${i})">${ic(9,true)} ${p.id===0?'Bắt đầu thở':'Vào bài tập'}</button>
+    <button class="wide pill" onclick="closeWelcome();play(${p.id},tab,${i})">${ic(9,true)} ${p.id===0?'Bắt đầu thở':'Vào bài tập'}</button>
     <button class="wide outline" onclick="closeWelcome();startTrail('all',${i})">${ic(14)} Khám phá theo cảm xúc</button>
     <button class="wide outline" onclick="moodJournal(${i})">${ic(4)} Mở ghi chú</button>
     <button class=wide onclick="suggestMood(${i},${!alternate})">${alternate?'Xem lại bài đầu':'Thử bài khác'}</button>
-    <small>Kết thúc buổi tập, Mầm sẽ mở một trang ghi chú cho bạn.</small>`)
+`)
 }
 function moodJournal(i=-1,prompt){
   if(!account)return requireAccount('Viết vài dòng',()=>moodJournal(i,prompt))

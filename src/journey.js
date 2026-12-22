@@ -38,13 +38,11 @@ function nextPractice(state,day=dayKey()){
   return {n,p,chapter,part:Math.min(relatedPart[pick],lessons[chapter].length-1),today}
 }
 function dayCard(){
-  const {n,p,chapter,part,today}=nextPractice(d)
-  const title=lessons[chapter][part][0]
+  const {n,p,today}=nextPractice(d)
   return `<div class=heading><h2>${today?'Bạn đã tập hôm nay':'Gợi ý hôm nay'}</h2>
     <button onclick="choosePath()">Điều chỉnh</button></div>
     <section class="card daily">
       <small>${goals[d.goal]} · ${d.budget} phút mỗi ngày${!d.goal?' · Tuần '+(Math.floor(n/7)%12+1):''}</small>
-      <button onclick="read(${chapter},false,${part})">${ic(1)}<span class=fill><small>Đọc ngắn · Chương ${chapter+1}</small><b>${title}</b></span>${ic(7)}</button>
       <button onclick="play(${p.id},0)"><i class=play>${ic(9,true)}</i><span class=fill><small>${today?'Tập thêm nếu muốn':'Thực hành'} · ${p.min} phút</small><b>${p.title}</b></span>${ic(7)}</button>
     </section>`
 }
@@ -53,7 +51,7 @@ function choosePath(){
     <div class=chips>${goals.map((label,i)=>`<button class=chip data-goal="${i}" aria-pressed="${d.goal===i}" onclick="pickOption(this,'goal')">${label}</button>`).join('')}</div>
     <h3>Mỗi ngày bạn có bao lâu?</h3>
     <div class=chips>${[3,5,10,15].map(n=>`<button class=chip data-budget="${n}" aria-pressed="${d.budget===n}" onclick="pickOption(this,'budget')">${n} phút</button>`).join('')}</div>
-    <small>An chọn một đoạn đọc và một bài tập trong thời gian bạn có. Nghỉ vài hôm cũng không mất tiến độ.${account?'':' Đăng nhập để giữ lựa chọn trên nhiều thiết bị.'}</small>
+    <small>An chọn một bài tập trong thời gian bạn có. Nghỉ vài hôm cũng không mất tiến độ.${account?'':' Đăng nhập để giữ lựa chọn trên nhiều thiết bị.'}</small>
     <button class="wide pill" onclick="savePath()">Áp dụng</button>`)
 }
 function pickOption(btn,key){
@@ -62,7 +60,7 @@ function pickOption(btn,key){
 function savePath(){
   const get=key=>+el('sheet').querySelector('[data-'+key+'][aria-pressed=true]').dataset[key]
   d.goal=get('goal');d.budget=get('budget')
-  closeSheet();save();go(2)
+  closeSheet();save();refreshView()
 }
 function weekOf(offset,now=new Date()){
   const start=now.getDate()-(now.getDay()+6)%7+7*offset

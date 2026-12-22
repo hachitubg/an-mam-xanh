@@ -122,9 +122,12 @@ function refreshOpen(key,manual=false){
 function checkOpen(manual=false){
   return Promise.all(Object.keys(openNames).map(key=>refreshOpen(key,manual)))
 }
-function openMenu(){
+function openMenu(requested){
   sheet('Kho mở','<div id="openStatus" aria-live="polite"></div><p class=muted>An kiểm tra hai kho tiếng Việt sau mỗi 24 giờ khi bạn khám phá. Bài mới tùy cộng đồng đóng góp. Các câu trên Wikiquote có thể thiếu nguồn gốc.</p><button class="wide outline" onclick="retryOpen()">Kiểm tra lại</button><button class=wide onclick="startTrail()">Dành cho bạn</button>')
-  checkOpen()
+  const status=el('openStatus')
+  checkOpen().then(()=>{
+    if(requested&&status.isConnected&&el('sheet').open&&openPools[requested].length)startTrail(requested)
+  })
   updateOpenSheet()
 }
 function retryOpen(){
@@ -155,12 +158,11 @@ function openBatch(mode,round){
   const pool=openPools[mode],n=pool.length
   if(!n)return []
   const ids=Array.from({length:Math.min(10,n)},(_,i)=>pool[(round*10+i)%n])
-  if(ids.length===10)ids.push('pause')
   return ids
 }
 // Fill only cards still ahead of the user. Keep the visible item, active sheet and scroll position.
 function mixedOpen(ids,mode,round,offset=0,from=0,mood=feeling){
-  const picks=mode==='all'?[[mood>=0&&round===0?9:5,'words'],[8,'tales']]:mode==='saying'?[[1,'words'],[3,'words'],[5,'words'],[7,'words'],[9,'words']]:[]
+  const picks=mode==='all'&&mood<0?[[3,'words'],[6,'tales']]:mode==='saying'?[[1,'words'],[3,'words'],[5,'words'],[7,'words'],[9,'words']]:[]
   for(const [j,key] of picks){
     const i=offset+j,pool=openPools[key]
     if(!pool.length||i<from||!ids[i]||ids[i]==='pause'||openID(ids[i]))continue
@@ -172,7 +174,7 @@ function mixedOpen(ids,mode,round,offset=0,from=0,mood=feeling){
 function mixAhead(){
   const root=el('stream')
   if(!root?.isConnected||tab!==0||!['all','saying'].includes(feedMode))return
-  const next=mixedOpen([...trail],feedMode,batch,Math.max(0,trail.length-11),place+2)
+  const next=mixedOpen([...trail],feedMode,batch,Math.max(0,trail.length-10),place+2,feeling)
   next.forEach((id,i)=>{
     if(id===trail[i])return
     root.children[i].outerHTML=feedEntry(id,i)
@@ -191,30 +193,4 @@ function taleText(html){
   const result=paras.join('\n\n')
   if(result.length<60||result.length>20000)throw Error('unsupported story')
   return result
-}
-async function readOpen(id){
-  const c=feedCards.get(id),word=c.kind==='words'
-  const url='https://'+openSources[c.kind]+'/w/index.php?'+(word?'oldid='+c.rev:'curid='+c.page)
-  const note=word?'Câu do cộng đồng sưu tầm. Tên chủ đề không xác nhận tác giả.':'Jean de La Fontaine · Bản tiếng Việt trên Wikisource. Xem người dịch và chú thích ở bản gốc.'
-  const question=word?'Câu này gợi bạn nhớ đến điều gì trong ngày hôm nay?':'Nếu được bước vào truyện, bạn muốn nói gì với một nhân vật?'
-  sheet(word?esc(c.body):esc(c.title),`<div class=wisdomText>
-    ${word?`<blockquote cite="${url}">${esc(c.title)}</blockquote>`:'<p id=taleBody role=status>Đang mở truyện…</p>'}
-    <div class=sourceNote><small>${note}</small>
-    <a href="${url}" target="_blank" rel="noopener noreferrer">${word?'Wikiquote':'Wikisource'} · Bản gốc</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>
-    <small>Chỉ hiển thị văn bản, đã lược định dạng.</small></div>
-    <aside class=hint>${question}</aside></div>
-    <button class="wide pill" onclick="closeSheet();moodJournal(feeling,feedCards.get('${id}').title)">${ic(4)} Viết suy nghĩ</button>
-    <button class=wide onclick="closeSheet();breathe(0,0,feeling,30)">${ic(10)} Thở 30 giây</button>`)
-  if(word)return
-  const body=el('taleBody')
-  try{
-    if(!taleCache.has(id)){
-      const {parse}=await getOpenJSON('tales',{action:'parse',pageid:c.page,prop:'text'})
-      if(parse.pageid!==c.page||parse.title!==c.title||typeof parse.text!=='string')throw Error('mismatch')
-      taleCache.set(id,taleText(parse.text))
-    }
-    body.textContent=taleCache.get(id)
-  }catch{
-    body.innerHTML=`Chưa mở được bản truyện này. Bạn có thể xem bản gốc bên dưới.<button class="outline wide" onclick="readOpen('${id}')">Thử lại</button>`
-  }
 }

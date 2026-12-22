@@ -72,7 +72,7 @@ function play(j,from,mood){
   const manual=['pair','write','steps'].includes(p.kind)
   session={p,from,mood,cuts:stepTimes(p),i:0,minutes:p.min,manual,answers:[],running:false,ms:0,finished:false}
   showLayer().innerHTML=`<button class=back onclick="exitSession()">${ic(8)} Trở về</button>
-  <div class=center><small class=eyebrow>${kinds[p.kind]} · Chương ${p.chapter}</small>
+  <div class=center><small class=eyebrow>${kinds[p.kind]}</small>
   <h2>${p.title}</h2>${illustration(p.kind,0,p.steps.length)}</div>
   <aside class=hint><b>Bạn sẽ tập điều gì?</b><p>${p.goal}</p></aside>
   <p>${p.kind==='pair'?'Hai bạn có thể chọn một chủ đề nhẹ và hẹn nhau dừng khi cần. Nếu tập một mình, bạn có thể viết lần lượt từ hai góc nhìn.':p.kind==='walk'?'Chọn lối đi an toàn, mở mắt và nhìn đường. Bạn có thể bật lời dẫn trước khi đi và chỉ chạm màn hình khi đã đứng yên.':'Tìm một chỗ thoải mái. Bạn cứ mở mắt nếu thích, bỏ qua bước nào thấy khó hoặc dừng khi cần.'}</p>
@@ -219,7 +219,7 @@ function finishPractice(){
     el('layer').innerHTML=`<div class=closing>
       <small class=eyebrow>Hoàn tất · ${s.p.title}</small>
       <h2>Một phút nhìn lại</h2><p>${s.p.reflection}</p>
-      <p class=muted>Bạn có thể dừng ở đây. Đăng nhập để tưới cây bằng buổi tập này và viết vào sổ tay.</p>
+      <p class=muted>Bạn có thể dừng ở đây. Đăng nhập nếu bạn muốn lưu lại buổi tập.</p>
       <button class="pill wide" onclick="loginAfterPractice()">Đăng nhập để lưu buổi tập</button>
       <button class=wide onclick="exitSession()">Khép lại không lưu</button></div>`
     el('layer').scrollTop=0
@@ -237,7 +237,7 @@ function closeWithJournal(s){
   el('layer').innerHTML=`<div class=closing>
     <small class=eyebrow>Hoàn tất · ${s.p.title}</small>
     <h2>Một phút nhìn lại</h2>
-    <p class=grown>${ic(2)} Đã tưới cây · ${d.days.length} ngày tập · ${growth(d.days.length).label}</p><small data-sync role=status>${syncText(account)}</small>
+    <p class=grown>${ic(2)} Đã tập ${d.days.length} ngày</p><small data-sync role=status>${syncText(account)}</small>
     ${moods[s.mood]?`<p>Trước buổi tập, bạn đã chọn <b>${moods[s.mood][0].toLowerCase()}</b>.</p>`:''}
     <h3>Bây giờ bạn thấy thế nào?</h3>
     <div class=flex id=after>${afterChoices.map((v,i)=>`<button class=chip aria-pressed=false onclick="chooseAfter(${i})">${v}</button>`).join('')}</div>
@@ -271,7 +271,6 @@ function exitSession(){
   const from=session.from
   stopNature();session.running=false;clearInterval(session.interval);lease?.release();silence();session=null
   el('layer').close();el('layer').innerHTML=''
-  if(from===3)go(3)
-  else if(from===0&&tab===0)go(0)
+  if(from===0&&tab===0)go(0)
   refreshDeferred()
 }

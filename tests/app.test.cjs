@@ -1,9 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm')
 const logic=fs.readFileSync('src/growth.js','utf8')
-const {growth,complete}=vm.runInNewContext(logic+';({growth,complete})')
-test('six stages including upper boundaries',()=>{
-  for (const [n,i] of [[0,0],[1,0],[2,0],[3,1],[6,1],[7,2],[13,2],[14,3],[29,3],[30,4],[59,4],[60,5],[90,5]])assert.equal(growth(n).level,i)
-})
+const {complete}=vm.runInNewContext(logic+';({complete})')
 test('same day counts once, breaks preserve days',()=>{
   let d={done:[]}
   for(const i of [1,1,20,25])complete(d,1,new Date(2026,11,i))
@@ -28,10 +25,10 @@ function run(signedIn=true){
   if(signedIn)evaluate("useAccount({uid:'test',email:'test@example.test',raw:null,write:async()=>{}})")
   return {evaluate,handlers,ctx,nodes,frame:()=>frame,advance:n=>ms+=n}
 }
-test('practice returns to garden, ignores unrelated message and adds a day',()=>{
+test('practice returns to meditation, ignores unrelated message and adds a day',()=>{
   const {evaluate,handlers,ctx,frame}=run()
-  evaluate('go(3);play(0,3)')
-  assert.match(ctx.app.innerHTML,/Gieo hạt/)
+  evaluate('go(2);play(0,2)')
+  assert.match(ctx.app.innerHTML,/Thở 30 giây/)
   new Function(frame().srcdoc.split('<script>')[1].split('</script>')[0])
   handlers.message({source:{},data:'complete'})
   assert.equal(evaluate('d.done.length'),0)
@@ -39,7 +36,7 @@ test('practice returns to garden, ignores unrelated message and adds a day',()=>
   assert.ok(evaluate('session.finished && session.p.id===0'))
   assert.equal(evaluate('d.done.length'),1)
   evaluate('exitSession()')
-  assert.match(ctx.app.innerHTML,/1 ngày thực hành/)
+  assert.match(ctx.app.innerHTML,/Chọn bài tập/)
 })
 test('all exercises have lesson and week links',()=>{
   const {evaluate}=run()
@@ -47,13 +44,14 @@ test('all exercises have lesson and week links',()=>{
   assert.equal(evaluate('lessons.length'),9)
   assert.ok(evaluate('practices.every(p=>p.steps.length && lessons[p.chapter-1] && kinds[p.kind] && weeks.some(w=>w.includes(p.id)))'))
 })
-test('all five tabs, plan, search, chapter navigation and garden art run',()=>{
-  const {evaluate,nodes}=run()
-  evaluate('for(let i=0;i<5;i++)go(i);plan();for(let i=0;i<9;i++){read(i);doneReading()}')
-  evaluate('findText("dong cam")')
-  assert.match(nodes.results.innerHTML,/đồng cảm/i)
-  evaluate('for(let i=1;i<6;i++)plantSlot(i);for(let i=0;i<6;i++)render(canvas,360,800,1,false,i,i)')
-  assert.equal(evaluate('Object.keys(d.planted).length'),5)
+test('three main destinations, no garden or book navigation',()=>{
+ const {evaluate,ctx}=run()
+ for(const i of [0,2,4]){
+   evaluate('go('+i+')')
+   assert.equal((ctx.nav.innerHTML.match(/<button/g)||[]).length,3)
+   assert.match(ctx.nav.innerHTML,/Khám phá.*Thiền.*Sổ tay/)
+   assert.doesNotMatch(ctx.app.innerHTML,/Khu vườn|Thư viện|Đọc tiếp chương/)
+ }
 })
 test('43 sessions with manual and clock transitions, no double credit',()=>{
   const {evaluate,advance}=run()
@@ -80,26 +78,24 @@ test('notes escape markup and invalid imports are normalized',()=>{
   assert.ok(ctx.app.innerHTML.includes('&lt;img'))
   assert.equal(evaluate('loadState(JSON.stringify({c:789,notes:[false]})).c'),0)
 })
-test('first reading, font choices and quizzes in every chapter',()=>{
-  const {evaluate,nodes}=run()
-  assert.equal(evaluate('d.c'),0)
-  assert.equal(evaluate('lessons.flat().length'),46)
-  assert.equal(evaluate('weeks.length'),12)
-  for(let j=0;j<9;j++){
-    evaluate('read('+j+');answerQuiz(d.c,1-checks[d.c][3])')
-    assert.match(nodes.feedback.textContent,/Bạn thử nghĩ/)
-    evaluate('answerQuiz(d.c,checks[d.c][3])')
-    assert.match(nodes.feedback.textContent,/^Đúng hướng\. .{15}/)
-    assert.ok(evaluate('practices.some(p=>p.chapter===d.c+1)'))
-  }
-  for(const size of [22,24,17,18,20]){
-    evaluate('resize()')
-    assert.equal(evaluate('loadState(JSON.stringify(d)).size'),size)
-  }
+test('reader shows context-specific actions and type preferences',()=>{
+ const {evaluate,nodes}=run()
+ for(const [id,expected] of [['excerpt-page',false],['saying-tam',false],['essay-map',true]]){
+   evaluate("readWisdom('"+id+"')")
+   assert.equal(nodes.sheet.innerHTML.includes('Viết suy nghĩ'),expected)
+   assert.match(nodes.sheet.innerHTML,/Tiếp tục khám phá/)
+   assert.doesNotMatch(nodes.sheet.innerHTML,/Thở 30 giây/)
+ }
+ evaluate("readWisdom('saying-attention')")
+ assert.match(nodes.sheet.innerHTML,/Thở 30 giây/)
+ for(const size of [22,24,17,18,20]){
+   evaluate('readerSize()')
+   assert.equal(evaluate('loadState(JSON.stringify(d)).size'),size)
+ }
 })
 test('journal, selected passages, garden and settings survive backup round trip',async()=>{
   const {evaluate}=run()
-  evaluate('read(3);mark();highlight(0);doneReading();plantSlot(1);record(28);addNote("Lắng nghe");d.dark=true')
+  evaluate('d.mark=[3];d.highlights=["3-0-0"];d.read=[3];d.planted={1:["2026-1-1"]};record(28);addNote("Lắng nghe");d.dark=true')
   const before=evaluate('backupText()')
   await evaluate('const saved=backupText();d=loadState(null);restoreBackup({text:async()=>saved})')
   assert.equal(evaluate('backupText()'),before)
@@ -118,15 +114,13 @@ test('daily plan advances only once and does not suggest tomorrow as today',()=>
   assert.match(ctx.app.innerHTML,/Ngày 1 · 2 phút · Đã tập/)
   assert.doesNotMatch(ctx.app.innerHTML,/Hôm nay/)
 })
-test('all existing paragraph anchors survive the nine rewrites',()=>{
-  const {evaluate}=run()
-  assert.equal(evaluate('openings.length'),9)
-  assert.equal(evaluate('lessons.flat().reduce((n,p)=>n+p.length-1,0)'),83)
-  assert.ok(evaluate('lessons.every(ch=>ch.every((p,i)=>p.length===(i===ch.length-2?2:3)))'))
-  for(let i=0;i<9;i++){
-    assert.ok(evaluate('read('+i+');app.innerHTML.includes(openings[d.c])'))
-    assert.ok(evaluate('app.innerHTML.indexOf("</article>")<app.innerHTML.indexOf("id=quiz")&&app.innerHTML.indexOf("id=quiz")<app.innerHTML.indexOf("id=related")'))
-  }
+test('old marked passages still open without the retired course',()=>{
+ const {evaluate,nodes}=run()
+ evaluate('d.mark=[3];d.highlights=["1-0-0"];notebook()')
+ assert.ok(evaluate('app.innerHTML.includes("l1-0")&&app.innerHTML.includes("l3-0")'))
+ evaluate('openSaved("l3-0")')
+ assert.match(nodes.sheet.innerHTML,/Tiếp tục khám phá/)
+ assert.doesNotMatch(nodes.sheet.innerHTML,/Mở cả chương/)
 })
 test('service worker and offline assets are built',()=>{
   new Function(fs.readFileSync('dist/sw.js','utf8'))
@@ -155,53 +149,31 @@ test('distraction practice has repeatable help, preserves time and optional mood
   assert.ok(evaluate('d.notes.length===1&&d.notes[0].includes("Xao nhãng")&&d.notes[0].includes("Gót chân")'))
 })
 
-test('quotes follow quarter-hour boundaries and vary at the same time tomorrow',()=>{
-  const {evaluate}=run()
-  const at=ms=>evaluate('quoteAt('+ms+')[0]')
-  const start=Date.parse('2026-12-22T09:00:00+07:00')
-  const cycle=Array.from({length:13},(_,i)=>at(start+i*900000))
-  assert.equal(new Set(cycle).size,13)
-  assert.equal(at(start+899999),cycle[0])
-  assert.notEqual(at(start+86400000),cycle[0])
-  assert.equal(at(start+13*900000),cycle[0])
-  assert.equal(run().evaluate('quoteAt('+start+')[0]'),cycle[0])
+test('old quote bookmarks still have sources but no dedicated course',()=>{
+ const {evaluate,nodes}=run()
+ evaluate('openSaved("t0")')
+ assert.match(nodes.sheet.innerHTML,/href="https:/)
+ assert.match(nodes.sheet.innerHTML,/Tiếp tục khám phá/)
 })
-test('refreshes both quotes on the boundary and resynchronizes after sleep',()=>{
-  const events={},timers=new Map(),nodes=[{},{}]
-  let now=899999,id=0
-  const ctx=vm.createContext({
-    Date:{now:()=>now},window:{addEventListener:(e,f)=>events[e]=f},
-    document:{addEventListener:(e,f)=>events[e]=f,querySelectorAll:()=>nodes},
-    setTimeout(fn,ms){timers.set(++id,{fn,ms});return id},
-    clearTimeout(n){timers.delete(n)}
-  })
-  vm.runInContext(fs.readFileSync('src/quotes.js','utf8'),ctx)
-  assert.equal(timers.get(id).ms,1)
-  const line=nodes[0].textContent
-  now++
-  timers.get(id).fn()
-  assert.notEqual(nodes[0].textContent,line)
-  assert.deepEqual(nodes[0],nodes[1])
-  assert.match(nodes[0].cite,/^https:/)
-  assert.equal(timers.get(id).ms,900000)
-  ctx.document.hidden=true
-  events.visibilitychange()
-  assert.equal(timers.size,0)
-  now+=2700123
-  ctx.document.hidden=false
-  events.visibilitychange()
-  events.pageshow()
-  assert.equal(timers.size,1)
-  assert.equal(timers.get(id).ms,899877)
-  assert.equal(nodes[0].textContent,vm.runInContext('quoteAt(Date.now())[0]',ctx))
+test('last article continues to a new batch in the same topic',()=>{
+ const {evaluate}=run()
+ for(const mode of ['saying','excerpt','essay','poem']){
+  evaluate('startTrail("'+mode+'")')
+  for(let i=0;i<6;i++){
+    const old=evaluate("place=trail.length-1;trail[place]")
+    evaluate("moreMoments()")
+    assert.notEqual(evaluate('trail[place]'),old)
+    assert.equal(evaluate('feedCards.get(trail[place]).kind'),mode)
+    assert.ok(evaluate('trail.length<=40'))
+  }
+ }
 })
-
-test('guest has no access to notebook, garden, old notes, backup or practice credit',async()=>{
+test('guest has no access to notebook, saved items, old notes, backup or practice credit',async()=>{
   const {evaluate,nodes,ctx}=run(false)
   evaluate('storage.anBook=JSON.stringify({notes:["do not upload"]});closeWelcome();go(4)')
   assert.ok(nodes.login.open)
   assert.doesNotMatch(ctx.app.innerHTML,/do not upload|id=note/)
-  for(const expr of ['go(3)','moodJournal(1)','annotate(0)','plantSlot(1)','doneReading()','mark()','highlight(0)']){
+  for(const expr of ['go(4)','moodJournal(1)','savedTray()','keepMoment("w1","kept")']){
     evaluate('dismissLogin();'+expr)
     assert.ok(nodes.login.open)
   }
@@ -321,10 +293,12 @@ test('two-device refresh preserves draft, rejects stale reads, stops on logout',
   evaluate('logout();head(3)')
   assert.ok(evaluate('stopped&&!account&&!d.notes.length'))
 })
-test('simulated skies respect day phases, manual weather and reduced movement',()=>{
- const {evaluate}=run()
- assert.equal(evaluate('[7,12,17,22].map(h=>conditions(new Date(2026,11,1,h),3).phase).join()'),'0,1,2,3')
- assert.ok(evaluate('conditions(new Date(),3).weather===3&&lowMotion()'))
+test('dense prose preserves dialogue and escapes text safely',()=>{
+ const {evaluate,ctx}=run()
+ ctx.line='Một buổi chiều tôi đi ra bờ sông. '.repeat(16)+'“Có ai ở đó không?” Ông lão đáp lời.'
+ assert.ok(evaluate('paragraphParts(line).length>=3&&paragraphParts(line).join(" ")===line'))
+ assert.doesNotMatch(evaluate('paragraphs("<i>Chữ</i>")'),/<i>/)
+ assert.ok(evaluate('lowMotion()'))
 })
 test('browser-only settings and mood records survive validation without persisting user text on device',()=>{
   const {evaluate}=run()
@@ -351,13 +325,12 @@ test('real Web Crypto PIN setup, failed unlock, successful unlock, removal',asyn
   assert.ok(evaluate('!el("privacy").open&&!pinSetup()'))
 })
 
-test('feed has valid actions, relevant starts, unique cards and an optional pause',()=>{
-  const {evaluate}=run()
-  assert.ok(evaluate(`[...feedCards.values()].every(c=>c.title&&c.body&&c.cta&&
-   (c.kind!=='practice'||practices[c.n])&&(c.kind!=='read'||lessons[c.n][c.k])&&(c.kind!=='poem'||poetry[c.n]))`))
-  assert.ok(evaluate(`Object.keys(modes).every(mode=>Array.from({length:31},(_,i)=>moods.every((m,j)=>{
-    const ids=orderMoments(0,mode,j,i+1)
-    return new Set(ids).size===ids.length&&ids.every(id=>feedCards.has(id))&&(mode==='poem'||ids[10]==='pause')&&(mode!=='all'||ids[0]==='s'+j)
+test('reading only feed, unique pages and mood-specific themes',()=>{
+ const {evaluate}=run()
+ assert.ok(evaluate(`Object.keys(modes).filter(key=>key!=='tales').every(mode=>Array.from({length:31},(_,i)=>[-1,0,1,2,3,4,5].every(m=>{
+    const ids=orderMoments(0,mode,m,i)
+    return ids.length>1&&new Set(ids).size===ids.length&&ids.every(id=>feedCards.has(id)&&['essay','saying','excerpt','poem'].includes(feedCards.get(id).kind))&&
+      (mode!=='all'||m<0||ids.every(id=>wisdomIndex.get(id).mood===m))
   })).every(Boolean))`))
 })
 test('feed saves ids to the account only and drops invalid ids on import and logout',()=>{
@@ -375,13 +348,6 @@ test('poetry requests include only public title and MediaWiki parameters',()=>{
  assert.equal(url.hostname,'vi.wikisource.org')
  assert.equal(url.searchParams.get('page'),'Nhàn')
  assert.deepEqual([...url.searchParams.keys()],['action','prop','format','formatversion','origin','page'])
-})
-
-test('garden seeds can all be earned by meditation alone, including breaks',()=>{
- const {evaluate}=run()
- assert.equal(evaluate('earnedSeeds({read:[],days:Array(2)})'),0)
- assert.equal(evaluate('earnedSeeds({read:[],days:Array(15)})'),5)
- assert.equal(evaluate('earnedSeeds({read:[1,3],days:Array(3)})'),3)
 })
 
 test('wisdom entries have stable ids, explicit sources and separate commentary',()=>{
@@ -404,7 +370,7 @@ test('each mood receives a relevant saying, reading and original reflection, als
   assert.ok(evaluate(`moods.every((_,m)=>Object.keys(wisdomKinds).every(kind=>{
     const picked=orderMoments(0,'all',m,1).map(id=>wisdomIndex.get(id)).find(c=>c?.kind===kind)
     const group=orderMoments(0,kind,-1,1)
-    return picked?.mood===m&&group.length===11&&group.slice(0,10).every(id=>wisdomIndex.get(id)?.kind===kind)
+    return picked?.mood===m&&group.length===10&&group.slice(0,10).every(id=>wisdomIndex.get(id)?.kind===kind)
   }))`))
 })
 test('favorite and saved entries survive reload while old bookmarks still resolve',()=>{
@@ -455,7 +421,7 @@ test('new catalog updates without code changes and does not erase saved IDs when
  const {evaluate}=run()
  assert.equal(evaluate("loadState(JSON.stringify({kept:['ws4','wq1-4p','ws-1']})).kept.join()"),'ws4,wq1-4p')
  evaluate("installOpen('tales',Array.from({length:24},(_,i)=>({title:'Truyện số '+i,page:i+1})),Date.now())")
- assert.equal(evaluate("new Set([...openBatch('tales',0),...openBatch('tales',1)]).size"),21)
- assert.ok(evaluate("orderMoments(0,'all',1)[0]==='s1'&&orderMoments(0,'all',1)[8].startsWith('ws')"))
+ assert.equal(evaluate("new Set([...openBatch('tales',0),...openBatch('tales',1)]).size"),20)
+ assert.ok(evaluate("orderMoments(0,'all',-1)[6].startsWith('ws')"))
  assert.ok(evaluate("installOpen('tales',[{title:'Truyện mới',page:123}],Date.now());openBatch('tales',0).join()==='ws123'"))
 })

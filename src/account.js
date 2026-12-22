@@ -151,7 +151,7 @@ function requireAccount(label,action){
   loginIntent=action
   const modal=el('login')
   modal.innerHTML=`<span class=brand>${ic(2)} An</span><h2 id=loginTitle>${esc(label)}</h2>
-    <p>Đăng nhập bằng Google để mở sổ tay và chăm khu vườn của bạn trên nhiều thiết bị.</p>
+    <p>Đăng nhập bằng Google để lưu nhật ký và những bài bạn thích trên nhiều thiết bị.</p>
     <aside class=hint>Ghi chú và tiến độ được lưu theo tài khoản trên Firebase. Bạn vẫn có thể đọc và thiền khi chưa đăng nhập.</aside>
     <label class=remember><input id=remember type=checkbox>Ghi nhớ trên thiết bị riêng</label>
     <button class="outline wide" id=googleLogin disabled onclick="loginGoogle()">Đăng nhập bằng Google</button>
@@ -181,7 +181,6 @@ function dismissLogin(){
 }
 function useAccount(a){
   account?.stop?.()
-  selected=0
   d=Object.assign(loadState(a.raw),settings(d))
   account={...a,saved:privateData(d),sending:false,error:'',pendingRevision:0}
   watchAccount(account)
@@ -226,7 +225,6 @@ function logout(external=false){
   if(panel){panel.remove();panel=null;document.body.style.overflow=''}
   resetTrail()
   d=guestState()
-  selected=0
   if(el('welcome').open){el('welcome').close();el('welcome').innerHTML=''}
   if(el('layer').open){el('layer').close();el('layer').innerHTML=''}
   session=null
@@ -247,7 +245,7 @@ function legacyAvailable(){
 function legacyPanel(){
   if(!legacyAvailable())return ''
   return `<aside id=legacyImport class=hint><b>Dữ liệu cũ trên máy này</b>
-    <p>Chỉ chuyển nếu bạn là người đã dùng An trên trình duyệt này. Ghi chú và khu vườn cũ sẽ được gộp vào tài khoản bạn đang dùng.</p>
+    <p>Chỉ chuyển nếu bạn là người đã dùng An trên trình duyệt này. Dữ liệu cũ sẽ được gộp vào tài khoản bạn đang dùng.</p>
     <button class="outline wide" onclick="importLegacy()">Chuyển dữ liệu cũ</button></aside>`
 }
 function importLegacy(){

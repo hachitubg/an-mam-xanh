@@ -49,8 +49,7 @@ function refreshView(){
     notebook()
     el('note').value=draft
     if(focus){el('note').focus();el('note').setSelectionRange(start,end)}
-  }else if(tab===3||tab===0)go(tab)
-  else if(el('bodytext')?.isConnected)read(d.c,true)
+  }else if(tab===0)go(tab)
   else return
   scrollTo(0,pos)
 }
@@ -63,7 +62,6 @@ async function applyRemote(a){
     const next=loadState(newer.raw)
     for(const key of accountFields)d[key]=next[key]
     Object.assign(a,newer,{saved:privateData(d),offline:false})
-    if(selected&&!d.planted[selected])selected=0
     if(session||panel||el('privacy').open)a.redraw=true
     else refreshView()
   }catch{if(a===account)a.offline=true}
@@ -83,6 +81,7 @@ window.addEventListener('online',()=>{if(!account)bootstrapAccount();else watchA
 window.addEventListener('offline',()=>{if(account){account.offline=true;updateSync()}})
 function sheet(title,html){
   const modal=el('sheet')
+  modal.classList.remove?.('reader')
   modal.innerHTML=`<div class="row sheetTop"><h2 id=sheetTitle>${title}</h2><button class=round aria-label="Đóng" onclick="closeSheet()">×</button></div>${html}`
   if(!modal.open)modal.showModal()
   modal.scrollTop=0

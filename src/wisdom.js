@@ -107,20 +107,3 @@ function pickWisdom(kind,seed,round,m){
   const options=[...wisdomIndex.values()].filter(c=>c.kind===kind&&(m<0||c.mood===m))
   return options[(seed+round)%options.length].id
 }
-function readWisdom(id){
-  const c=wisdomIndex.get(id)
-  const source=c.url?`<div class=sourceNote>
-    <b>${esc(c.author)}</b><small>${esc(c.book)} · ${esc(c.part)}</small>
-    <a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${esc(c.credit)} · Xem nguồn ↗</a>
-  </div>`:''
-  sheet(c.kind==='saying'?'Danh ngôn':esc(c.title),`
-    <div class=wisdomText>
-      ${c.url?`<blockquote cite="${esc(c.url)}">“${esc(c.passage)}”</blockquote>`:`<small>Triết lý · An viết</small><p>${esc(c.passage)}</p>`}
-      ${source}
-      ${c.url?'<h3>Góc nhìn của An</h3>':''}
-      <p>${esc(c.comment)}</p>
-      <aside class=hint>${esc(c.question)}</aside>
-    </div>
-    <button class="wide pill" onclick="closeSheet();moodJournal(feeling,wisdomIndex.get('${id}').question)">${ic(4)} Viết suy nghĩ</button>
-    <button class=wide onclick="closeSheet();breathe(0,0,feeling,30)">${ic(10)} Thở 30 giây</button>`)
-}
