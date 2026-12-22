@@ -83,7 +83,7 @@ function practiceRow(p,from=2){
 }
 function library(){
   show(`<small class=eyebrow>Dành một chút thời gian</small><h1>Thiền</h1>
-    <button class="cover row quickTile" onclick="breathe(0,2,-1,30)"><span class=play>${ic(9,true)}</span><span class=fill><b>Thở 30 giây</b><small>Thả lỏng và chú ý tới hơi thở</small></span></button>
+    <button class="cover row quickTile" onclick="breathe(0,2,-1,30)"><span class=play>${ic(9,true)}</span><span class=fill><b>Thở 30 giây</b><small>Thở tự nhiên</small></span></button>
     <div class=focusChips>${[['Tập trung',6],['Bình tâm',0],['Thả lỏng',2],['Bớt giận',39]].map(([v,i])=>`<button class=chip onclick="play(${i},2)">${v}</button>`).join('')}</div>
     <div class=heading><h2>Chọn bài tập</h2><button onclick="askMood()">Theo cảm xúc</button></div>
     <input type=search class=search id=q aria-label="Tìm bài tập" placeholder="Tìm bài tập…" oninput="filter()">

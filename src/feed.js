@@ -237,7 +237,7 @@ function poemLines(html){
 }
 const poetryCache=new Map()
 async function openPoem(i){
-  const [name,author,question]=poetry[i]
+  const [name,author]=poetry[i]
   reader('w'+i,'Thơ Việt',name,author,'<div class=stanza role=status>Đang mở bài thơ…</div>',
     sourceInfo('Wikisource tiếng Việt','https://vi.wikisource.org/wiki/'+encodeURIComponent(name),true))
   const body=el('sheet').querySelector('.stanza')
@@ -250,7 +250,7 @@ async function openPoem(i){
       if(data.parse?.title!==name)throw Error()
       poetryCache.set(name,poemLines(data.parse.text))
     }
-    body.textContent=poetryCache.get(name)
+    body.innerHTML=poetryCache.get(name).split('\n').map(line=>`<span>${esc(line)}</span>`).join('')
   }catch{
     body.innerHTML=`<p>Chưa tải được bài thơ từ Wikisource.</p><button class="outline wide" onclick="openPoem(${i})">Thử lại</button>`
   }finally{clearTimeout(limit)}
