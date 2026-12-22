@@ -153,3 +153,44 @@ test('distraction practice has repeatable help, preserves time and optional mood
   evaluate('el("reflection").value="Gót chân";savePractice();savePractice()')
   assert.ok(evaluate('d.notes.length===1&&d.notes[0].includes("Xao nhãng")&&d.notes[0].includes("Gót chân")'))
 })
+
+test('quotes follow quarter-hour boundaries and vary at the same time tomorrow',()=>{
+  const {evaluate}=run()
+  const at=ms=>evaluate('quoteAt('+ms+')[0]')
+  const start=Date.parse('2026-12-22T09:00:00+07:00')
+  const cycle=Array.from({length:13},(_,i)=>at(start+i*900000))
+  assert.equal(new Set(cycle).size,13)
+  assert.equal(at(start+899999),cycle[0])
+  assert.notEqual(at(start+86400000),cycle[0])
+  assert.equal(at(start+13*900000),cycle[0])
+  assert.equal(run().evaluate('quoteAt('+start+')[0]'),cycle[0])
+})
+test('refreshes both quotes on the boundary and resynchronizes after sleep',()=>{
+  const events={},timers=new Map(),nodes=[{},{}]
+  let now=899999,id=0
+  const ctx=vm.createContext({
+    Date:{now:()=>now},window:{addEventListener:(e,f)=>events[e]=f},
+    document:{addEventListener:(e,f)=>events[e]=f,querySelectorAll:()=>nodes},
+    setTimeout(fn,ms){timers.set(++id,{fn,ms});return id},
+    clearTimeout(n){timers.delete(n)}
+  })
+  vm.runInContext(fs.readFileSync('src/quotes.js','utf8'),ctx)
+  assert.equal(timers.get(id).ms,1)
+  const line=nodes[0].textContent
+  now++
+  timers.get(id).fn()
+  assert.notEqual(nodes[0].textContent,line)
+  assert.deepEqual(nodes[0],nodes[1])
+  assert.match(nodes[0].cite,/^https:/)
+  assert.equal(timers.get(id).ms,900000)
+  ctx.document.hidden=true
+  events.visibilitychange()
+  assert.equal(timers.size,0)
+  now+=2700123
+  ctx.document.hidden=false
+  events.visibilitychange()
+  events.pageshow()
+  assert.equal(timers.size,1)
+  assert.equal(timers.get(id).ms,899877)
+  assert.equal(nodes[0].textContent,vm.runInContext('quoteAt(Date.now())[0]',ctx))
+})

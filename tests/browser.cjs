@@ -13,6 +13,22 @@ window.addEventListener('error',e=>report.error=e.message)
   const welcome=el('welcome')
   check(welcome.open,'missing check-in')
   check(welcome.scrollWidth<=welcome.clientWidth+1,'check-in overflow')
+  const clock=Date.now
+  const hero=app.querySelector('.hero')
+  for(const [i,[line,source]] of quotes.entries()){
+    Date.now=()=>i*quoteInterval
+    document.body.classList.toggle('dark',!!(i%2))
+    syncQuotes()
+    for(const root of [welcome,app]){
+      const quote=root.querySelector('.bookQuote blockquote')
+      check(quote.textContent===line&&quote.cite===source,'quote '+i)
+      check(root.scrollWidth<=root.clientWidth+1,'quote overflow '+i)
+    }
+    check(hero===app.querySelector('.hero')&&hero.querySelector('button').getBoundingClientRect().bottom<innerHeight,'breathing button '+i)
+  }
+  document.body.classList.remove('dark')
+  Date.now=clock
+  syncQuotes()
   const click=(container,selector)=>container.querySelector(selector).click()
   for(let i=0;i<moods.length;i++){
     welcome.querySelectorAll('.moods button')[i].click()
@@ -37,6 +53,12 @@ window.addEventListener('error',e=>report.error=e.message)
   click(welcome,'.moods button')
   click(welcome,'button[onclick*="moodJournal"]')
   el('thought').value='Bài thử'
+  const field=el('thought')
+  Date.now=()=>clock()+quoteInterval
+  syncQuotes()
+  check(el('thought')===field&&field.value==='Bài thử','draft during quote change')
+  Date.now=clock
+  syncQuotes()
   el('thought').dispatchEvent(new Event('input'))
   el('keepThought').click()
   check(d.notes.length===1&&d.notes[0].includes('Bài thử')&&d.notes[0].includes('Xao nhãng'),'quick journal')

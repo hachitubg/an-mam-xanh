@@ -177,3 +177,21 @@ ol{padding-left:22px}li{margin:12px 0}.duration{min-width:46px}
  #layer:has(.instruction) .guide{font-size:1.04rem}
 }
 @media(max-height:570px){.moods .outline{flex-direction:row}.moods svg{width:24px;height:24px}}
+
+/* Keep the opening lines readable without pushing the breathing exercise away. */
+.bookQuote{margin:-6px auto 22px;max-width:30rem;text-align:center;text-wrap:balance}
+.bookQuote blockquote{margin:0;color:var(--ink);font:clamp(1.12rem,5vw,1.35rem)/1.4 var(--prose)}
+.bookQuote blockquote::before{content:"“";color:var(--accent)}
+.bookQuote blockquote::after{content:"”";color:var(--accent)}
+.bookQuote figcaption{margin-top:7px;font-size:.78rem;line-height:1.45;color:var(--sub)}
+.bookQuote cite{white-space:nowrap}
+.tiles+.wide{margin-top:20px}
+#welcome .bookQuote{margin:6px auto 16px;border-bottom:1px solid var(--line);padding:0 0 16px}
+#welcome blockquote{font-size:1.12rem}
+@media (max-height:740px),(max-width:370px){
+ #welcome .bookQuote{margin:3px 0 9px;padding-bottom:9px}
+ #welcome blockquote{font-size:1.05rem;line-height:1.32}
+ #welcome figcaption{margin-top:5px}
+ #welcome .moods .outline{flex-direction:row;min-height:48px}
+ #welcome .moods svg{width:24px;height:24px;flex:none}
+}

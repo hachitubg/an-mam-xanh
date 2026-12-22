@@ -33,8 +33,8 @@ function welcomeTop(label){
 }
 function askMood(){
   openWelcome(`${welcomeTop('Mầm Xanh')}
+    ${quotePanel()}
     <h2 id=welcomeTitle>Bạn đang cảm thấy thế nào?</h2>
-    <p>Chọn điều gần với bạn nhất lúc này. Mầm sẽ gợi ý một bài vừa sức.</p>
     <div class=moods>${moods.map(([name],i)=>`<button class=outline onclick="suggestMood(${i})">${moodIcon(i)}${name}</button>`).join('')}</div>
     <button class="wide outline" onclick="moodJournal()">${ic(4)} Mình chỉ muốn viết</button>
     <button class=wide onclick="closeWelcome()">Để sau</button>

@@ -1,6 +1,6 @@
 const fs=require('node:fs')
 const get=file=>fs.readFileSync('src/'+file,'utf8')
-const code=['growth.js','book.js','practices.js','art.js','session.js','checkin.js','app.js']
+const code=['growth.js','book.js','practices.js','art.js','session.js','quotes.js','checkin.js','app.js']
   .map(get).join('\n').replace('__BREATH__',()=>Buffer.from(get('breath.html')).toString('base64'))
 new Function(code)
 fs.mkdirSync('dist',{recursive:true})

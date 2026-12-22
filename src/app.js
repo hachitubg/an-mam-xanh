@@ -1,4 +1,4 @@
-const tip='Khi tâm trí đi xa, hãy nhẹ nhàng trở về với hơi thở.';const breatheFile='__BREATH__'
+const breatheFile='__BREATH__'
 let panel,source,which,breathMood
 function breathe(j,from,mood){breathMood=mood;source=from;which=j;panel=document.createElement('iframe');panel.title='Thở cùng Mầm Xanh';panel.allowFullscreen=true;panel.srcdoc=new TextDecoder().decode(Uint8Array.from(atob(breatheFile),v=>v.charCodeAt(0)));document.body.style.overflow='hidden';panel.onload=()=>{let q=panel.contentDocument;panel.contentWindow.postMessage({cues:practices[j].steps},'*');if(d.still)panel.contentWindow.postMessage("reduce-motion","*");if(j===1)q.querySelector('#dur button:nth-child(2)').click();if(j===0){if(d.voice)q.getElementById('voice').click();q.getElementById('modes').children[1].click();q.getElementById('startBtn').click()}};document.body.append(panel)}
 window.addEventListener('message',e=>{
@@ -57,7 +57,7 @@ function animateMascot(){
 }
 function homePage(){
   const c=d.c
-  return `<section class=hero>
+  return `${quotePanel()}<section class=hero>
     <div><small>Thiền hơi thở</small><h1>Thở cùng<br>Mầm Xanh</h1>
     <p>2 phút bên bướm nhỏ</p>
     <button class=pill aria-label="Thở cùng Mầm Xanh, 2 phút" onclick="play(0,0)">${ic(9,true)} Bắt đầu</button></div>
@@ -71,7 +71,6 @@ function homePage(){
     <span class=track><span style="width:${(c+1)*100/9}%"></span></span></span>${ic(7)}</button>
   <div class=heading><h2>Thực hành nhanh</h2><button onclick="go(2)">Tất cả ${ic(7)}</button></div>
   <div class=tiles>${['Hơi thở','Thư giãn','Tâm từ'].map((name,i)=>`<button onclick="play(${i+1},0)">${ic([10,5,12][i])}<b>${name}</b><small>${practices[i+1].min} phút</small></button>`).join('')}</div>
-  <aside class=hint><b>Mầm nhắn bạn</b><p>${tip}</p></aside>
   <button class="wide outline" onclick="plan()">Hành trình 12 tuần ${ic(7)}</button>`
 }
 function go(i){
