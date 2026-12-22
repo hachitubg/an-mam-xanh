@@ -8,6 +8,12 @@ Mở An để đọc vài dòng, lấy lại sự tập trung hoặc ghi lại �
 - **Thiền** có bài thở 30 giây và 45 bài thực hành có hướng dẫn, do An biên soạn dựa trên các chủ đề trong *Search Inside Yourself* của Chade-Meng Tan. Có thể tìm theo tên, chủ đề hoặc thời lượng. Giọng đọc tiếng Việt tùy thiết bị.
 - **Sổ tay** dành cho nhật ký và các bài đã lưu. Trong Khám phá, chạm dấu trang để lưu cả bài. Để lưu vài dòng vào nhật ký, chọn văn bản trong bài rồi nhấn **Lưu đoạn**. An kèm tên bài và tác giả nếu có.
 
+## Câu hỏi trong Khám phá
+
+Thẻ thứ ba trong **Dành cho bạn** là một câu hỏi ngắn. Sau đó, cứ năm thẻ lại có một câu. Chọn **Dành cho bạn → Câu hỏi** để xem riêng 24 câu hoặc chọn một tâm trạng để gặp câu hỏi phù hợp. Các mục riêng như **Thơ Việt** và **Ngụ ngôn** chỉ hiện đúng thể loại đã chọn.
+
+Bạn có thể nghĩ thầm rồi vuốt tiếp. Chạm dấu trang để giữ câu hỏi, hoặc chọn **Viết vài dòng** để trả lời. Sau khi bạn nhấn **Lưu vào sổ tay**, An ghi câu hỏi cùng câu trả lời vào nhật ký và giữ nguyên vị trí đang đọc.
+
 ## Chạy thử
 
 ```sh

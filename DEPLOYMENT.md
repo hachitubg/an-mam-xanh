@@ -4,7 +4,7 @@
 
 Địa chỉ chia sẻ với bạn bè là **https://an-mam-xanh.t-h-ch-1372.chatgpt.site/**
 
-Bản đối chiếu ngày **22/12/2026** · An **2.0** · ChatGPT Sites **v10** · Truy cập công khai · Firebase **Spark**.
+Bản đối chiếu ngày **22/12/2026** · An **2.0** · ChatGPT Sites **v11** · Truy cập công khai · Firebase **Spark**.
 
 Khách có thể đọc sách và thiền ngay. An yêu cầu đăng nhập Google khi mở Sổ tay, đánh dấu bài hoặc lưu tiến độ cá nhân. Chia sẻ đường dẫn website không chia sẻ phiên đăng nhập hay nhật ký.
 
@@ -36,11 +36,12 @@ Khách có thể đọc sách và thiền ngay. An yêu cầu đăng nhập Goog
 | Thành phần | Định danh |
 | --- | --- |
 | Dự án ChatGPT Sites | `appgprj_6b29db27fec88191b324d19f2977c78e` |
-| Bản phát hành Sites | v10 · commit trong kho nguồn riêng của Sites `b238fa2d33af2c2f58b7197e74dee84dc9be0cf3` |
-| Mã ứng dụng trên GitHub | [17183e1](https://github.com/hachitubg/an-mam-xanh/commit/17183e16e15e8312dd3f1d573887bee1055d68e0) · [Kết quả kiểm thử](https://github.com/hachitubg/an-mam-xanh/actions/runs/51034204198) |
+| Bản phát hành Sites | v11 · commit trong kho nguồn riêng của Sites `0434e4fb55abd0227f0a81537edbaff97d256323` |
+| Mã ứng dụng trên GitHub | [a328e86](https://github.com/hachitubg/an-mam-xanh/commit/a328e8667e0a0f9751071f89c97d6757764e1c04) · [Kiểm thử sau khi tách dữ liệu mẫu của từng bài kiểm thử](https://github.com/hachitubg/an-mam-xanh/actions/workflows/an.yml?query=branch%3Afeature%2Finitial-mvp) |
+| Mốc An 2.0 trước khi thêm câu hỏi | Sites v10 (`b238fa2d33af2c2f58b7197e74dee84dc9be0cf3`) · [17183e1](https://github.com/hachitubg/an-mam-xanh/commit/17183e16e15e8312dd3f1d573887bee1055d68e0) · [Kết quả kiểm thử](https://github.com/hachitubg/an-mam-xanh/actions/runs/51034204198) |
 | Firebase | Dự án `an-mam-xanh` · ứng dụng web **An – Mầm Xanh Web** · đăng nhập Google |
 
-Hai mã commit thuộc hai kho khác nhau. Mốc trước khi nâng cấp là Sites v9 (`749e5850ecd633c3a7cfdb84ae969af9420fbc0c`) và [mã GitHub 1.7](https://github.com/hachitubg/an-mam-xanh/commit/093eb6417b28e2afbcaa96227bc0fc5ec43879de). Khi cập nhật tài liệu này, kiểm tra bản đang phục vụ người dùng trong Sites trước khi thay các mốc trên.
+Mã GitHub và mã Sites thuộc hai kho khác nhau. Trước An 2.0, bản ổn định là Sites v9 (`749e5850ecd633c3a7cfdb84ae969af9420fbc0c`) và [mã GitHub 1.7](https://github.com/hachitubg/an-mam-xanh/commit/093eb6417b28e2afbcaa96227bc0fc5ec43879de). Khi cập nhật tài liệu này, kiểm tra bản đang phục vụ người dùng trong Sites trước khi thay các mốc trên.
 
 ## 3. Dữ liệu riêng, đồng bộ và sao lưu
 
@@ -69,6 +70,7 @@ Mở **Khám phá → Dành cho bạn → Kho mở** để xem số mục và gi
 3. Trong **Thơ Việt**, thử lưu cả bài bằng dấu trang. Chọn vài dòng trong bài và nhấn **Lưu đoạn**. Kiểm tra cả bài ở **Sổ tay → Đã lưu** và phần đã chọn trong nhật ký. Đoạn người dùng chọn lưu vào nhật ký được đồng bộ cùng ghi chú.
 4. Vào **Thiền → Thở 30 giây**, thử tạm dừng và quay lại. Tìm một bài theo thời lượng. Bật âm thanh bằng nút sóng âm nếu muốn. Giọng đọc phụ thuộc vào thiết bị.
 5. Kiểm tra **Sổ tay → Hoạt động thiền** và **Tài khoản và sao lưu**. Không dùng nhật ký thật trong kiểm thử.
+6. Trong **Dành cho bạn**, vuốt hai lần đến câu hỏi. Kiểm tra khách có thể vuốt tiếp. Dùng tài khoản thử để chọn **Viết vài dòng**, lưu câu trả lời, kiểm tra vị trí đọc được giữ nguyên và nhật ký có cả câu hỏi lẫn câu trả lời. Các câu hỏi nằm trong `src/feed.js`. Giữ nguyên thứ tự mã `q0` đến `q23` để dấu trang cũ luôn đúng.
 
 ### Sao lưu và xử lý lỗi
 

@@ -153,6 +153,7 @@ window.addEventListener('error',e=>report.error=e.message+' at '+e.lineno)
   answer.dispatchEvent(new Event('input'))
   el('keepThought').click()
   check(d.notes[0].includes(question)&&d.notes[0].endsWith('Một việc thôi')&&!welcome.open&&tab===0&&place===0,'answer stays in feed')
+  deleteNote(0)
   for(let i=0;i<reflections.length;i++){
     el('stream').firstElementChild.outerHTML=feedEntry('q'+i,0)
     const card=el('stream').firstElementChild
