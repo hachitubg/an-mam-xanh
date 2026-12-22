@@ -38,7 +38,7 @@ main.quiet:focus-within header:focus-within,main.quiet:focus-within footer:focus
 </style>
 <main id=scene>
 <canvas id=art></canvas>
-<header><button aria-label="Trở về" onclick="parent.postMessage('back','*')" style="width:92px">‹ Trở về</button><div><button id=sound aria-label="Âm thanh"></button><button id=full aria-label="Toàn màn hình"><svg viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width="1.7"><path d="M4 10V4H10M14 4H20V10M20 14V20H14M10 20H4V14"/></svg></button></div></header>
+<header><button aria-label="Trở về" onclick="parent.postMessage('back','*')" style="width:92px">‹ Trở về</button><div><button id=mix aria-label="Âm thanh thiền" onclick="parent.soundSheet()">♫</button><button id=sound aria-label="Âm thanh"></button><button id=full aria-label="Toàn màn hình"><svg viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width="1.7"><path d="M4 10V4H10M14 4H20V10M20 14V20H14M10 20H4V14"/></svg></button></div></header>
 <div id=notice role=status></div>
 <section><small id=tag>THIỀN HƠI THỞ</small><h1 id=titleText>Bướm nhỏ<br>và Mầm Xanh</h1><p id=cue aria-live=polite></p></section>
 <div id=status></div>
@@ -52,7 +52,7 @@ main.quiet:focus-within header:focus-within,main.quiet:focus-within footer:focus
 <footer id=done hidden><p id=summary></p><button class=primary onclick="parent.postMessage('back','*')">Trở về</button></footer></main>
 <script>
 const $=s=>document.getElementById(s)
-let mode=0,seconds=120,active=false,paused=false,elapsed=0,last=0,quietAt=0,audioOn=true,spoken=false,ctx,bus,wind,nextBird=0,lock,phase='',msgTimer
+let mode=0,seconds=120,active=false,paused=false,elapsed=0,last=0,quietAt=0,audioOn=true,spoken=false,lock,phase='',msgTimer
 const choose=(el,fn)=>[...$(el).children].forEach((b,i)=>b.onclick=()=>{for(let c of $(el).children){c.className='';c.setAttribute('aria-pressed',c===b)}b.className='yes';fn(i)})
 choose('modes',i=>{mode=i;$('setup').querySelector('p').innerHTML=i?'Để hơi thở đến và đi tự nhiên.<br>Cùng ngắm Mầm Xanh đung đưa.':'Hít vào 4 giây, thở ra 6 giây.<br>Nếu thấy khó, bạn cứ thở tự nhiên.'})
 choose('dur',i=>seconds=[120,300,600][i])
@@ -109,21 +109,26 @@ new ResizeObserver(resize).observe(cv)
 let reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 window.addEventListener('message',e=>{if(e.source===parent&&e.data==='reduce-motion')reduced=true})
 function paint(t,g){render(cc,w,h,reduced?2:t,g)}
-function note(hz,d,v,end=hz){if(!ctx||!audioOn)return;let o=ctx.createOscillator(),g=ctx.createGain(),n=ctx.currentTime;o.frequency.value=hz;o.frequency.exponentialRampToValueAtTime(end,n+d);g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(v,n+Math.min(.05,d*.3));g.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(g).connect(bus);o.start();o.stop(n+d)}
-function audio(){if(!audioOn)return;try{if(!ctx){ctx=new AudioContext();bus=ctx.createGain();bus.connect(ctx.destination);wind=ctx.createGain();wind.connect(bus);let b=ctx.createBuffer(1,ctx.sampleRate*5,ctx.sampleRate),p=b.getChannelData(0),s=0;for(let i=0;i<p.length;i++){s=.97*s+.03*(Math.random()*2-1);p[i]=s}let src=ctx.createBufferSource();src.buffer=b;src.loop=true;src.connect(wind);src.start()}ctx.resume();bus.gain.value=.65;wind.gain.value=.25;note(523,3,.15);note(784,2,.06)}catch{message('Thiết bị chưa hỗ trợ âm thanh')}}
+function audio(){if(audioOn){parent.startNature();parent.bell()}}
+function breathDuration(){return seconds}
+function isBreathing(){return active&&!paused&&audioOn}
+function configureSound(enabled){
+  spoken=!!(enabled&&window.speechSynthesis)
+  $('voice').textContent='Lời dẫn tiếng Việt · '+(spoken?'Bật':'Tắt')
+}
 function message(s){$('notice').textContent=s;clearTimeout(msgTimer);msgTimer=setTimeout(()=>$('notice').textContent='',3500)}
 function icon(){$('sound').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9H7L13 4V20L7 15H3Z '+(audioOn?'M16 8Q20 12 16 16M19 5Q26 12 19 19':'M16 9L22 15M22 9L16 15')+'"/></svg>'}icon()
-$('sound').onclick=()=>{audioOn=!audioOn;icon();if(!audioOn){ctx?.suspend();window.speechSynthesis?.cancel()}else if(active&&!paused)audio();message(audioOn?'Đã bật âm thanh':'Đã tắt âm thanh')}
-function speak(s){if(!spoken||!audioOn)return;let v=new SpeechSynthesisUtterance(s);v.lang='vi-VN';v.rate=.8;v.voice=speechSynthesis.getVoices().find(x=>x.lang.startsWith('vi'))||null;v.onerror=e=>{if(e.error==='language-unavailable')message('Chưa có giọng tiếng Việt trên thiết bị')};speechSynthesis.speak(v)}
-$('voice').onclick=()=>{if(!window.speechSynthesis)return message('Trình duyệt chưa hỗ trợ giọng đọc');spoken=!spoken;$('voice').textContent='Lời dẫn tiếng Việt · '+(spoken?'Bật':'Tắt');if(spoken){audioOn=true;icon();if(!active)speak('Lắng nghe hơi thở.')}else window.speechSynthesis?.cancel()}
+$('sound').onclick=()=>{audioOn=!audioOn;icon();if(!audioOn){parent.stopNature();window.speechSynthesis?.cancel()}else if(active&&!paused)audio();message(audioOn?'Đã bật âm thanh':'Đã tắt âm thanh')}
+function speak(s){if(!spoken||!audioOn)return;let v=new SpeechSynthesisUtterance(s);v.lang='vi-VN';v.rate=parent.breathRate();v.voice=speechSynthesis.getVoices().find(x=>x.lang.startsWith('vi'))||null;v.onerror=e=>{if(e.error==='language-unavailable')message('Chưa có giọng tiếng Việt trên thiết bị')};speechSynthesis.speak(v)}
+$('voice').onclick=()=>{if(!window.speechSynthesis)return message('Trình duyệt chưa hỗ trợ giọng đọc');spoken=!spoken;parent.setVoice(spoken);$('voice').textContent='Lời dẫn tiếng Việt · '+(spoken?'Bật':'Tắt');if(spoken){audioOn=true;icon();if(!active)speak('Lắng nghe hơi thở.')}else window.speechSynthesis?.cancel()}
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{message('Trình duyệt chưa hỗ trợ toàn màn hình')}}
 async function awake(){try{lock=await navigator.wakeLock.request('screen')}catch{}}
 function reveal(){quietAt=performance.now()+4800;$('scene').classList.remove('quiet')}
 $('scene').onclick=e=>{if(active&&!e.target.closest('button'))reveal()}
-$('startBtn').onclick=()=>{active=true;paused=false;elapsed=0;phase='';nextBird=7;last=performance.now();$('setup').hidden=true;$('control').hidden=false;$('tag').textContent=mode?'THỞ TỰ NHIÊN':'NHỊP 4 · 6';$('desc').textContent='Chạm vào khoảng trống để hiện các nút';$('pause').textContent='Tạm dừng';reveal();audio();awake()}
-$('pause').onclick=()=>{paused=!paused;reveal();$('pause').textContent=paused?'Tiếp tục':'Tạm dừng';if(paused){ctx?.suspend();window.speechSynthesis?.cancel();lock?.release();$('titleText').textContent='Tạm dừng'}else{phase='';last=performance.now();if(audioOn)ctx?.resume();awake()}}
+$('startBtn').onclick=()=>{active=true;paused=false;elapsed=0;phase='';last=performance.now();$('setup').hidden=true;$('control').hidden=false;$('tag').textContent=mode?'THỞ TỰ NHIÊN':'NHỊP 4 · 6';$('desc').textContent='Chạm vào khoảng trống để hiện các nút';$('pause').textContent='Tạm dừng';reveal();audio();awake()}
+$('pause').onclick=()=>{paused=!paused;reveal();$('pause').textContent=paused?'Tiếp tục':'Tạm dừng';if(paused){parent.stopNature();window.speechSynthesis?.cancel();lock?.release();$('titleText').textContent='Tạm dừng'}else{phase='';last=performance.now();if(audioOn)parent.startNature();awake()}}
 document.onvisibilitychange=()=>{if(document.hidden&&active&&!paused)$('pause').click()}
-function finish(){if(!active)return;if(elapsed>=seconds)parent.postMessage("complete","*");active=false;$('cue').textContent='';reveal();lock?.release();window.speechSynthesis?.cancel();if(wind)wind.gain.value=0;if(!paused)note(523,3,.15);$('control').hidden=true;$('done').hidden=false;$('titleText').textContent=elapsed>=seconds?'Trọn vẹn một buổi thiền':'Một khoảng lặng';$('tag').textContent='AN';$('summary').textContent='Bạn đã dành '+Math.floor(elapsed/60)+' phút '+Math.floor(elapsed%60)+' giây cho mình.'}
+function finish(){if(!active)return;if(elapsed>=seconds)parent.postMessage("complete","*");active=false;$('cue').textContent='';reveal();lock?.release();window.speechSynthesis?.cancel();parent.stopNature();if(!paused&&audioOn)parent.bell();$('control').hidden=true;$('done').hidden=false;$('titleText').textContent=elapsed>=seconds?'Trọn vẹn một buổi thiền':'Một khoảng lặng';$('tag').textContent='AN';$('summary').textContent='Bạn đã dành '+Math.floor(elapsed/60)+' phút '+Math.floor(elapsed%60)+' giây cho mình.'}
 $('stopBtn').onclick=finish
 function home(){$('done').hidden=true;$('setup').hidden=false;$('titleText').innerHTML='Bướm nhỏ<br>và Mầm Xanh';$('tag').textContent='THIỀN HƠI THỞ'}
 let guideSteps=[],cueIndex=-1
@@ -138,6 +143,6 @@ function promptAt(t){
   if(mode)speak(guideSteps[i])
 }
 const naturalCues=['Thả lỏng vai','Thở tự nhiên','Cảm nhận hơi thở','Ngắm cánh bướm','Nhẹ nhàng trở về','Lắng nghe cơ thể']
-function frame(n){if(active&&!paused){elapsed=Math.min(seconds,elapsed+(n-last)/1000);last=n;if(elapsed>=seconds)finish();else{promptAt(elapsed);let text=mode?naturalCues[Math.min(naturalCues.length-1,Math.floor(elapsed/seconds*naturalCues.length))]:elapsed%10<4?'Hít vào':'Thở ra';if(text!==phase){phase=text;$('titleText').textContent=text;if(!mode||!guideSteps.length)speak(text)}if(n>quietAt)$('scene').classList.add('quiet');let l=Math.ceil(seconds-elapsed);$('clock').textContent=Math.floor(l/60)+':'+String(l%60).padStart(2,'0');$('bar').style.width=elapsed/seconds*100+'%';if(wind)wind.gain.value=.2+.045*Math.sin(elapsed);if(elapsed>nextBird){note(1770,.33,.024,2830);nextBird+=12+Math.random()*10}}}paint(active?elapsed:n/1000,active&&!mode);requestAnimationFrame(frame)}requestAnimationFrame(frame)
+function frame(n){if(active&&!paused){elapsed=Math.min(seconds,elapsed+(n-last)/1000);last=n;if(elapsed>=seconds)finish();else{promptAt(elapsed);let text=mode?naturalCues[Math.min(naturalCues.length-1,Math.floor(elapsed/seconds*naturalCues.length))]:elapsed%10<4?'Hít vào':'Thở ra';if(text!==phase){phase=text;$('titleText').textContent=text;if(!mode||!guideSteps.length)speak(text)}if(n>quietAt)$('scene').classList.add('quiet');let l=Math.ceil(seconds-elapsed);$('clock').textContent=Math.floor(l/60)+':'+String(l%60).padStart(2,'0');$('bar').style.width=elapsed/seconds*100+'%';}}paint(active?elapsed:n/1000,active&&!mode);requestAnimationFrame(frame)}requestAnimationFrame(frame)
 $('modes').children[0].click();$('dur').children[0].click()
 </script></html>

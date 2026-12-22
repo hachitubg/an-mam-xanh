@@ -273,3 +273,63 @@ test('legacy transfer requires confirmation and never reopens for another accoun
   assert.equal(evaluate('copies.length'),1)
   assert.equal(evaluate('d.notes.length'),0)
 })
+
+test('personal suggestions fit every budget and link to an existing reading',()=>{
+  const {evaluate}=run()
+  assert.ok(evaluate(`goals.every((goal,g)=>[3,5,10,15].every(budget=>Array.from({length:85},(_,n)=>{
+    const {p,chapter,part}=nextPractice({...d,goal:g,budget,days:Array(n).fill("day")})
+    return p.min<=budget&&lessons[chapter][part][1].length>5
+  }).every(Boolean)))`))
+})
+test('summary uses local Monday through Sunday, saved moods only, and supports older history',()=>{
+  const {evaluate}=run()
+  assert.equal(evaluate('weekOf(0,new Date(2027,0,1)).map(x=>dayKey(x)).join()'),'2026-12-28,2026-12-29,2026-12-30,2026-12-31,2027-1-1,2027-1-2,2027-1-3')
+  evaluate('d=loadState(JSON.stringify({notes:["legacy"],days:[dayKey()],done:[1]}));record(6,73);record(5,20);addNote("hello",0,0)')
+  assert.ok(evaluate('let w=summaryFor(d,weekOf(0)); w.days===1&&w.events.length===2&&w.seconds===93&&w.before[0]===1&&w.after[0]===1'))
+  evaluate('deleteNote(0)')
+  assert.ok(evaluate('d.feelings.length===1&&!summaryFor(d,weekOf(0)).before.some(Boolean)'))
+  assert.equal(evaluate('loadState(backupText()).events.length'),0)
+  assert.equal(evaluate('loadState(JSON.stringify(JSON.parse(backupText()).an)).events.length'),2)
+})
+test('practice clock excludes time paused and does not credit skipped steps as elapsed minutes',()=>{
+  const {evaluate,advance}=run()
+  evaluate('play(6,2);begin()')
+  advance(4200);evaluate('pauseSession()');advance(120000);evaluate('pauseSession();jump(1)')
+  advance(2700);evaluate('finishPractice();finishPractice()')
+  assert.equal(evaluate('d.events.length'),1)
+  assert.equal(evaluate('d.events[0].seconds'),7)
+  assert.equal(evaluate('d.feelings.length'),0)
+})
+test('PIN verifier is bound to the browser and never exported',async()=>{
+  const {evaluate,ctx}=run()
+  ctx.crypto=require('node:crypto').webcrypto
+  const proof=await evaluate('pinDigest("240583",[1,2,3,4])')
+  assert.equal(proof.length,32)
+  assert.notDeepEqual(proof,await evaluate('pinDigest("240584",[1,2,3,4])'))
+  evaluate('storage[pinKey()]="verifier"')
+  assert.doesNotMatch(evaluate('backupText()+privateData(d)'),/verifier/)
+  assert.ok(evaluate('logout();useAccount({uid:"other",email:"b",raw:null});!pinSetup()'))
+})
+test('two-device refresh preserves draft, rejects stale reads, stops on logout',async()=>{
+  const {evaluate,nodes}=run(false)
+  evaluate(`let stopped=false,head,rev=2;useAccount({uid:'member',email:'a',raw:null,revision:()=>1,
+    refresh:async()=>({revision:()=>2,raw:JSON.stringify({notes:["remote"],done:[2]})}),
+    watch(cb){head=cb;return ()=>stopped=true}});go(4);el("note").value="draft";head(2)`)
+  await new Promise(setImmediate)
+  assert.equal(evaluate('d.notes[0]'),'remote')
+  assert.equal(nodes.note.value,'draft')
+  evaluate('logout();head(3)')
+  assert.ok(evaluate('stopped&&!account&&!d.notes.length'))
+})
+test('simulated skies respect day phases, manual weather and reduced movement',()=>{
+ const {evaluate}=run()
+ assert.equal(evaluate('[7,12,17,22].map(h=>conditions(new Date(2026,11,1,h),3).phase).join()'),'0,1,2,3')
+ assert.ok(evaluate('conditions(new Date(),3).weather===3&&lowMotion()'))
+})
+test('browser-only settings and mood records survive validation without persisting user text on device',()=>{
+  const {evaluate}=run()
+  evaluate('d.volume=0;d.sky=3;d.rate=.72;d.ambience=2;d.budget=10;d.goal=3;addNote("my journal",2,1)')
+  assert.ok(evaluate('const restored=loadState(privateData(d));restored.budget===10&&restored.goal===3&&restored.feelings[0].after===1'))
+  assert.ok(evaluate('const prefs=guestState();prefs.volume===0&&prefs.ambience===2&&prefs.rate===.72&&!prefs.notes.length&&!prefs.goal'))
+  assert.doesNotMatch(evaluate('storage.anPreferences'),/journal|feelings|events/)
+})

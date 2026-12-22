@@ -4,18 +4,22 @@ function silence(){
   speaking++
   window.speechSynthesis?.cancel()
 }
+function voiceNotice(msg){
+  if(el('sheet').open&&el('soundInfo'))el('soundInfo').textContent=msg
+  else notify(msg)
+}
 function narrate(text){
   silence()
-  if(!window.speechSynthesis){notify('Trình duyệt chưa có giọng đọc. Bạn có thể đọc trên màn hình.');return}
+  if(!window.speechSynthesis){voiceNotice('Trình duyệt chưa có giọng đọc. Bạn có thể đọc trên màn hình.');return}
   const seq=speaking
   const sentences=text.match(/[^.!?\n]+[.!?]?/g)||[]
   function next(){
     if(seq!==speaking||!sentences.length)return
     const voice=new SpeechSynthesisUtterance(sentences.shift())
-    voice.lang='vi-VN';voice.rate=.88
+    voice.lang='vi-VN';voice.rate=d.rate
     voice.voice=speechSynthesis.getVoices().find(v=>v.lang.toLowerCase().startsWith('vi'))||null
     voice.onend=next
-    voice.onerror=()=>{if(seq===speaking)notify('Không đọc được. Kiểm tra giọng tiếng Việt trên máy.')}
+    voice.onerror=()=>{if(seq===speaking)voiceNotice('Không đọc được. Kiểm tra giọng tiếng Việt trên máy.')}
     speechSynthesis.speak(voice)
   }
   next()
@@ -23,13 +27,12 @@ function narrate(text){
 function bell(){
   if(!d.bell)return
   try{
-    soundContext ||= new AudioContext()
-    soundContext.resume()
-    for(const frequency of [523,785]){
+    audioEngine()
+    for(const frequency of [392,784,1178]){
       let osc=soundContext.createOscillator(),gain=soundContext.createGain(),t=soundContext.currentTime
       osc.frequency.value=frequency;osc.connect(gain).connect(soundContext.destination)
-      gain.gain.setValueAtTime(.0001,t);gain.gain.linearRampToValueAtTime(.085,t+.025);gain.gain.exponentialRampToValueAtTime(.0001,t+2)
-      osc.start(t);osc.stop(t+2)
+      gain.gain.setValueAtTime(.0001,t);gain.gain.linearRampToValueAtTime(.085*392/frequency,t+.035);gain.gain.exponentialRampToValueAtTime(.0001,t+3)
+      osc.start(t);osc.stop(t+3)
     }
   }catch{notify('Không phát được chuông trên thiết bị này.')}
 }
@@ -76,9 +79,10 @@ function play(j,from,mood){
   <details ${p.kind==='walk'?'open':''}><summary>Xem trước ${p.steps.length} bước</summary><ol>${p.steps.map(x=>'<li>'+x+'</li>').join('')}</ol></details>
   ${manual?`<p class=muted>Gợi ý khoảng ${p.min} phút. Bạn tự chuyển từng bước khi đã sẵn sàng.</p>`:
     `<h3>Thời lượng</h3><div class=flex>${[...new Set([2,5,p.min,10,15,30,60])].sort((a,b)=>a-b).map(n=>`<button class="chip duration ${p.min===n?'sel':''}" aria-pressed="${p.min===n}" onclick="chooseTime(this,${n})">${n}′</button>`).join('')}</div>`}
+  <button class="outline wide" onclick="soundSheet()">${soundIcon()} Âm nền · <span data-sound-title>${habitats[d.ambience]}</span></button>
   <div class=settings>
-    <label><input type=checkbox ${d.voice?'checked':''} onchange="d.voice=this.checked;save()"> Lời dẫn tiếng Việt</label>
-    <label><input type=checkbox ${d.bell?'checked':''} onchange="d.bell=this.checked;save()"> Chuông đầu và cuối buổi</label>
+    <label><input id=voiceSetting type=checkbox ${d.voice?'checked':''} onchange="d.voice=this.checked;save()"> Lời dẫn tiếng Việt</label>
+    <label><input id=ringSetting type=checkbox ${d.bell?'checked':''} onchange="d.bell=this.checked;save()"> Chuông đầu và cuối buổi</label>
   </div>
   <footer class=actions><button class="pill wide" onclick="begin()">${ic(9,true)} Bắt đầu</button></footer>`
 }
@@ -97,13 +101,13 @@ async function awake(){
 function begin(){
   const s=session
   s.total=s.minutes*60000;s.running=true;s.start=performance.now()
-  bell();awake();stepView();tick();s.interval=setInterval(tick,250)
+  s.started=s.start;s.activeMs=0;startNature();bell();awake();stepView();tick();s.interval=setInterval(tick,250)
 }
 function stepView(){
   const {p,i,manual,answers}=session
   const last=i===p.steps.length-1
   el('layer').innerHTML=`<div class=row><button class=back onclick="exitSession()">${ic(8)} Rời bài</button>
-  <button class=chip onclick="toggleVoice()">${d.voice?'Tắt lời dẫn':'Bật lời dẫn'}</button></div>
+  ${soundButton()}<button id=spokenBtn class=chip onclick="toggleVoice()">${d.voice?'Tắt lời dẫn':'Bật lời dẫn'}</button></div>
   <div class=center><h2>${p.title}</h2>${illustration(p.kind,i,p.steps.length)}</div>
   <div class=instruction>
     <div class=row><small class=eyebrow>Bước ${i+1} / ${p.steps.length}</small><small id=clock></small></div>
@@ -122,7 +126,7 @@ function stepView(){
 }
 function toggleVoice(){
   d.voice=!d.voice;save();silence()
-  el('layer').querySelector('.chip').textContent=d.voice?'Tắt lời dẫn':'Bật lời dẫn'
+  el('spokenBtn').textContent=d.voice?'Tắt lời dẫn':'Bật lời dẫn'
   if(d.voice&&session.running)narrate(session.p.steps[session.i])
 }
 function tick(){
@@ -153,8 +157,8 @@ function jump(delta){
 }
 function pauseSession(){
   const s=session
-  if(s.running){s.ms+=performance.now()-s.start;s.running=false;silence();lease?.release()}
-  else{s.running=true;s.start=performance.now();awake();if(d.voice)narrate(s.p.steps[s.i])}
+  if(s.running){s.activeMs+=performance.now()-s.started;stopNature();s.ms+=performance.now()-s.start;s.running=false;silence();lease?.release()}
+  else{s.running=true;s.start=performance.now();s.started=s.start;startNature();awake();if(d.voice)narrate(s.p.steps[s.i])}
   tick()
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&session?.running)pauseSession()})
@@ -208,6 +212,8 @@ function chooseAfter(i){
 function finishPractice(){
   const s=session
   if(!s||s.finished)return
+  stopNature()
+  s.seconds??=Math.round(((s.activeMs||0)+(s.running?performance.now()-s.started:0))/1000)
   s.finished=true;s.running=false;clearInterval(s.interval);silence();bell();lease?.release()
   if(!account){
     el('layer').innerHTML=`<div class=closing>
@@ -227,7 +233,7 @@ function loginAfterPractice(){
   requireAccount('Lưu buổi tập',()=>{if(session===s)closeWithJournal(s)})
 }
 function closeWithJournal(s){
-  record(s.p.id)
+  record(s.p.id,s.seconds)
   el('layer').innerHTML=`<div class=closing>
     <small class=eyebrow>Hoàn tất · ${s.p.title}</small>
     <h2>Một phút nhìn lại</h2>
@@ -254,7 +260,7 @@ function savePractice(){
   }
   const before=moods[s.mood]?.[0]
   addNote([s.p.title,before&&'Trước buổi tập · '+before,afterChoices[s.after]&&'Sau buổi tập · '+afterChoices[s.after],
-    ...lines,reflection&&s.p.reflection+'\n'+reflection].filter(Boolean).join('\n\n'))
+    ...lines,reflection&&s.p.reflection+'\n'+reflection].filter(Boolean).join('\n\n'),s.mood,s.after)
   s.answers=[];el('reflection').value='';exitSession();go(4)
   notify(syncText(account))
 }
@@ -263,7 +269,9 @@ function exitSession(){
   if(session.help)return leaveHelp()
   if((session.answers.some(x=>x?.trim())||el('reflection')?.value.trim())&&!confirm('Rời bài và bỏ phần viết chưa lưu?'))return
   const from=session.from
-  session.running=false;clearInterval(session.interval);lease?.release();silence();session=null
+  stopNature();session.running=false;clearInterval(session.interval);lease?.release();silence();session=null
   el('layer').close();el('layer').innerHTML=''
   if(from===3)go(3)
+  else if(from===0&&tab===0)go(0)
+  refreshDeferred()
 }

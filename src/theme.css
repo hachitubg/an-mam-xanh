@@ -209,3 +209,99 @@ ol{padding-left:22px}li{margin:12px 0}.duration{min-width:46px}
 .accountBar .chip{flex:none;padding:8px}
 [data-retry]{margin-bottom:14px}
 [hidden]{display:none!important}
+
+/* 1.4 · shared mobile surfaces */
+:root{--bg:#fcfbf5;--ink:#163f37;--accent:#205e4d;--action:#195e4b;--tint:#e5f2e9;--line:#dde7de;--shadow:0 4px 14px #264e3c07}
+header{margin-bottom:18px}
+header .brand{font-size:1.85rem;gap:9px}
+header .brand span{display:grid;place-items:center;background:var(--tint);width:42px;height:42px;border-radius:48% 46% 48% 36%}
+header .brand svg{width:27px;height:27px}
+main>.bookQuote{margin:8px auto 21px}
+.hero{padding:clamp(19px,5.4vw,29px);border-radius:26px;box-shadow:0 6px 14px #24351d0a;position:relative}
+.hero canvas{width:100%;height:100%;object-fit:fill;inset:0}
+.hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(100deg,#fffaeaf5 0%,#fff6dedb 29%,#fff4d800 64%)}
+.hero[data-phase="3"]:before{background:linear-gradient(100deg,#132747fa,#28375cea 32%,#28375c00 68%)}
+.hero[data-phase="3"] :is(h1,p,small){color:#fff6dc}
+.hero[data-phase="3"] .pill{background:#fde7a6;color:#243955}
+.hero h1{font-size:clamp(1.6rem,6.95vw,2.32rem);color:#164737;letter-spacing:-.03em}
+.hero p{margin:8px 0 15px;line-height:1.4}
+.hero small{font-size:.8rem;letter-spacing:.06em}
+.hero .pill{border-radius:28px;min-height:46px}
+.hero .pet{position:absolute;inset:0 0 0 55%;border-radius:30%}
+.moodEntry{margin:14px 0;padding:14px;font-size:1rem}
+nav{background:var(--paper);box-shadow:0 -8px 25px #142e2310}
+nav button{font-size:clamp(.74rem,3vw,.85rem);min-height:54px}
+nav .on{border-radius:18px}
+.daily{padding:16px 17px 3px}
+.daily>small{font: .95rem/1.45 var(--title);color:var(--accent)}
+.daily button{display:flex;gap:13px;width:100%;padding:15px 0;text-align:left}
+.daily button+button{border-top:1px solid var(--line)}
+.daily button>svg:first-child,.recap>svg:first-child{background:var(--sand);color:var(--warm);padding:10px;width:42px;height:42px;border-radius:16px}
+.recap{padding:14px 16px;border-radius:19px;margin:14px 0;gap:11px;background:var(--tint)}
+.recap>svg:first-child{background:var(--paper);color:var(--action)}
+.recap .fill small{margin-top:1px}
+#welcome:has(.welcomeView){padding:0 20px 10px}
+.welcomeView{position:relative;margin:0 -20px 10px;overflow:hidden;background:var(--tint)}
+.welcomeView canvas{display:block;width:100%;height:clamp(80px,13dvh,126px)}
+.welcomeView .row{position:absolute;inset:0;padding:0 14px}
+#welcome .welcomeView .brand{padding:6px 11px;border-radius:30px;background:var(--paper);font-size:1rem;max-width:56%;line-height:1.2;min-height:40px}
+#welcome .welcomeView .round{align-self:flex-start;margin-top:10px}
+#welcome .welcomeView~h2{text-align:center;margin:14px 0 17px;font-size:clamp(1.34rem,5.7vw,1.62rem);letter-spacing:-.02em}
+#welcome .bookQuote{padding:4px 2px 15px;margin:0}
+#welcome .moods{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:16px}
+#welcome .moods .outline{flex-direction:column;gap:6px;padding:12px 2px;border-radius:19px;font-size:.96rem;line-height:1.3}
+#welcome .moods svg{width:40px;height:40px}
+#welcome .moods+.outline{background:var(--action);color:var(--bg);border:0;min-height:49px}
+#welcome .skip{padding:6px 0 0}
+.dialogInfo, #login .remember{line-height:1.45;margin:10px 0}
+#sheet,#privacy{width:min(94vw,480px);padding:0 20px 20px}
+.sheetTop{position:sticky;top:0;background:var(--bg);z-index:2;padding:14px 0 10px}
+.sheetTop h2{margin:0}
+.sheetTop .round{font-size:1.65rem;flex:none}
+#sheet h3{margin:22px 0 10px}
+#sheet .wide{margin:12px 0 0}
+#sheet small{margin-top:10px}
+#sheet input[type=range]{width:100%;padding:0;accent-color:var(--action);height:28px}
+#sheet label+label{border-top:1px solid var(--line)}
+#privacy{padding-top:26px}
+#privacy::backdrop{background:var(--bg)}
+#privacy input{width:100%;font-size:1.4rem;letter-spacing:.5em;text-align:center}
+#pinError{color:var(--warm)}
+.chips,.choices{display:flex;flex-wrap:wrap;gap:8px;margin:12px auto}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.choices .outline{padding:12px 4px}
+#sheet button[aria-pressed=true]{color:var(--bg);background:var(--action)}
+.weekNav button{background:var(--tint);border-radius:50%;width:44px}
+.weekSummary{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:18px auto;font-size:1rem}
+.weekBars{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;background:var(--tint);padding:12px 6px 6px;border-radius:17px}
+.weekBars button{flex-direction:column;gap:2px;font-size:.87rem}
+.stem{display:flex;align-items:end;justify-content:center;height:83px;width:70%}
+.stem i{width:100%;max-width:22px;border-radius:12px 12px 4px 4px;display:block;background:var(--action)}
+.gauge{display:grid;grid-template-columns:6.5em 1fr auto;gap:8px;align-items:center;margin:7px 0}
+.gauge span+span{height:10px;background:var(--line);border-radius:10px}
+.gauge i{display:block;border-radius:10px;height:100%;background:var(--action)}
+.letter{background:var(--sand);padding:18px 20px;margin-top:18px;border-radius:18px;color:var(--text)}
+.letter p{font:1.12rem/1.56 var(--prose)}
+#sheet .letter h3{color:var(--warm);margin-top:0}
+.accountBar>span{min-width:0}
+@media(max-width:355px),(max-height:710px){
+ #welcome:has(.welcomeView){padding:0 14px 5px}
+ .welcomeView{margin:0 -14px 5px}
+ #welcome .welcomeView .brand{font-size:.88rem;padding:4px 8px}
+ #welcome .bookQuote{padding-bottom:8px}
+ #welcome .welcomeView~h2{margin:9px auto 11px;font-size:1.22rem}
+ #welcome .moods{gap:6px;margin-bottom:10px}
+ #welcome .moods .outline{font-size:.86rem;padding:8px 0;gap:4px}
+ #welcome .moods svg{width:31px;height:31px}
+ .hero h1{font-size:1.45rem}
+ .hero p{font-size:.82rem}
+ .moodEntry{font-size:.92rem;padding:12px 9px}
+ #layer .row{gap:4px}
+ #spokenBtn{font-size:.9rem;padding:8px}
+ #sheet{padding-inline:15px}
+}
+@media(min-width:540px){
+ .hero{min-height:288px}
+ .hero canvas{object-fit:cover;object-position:center 45%}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}

@@ -1,13 +1,13 @@
 // Public Firebase Web app identifiers are injected at build time. No server keys.
 const firebaseConfig=__FIREBASE_WEB__
 let account=null, firebaseClient=null, loginIntent=null, loginBusy=false
-const accountFields=['notes','done','days','read','planted','mark','highlights']
+const accountFields=['notes','done','days','read','planted','mark','highlights','goal','budget','events','feelings']
 function privateData(state){
   return JSON.stringify(Object.fromEntries(accountFields.map(k=>[k,state[k]])))
 }
 function settings(state){
   const {size,c,y,still,voice,bell,dark}=state
-  return {size,c,y,still,voice,bell,dark}
+  return {size,c,y,still,voice,bell,dark,ambience:state.ambience,volume:state.volume,rate:state.rate,sky:state.sky}
 }
 function guestState(){
   return Object.assign(loadState(null),settings(loadState(storage.anPreferences)))
@@ -18,6 +18,7 @@ function persist(){
 }
 function syncText(a){
   if(a.error)return a.error
+  if(a.offline)return 'Đang chờ kết nối'
   return a.sending||privateData(d)!==a.saved?'Đang đồng bộ…':'Đã đồng bộ'
 }
 function updateSync(){
@@ -27,7 +28,7 @@ function updateSync(){
 }
 function statusBar(){
   return `<div class=accountBar><span><b>${esc(account.email)}</b><small data-sync role=status>${syncText(account)}</small></span>
-    <button class=chip onclick="logout()">Đăng xuất</button></div>
+    <button class=chip onclick="showAccount()">Tài khoản</button></div>
     <button class="wide outline" data-retry ${account.error?'':'hidden'} onclick="retrySync()">Thử đồng bộ lại</button>`
 }
 function retrySync(){
@@ -54,7 +55,10 @@ async function queueSync(a){
     notify(a.error)
   }finally{
     a.sending=false
-    if(account===a)updateSync()
+    if(account===a){
+      updateSync()
+      if(!a.error)applyRemote(a)
+    }
   }
 }
 window.addEventListener('online',retrySync)
@@ -64,22 +68,40 @@ window.addEventListener('beforeunload',e=>{
     e.returnValue=true
   }
 })
-// The SDK handles Google OAuth. Use a memory-only session and Firestore Lite (no disk cache).
+// Persist only the Firebase session. Firestore retains no on-disk journal cache.
+let clientPending
+function getClient(){
+  return firebaseClient||(clientPending??=connectFirebase().then(client=>firebaseClient=client).finally(()=>clientPending=null))
+}
 async function connectFirebase(){
   const base='https://www.gstatic.com/firebasejs/12.6.0/firebase-'
-  const [core,auth,db]=await Promise.all(['app','auth','firestore-lite'].map(name=>import(base+name+'.js')))
-  const app=core.initializeApp(firebaseConfig)
-  const instance=auth.initializeAuth(app,{persistence:auth.inMemoryPersistence,popupRedirectResolver:auth.browserPopupRedirectResolver})
+  const [core,auth,db]=await Promise.all(['app','auth','firestore'].map(name=>import(base+name+'.js')))
+  const app=core.getApps()[0]||core.initializeApp(firebaseConfig)
+  const instance=auth.initializeAuth(app,{persistence:storage.anStay?[auth.browserLocalPersistence,auth.browserSessionPersistence,auth.inMemoryPersistence]:[auth.browserSessionPersistence,auth.inMemoryPersistence],popupRedirectResolver:auth.browserPopupRedirectResolver})
   const provider=new auth.GoogleAuthProvider()
   provider.setCustomParameters({prompt:'select_account'})
   const store=db.getFirestore(app)
+  await instance.authStateReady()
+  auth.onAuthStateChanged(instance,user=>{
+    if(account&&!loginBusy&&account.uid!==user?.uid)logout(true)
+  })
+  async function load(user){
+    if(!user?.emailVerified||!user.providerData.some(p=>p.providerId==='google.com'))throw Error('provider')
+    const vault=await openVault(db,store,user.uid)
+    if(instance.currentUser?.uid!==user.uid)throw Error('switched')
+    return {...vault,email:user.email,uid:user.uid,
+      refresh:()=>openVault(db,store,user.uid),
+      watch:(onHead,onError)=>db.onSnapshot(db.doc(store,'members',user.uid),{includeMetadataChanges:true},snap=>{
+        if(!snap.metadata.hasPendingWrites&&!snap.metadata.fromCache)onHead(snap.data()?.revision||0)
+      },onError)}
+  }
   return {
-    async signIn(){
-      const {user,providerId}=await auth.signInWithPopup(instance,provider)
-      if(providerId!=='google.com'||!user.emailVerified)throw Error('provider')
-      const vault=await openVault(db,store,user.uid)
-      return {...vault,email:user.email,uid:user.uid}
+    async signIn(remember){
+      const {user}=await auth.signInWithPopup(instance,provider)
+      await auth.setPersistence(instance,remember?auth.browserLocalPersistence:auth.browserSessionPersistence)
+      return load(user)
     },
+    restore:()=>instance.currentUser?load(instance.currentUser):null,
     signOut:()=>auth.signOut(instance)
   }
 }
@@ -102,7 +124,7 @@ async function openVault(api,store,uid){
     return {revision,count,raw}
   })
   let {revision,count}=loaded
-  return {raw:loaded.raw,async write(raw){
+  return {raw:loaded.raw,revision:()=>revision,async write(raw){
     const bytes=new TextEncoder().encode(raw),chunk=600000,total=Math.ceil(bytes.length/chunk)
     if(total>12)throw Error('limit')
     await api.runTransaction(store,async tx=>{
@@ -122,6 +144,7 @@ function requireAccount(label,action){
   modal.innerHTML=`<span class=brand>${ic(2)} An</span><h2 id=loginTitle>${esc(label)}</h2>
     <p>Đăng nhập bằng Google để mở sổ tay và chăm khu vườn của bạn trên nhiều thiết bị.</p>
     <aside class=hint>Ghi chú và tiến độ được lưu theo tài khoản trên Firebase. Bạn vẫn có thể đọc và thiền khi chưa đăng nhập.</aside>
+    <label class=remember><input id=remember type=checkbox>Ghi nhớ trên thiết bị riêng</label>
     <button class="outline wide" id=googleLogin disabled onclick="loginGoogle()">Đăng nhập bằng Google</button>
     <small role=status id=loginStatus>Đang chuẩn bị…</small>
     <button class=wide onclick="dismissLogin()">Để sau</button>`
@@ -136,9 +159,11 @@ async function prepareLogin(){
     return
   }
   try{
-    firebaseClient??=await connectFirebase()
+    await getClient()
+    if(restoring)await restoring
+    if(account||!loginIntent)return
     button.disabled=false
-    status.textContent='Phiên đăng nhập kết thúc khi tải lại hoặc đóng trang.'
+    status.textContent='Bỏ chọn nếu dùng chung máy. Khi đó phiên chỉ giữ trong thẻ này.'
   }catch{status.textContent='Chưa kết nối được với Google. Hãy kiểm tra mạng và mở lại.'}
 }
 function dismissLogin(){
@@ -146,9 +171,11 @@ function dismissLogin(){
   el('login').close()
 }
 function useAccount(a){
+  account?.stop?.()
   selected=0
   d=Object.assign(loadState(a.raw),settings(d))
-  account={...a,saved:privateData(d),sending:false,error:''}
+  account={...a,saved:privateData(d),sending:false,error:'',pendingRevision:0}
+  watchAccount(account)
 }
 async function loginGoogle(){
   if(!firebaseClient||loginBusy||!loginIntent)return
@@ -157,8 +184,10 @@ async function loginGoogle(){
   el('googleLogin').disabled=true
   el('loginStatus').textContent='Đang mở dữ liệu của bạn…'
   try{
-    const a=await firebaseClient.signIn()
+    const remember=!!el('remember')?.checked
+    const a=await firebaseClient.signIn(remember)
     if(intent!==loginIntent){await firebaseClient.signOut();return}
+    rememberLogin(remember)
     useAccount(a)
     dismissLogin()
   }catch{
@@ -167,19 +196,32 @@ async function loginGoogle(){
     el('googleLogin').disabled=false
     return
   }finally{loginBusy=false}
-  intent()
+  afterUnlock(intent)
 }
-function logout(){
+function logout(external=false){
   if(!account)return
-  if((account.sending||account.saved!==privateData(d))&&!confirm('Có dữ liệu chưa đồng bộ. Đăng xuất sẽ bỏ phần này. Bạn vẫn muốn tiếp tục?'))return
+  if(!external&&(account.sending||account.saved!==privateData(d))&&!confirm('Có dữ liệu chưa đồng bộ. Đăng xuất sẽ bỏ phần này. Bạn vẫn muốn tiếp tục?'))return
+  account.stop?.()
+  clearLoginMarker()
   account=null
+  lockAction=null
+  for(const name of ['sheet','privacy','login']){
+    const modal=el(name)
+    if(modal?.open)modal.close()
+    if(modal)modal.innerHTML=''
+  }
+  loginIntent=null
+  clearInterval(session?.interval)
+  lease?.release()
+  stopNature()
+  if(panel){panel.remove();panel=null;document.body.style.overflow=''}
   d=guestState()
   selected=0
   if(el('welcome').open){el('welcome').close();el('welcome').innerHTML=''}
   if(el('layer').open){el('layer').close();el('layer').innerHTML=''}
   session=null
   go(0)
-  firebaseClient?.signOut().catch(()=>location.reload())
+  if(!external)firebaseClient?.signOut().catch(()=>location.reload())
 }
 
 // Legacy profiles were device-only. Never attach one silently to the first login.
@@ -213,7 +255,8 @@ function importLegacy(){
   for(const key of ['days','mark','read','highlights'])d[key]=union(d[key],old[key])
   for(const [k,days] of Object.entries(old.planted))d.planted[k]=union(d.planted[k]||[],days)
   const known=new Set(d.notes)
-  d.notes.push(...old.notes.filter(note=>!known.has(note)))
+  const added=old.notes.filter(note=>!known.has(note))
+  d.notes.push(...added);d.feelings.push(...added.map(()=>null))
   // Preserve repeat sessions, including when retrying an interrupted transfer.
   const counts=new Map()
   for(const id of d.done)counts.set(id,(counts.get(id)||0)+1)

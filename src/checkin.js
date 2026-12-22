@@ -32,13 +32,19 @@ function welcomeTop(label){
     <button class=round aria-label="Đóng lời hỏi thăm" onclick="closeWelcome()">×</button></div>`
 }
 function askMood(){
-  openWelcome(`${welcomeTop('Mầm Xanh')}
+  openWelcome(`<div class=welcomeView><canvas id=hello width=860 height=244 aria-hidden=true></canvas>${welcomeTop(conditions().tones[0])}</div>
     ${quotePanel()}
     <h2 id=welcomeTitle>Bạn đang cảm thấy thế nào?</h2>
     <div class=moods>${moods.map(([name],i)=>`<button class=outline onclick="suggestMood(${i})">${moodIcon(i)}${name}</button>`).join('')}</div>
     <button class="wide outline" onclick="moodJournal()">${ic(4)} Mình chỉ muốn viết</button>
     <button class=wide onclick="closeWelcome()">Để sau</button>
     <label class=skip><input type=checkbox onchange="snooze(this.checked)"> Hôm nay đừng hỏi lại</label>`)
+  const ctx=el('hello')?.getContext?.('2d')
+  if(ctx){
+    ctx.scale(2,2)
+    landscape(ctx,430,122,0,conditions(),true)
+    ctx.translate(287,68);ctx.scale(.37,.37);render(ctx,430,122,2,false)
+  }
   try{el('welcome').querySelector('.skip input').checked=storage.anQuiet===dayKey()}catch{}
 }
 function snooze(on){
@@ -72,7 +78,7 @@ function keepThoughtNote(i){
   if(!account)return
   const field=el('thought'),value=field.value.trim()
   if(!value)return
-  addNote((moods[i]?moods[i][0]+'\n':'')+value)
+  addNote((moods[i]?moods[i][0]+'\n':'')+value,i)
   field.value='';closeWelcome();go(4);notify(syncText(account))
 }
 function firstVisit(){

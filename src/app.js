@@ -1,15 +1,17 @@
 const breatheFile='__BREATH__'
 let panel,source,which,breathMood
-function breathe(j,from,mood){breathMood=mood;source=from;which=j;panel=document.createElement('iframe');panel.title='Thở cùng Mầm Xanh';panel.allowFullscreen=true;panel.srcdoc=new TextDecoder().decode(Uint8Array.from(atob(breatheFile),v=>v.charCodeAt(0)));document.body.style.overflow='hidden';panel.onload=()=>{let q=panel.contentDocument;panel.contentWindow.postMessage({cues:practices[j].steps},'*');if(d.still)panel.contentWindow.postMessage("reduce-motion","*");if(j===1)q.querySelector('#dur button:nth-child(2)').click();if(j===0){if(d.voice)q.getElementById('voice').click();q.getElementById('modes').children[1].click();q.getElementById('startBtn').click()}};document.body.append(panel)}
+function breathe(j,from,mood){if(d.ambience||d.bell)try{audioEngine()}catch{};breathMood=mood;source=from;which=j;panel=document.createElement('iframe');panel.title='Thở cùng Mầm Xanh';panel.allowFullscreen=true;panel.srcdoc=new TextDecoder().decode(Uint8Array.from(atob(breatheFile),v=>v.charCodeAt(0)));document.body.style.overflow='hidden';panel.onload=()=>{let q=panel.contentDocument;panel.contentWindow.postMessage({cues:practices[j].steps},'*');if(d.still)panel.contentWindow.postMessage("reduce-motion","*");if(j===1)q.querySelector('#dur button:nth-child(2)').click();panel.contentWindow.configureSound?.(d.voice);if(j===0){q.getElementById('modes').children[1].click();q.getElementById('startBtn').click()}};document.body.append(panel)}
 window.addEventListener('message',e=>{
   if(!panel||e.source!==panel.contentWindow||!['complete','back'].includes(e.data))return
-  silence();panel.remove();panel=null;document.body.style.overflow=''
+  const seconds=panel.contentWindow?.breathDuration?.()||practices[which].min*60
+  if(el('sheet').open)closeSheet()
+  silence();stopNature();panel.remove();panel=null;document.body.style.overflow=''
   if(source===3&&e.data==='back')go(3)
   if(e.data==='complete'){
-    session={p:practices[which],from:source,mood:breathMood,answers:[],running:false,finished:false}
+    session={seconds,p:practices[which],from:source,mood:breathMood,answers:[],running:false,finished:false}
     showLayer();finishPractice()
   }
-  breathMood=null
+  breathMood=null;refreshDeferred()
 })
 const paths=['M3 10L12 3L21 10V21H15V14H9V21H3Z','M12 6Q8 3 2 5V20Q8 18 12 21Q16 18 22 20V5Q16 3 12 6V21','M12 20Q3 21 2 10Q7 10 9 13M12 20Q21 21 22 10Q17 10 15 13M12 20Q4 13 12 3Q20 13 12 20Z','M5 18C5 8 18 18 18 6M5 21a3 3 0 1 1 .1 0M18 6a2.5 2.5 0 1 1 .1 0','M5 3H20V21H5ZM3 8H7M3 16H7M11 8H16M11 12H15','M21 14A9 9 0 0 1 10 3A9 9 0 1 0 21 14Z','M6 3H18V21L12 17L6 21Z','M9 6L15 12L9 18','M15 6L9 12L15 18','M6 3L20 12L6 21Z','M2 9H14C21 9 17 2 14 5M3 13H19C23 13 22 8 20 9M5 17H14C18 17 17 22 14 21','M3 14Q7 11 11 14T21 14M3 18Q7 15 11 18T21 18M7 10A5 5 0 0 1 17 10M12 1V3M3 5L5 7M21 5L19 7','M12 6C5 -1 -3 9 12 21C27 9 19 -1 12 6Z','M12 7A5 5 0 1 0 12.1 7M12 1V3M12 21V23M1 12H3M21 12H23M4 4L6 6M18 18L20 20M4 20L6 18M18 6L20 4']
 function ic(i,f=false){return '<svg viewBox="0 0 24 24" fill="'+(f?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[i]+'"/></svg>'}
@@ -32,10 +34,10 @@ function show(html,t=tab,reading=false){
   document.body.classList.toggle('reading',reading)
   const theme=`<button class=round aria-label="Đổi nền" onclick="toggleTheme(this)">${ic(d.dark?13:5)}</button>`
   const book=reading?`<button class=back onclick="go(1)">${ic(8)}Đọc sách</button>`:
-    `<button class=brand onclick="go(0)">${ic(2)}An</button>`
+    `<button class=brand onclick="go(0)"><span>${ic(2)}</span>An</button>`
   const bookmark=reading?`<button class=round id=bookmark aria-label="Đánh dấu chương" aria-pressed="${d.mark.includes(d.c)}" onclick="mark()">${ic(6,d.mark.includes(d.c))}</button>`:
     `<button class=round aria-label="Đã đánh dấu" onclick="go(4)">${ic(6,d.mark.length)}</button>`
-  app.innerHTML=`<header>${book}<div>${theme}${bookmark}</div></header>`+html
+  app.innerHTML=`<header>${book}<div>${reading?'':soundButton()}${theme}${bookmark}</div></header>`+html
   nav.innerHTML=reading?`<button onclick="scrollTo(0,0)">${ic(1)}Đầu chương</button>
     <button onclick="resize()" aria-label="Đổi cỡ chữ"><strong>Aa</strong>Cỡ chữ</button>
     <button onclick="jumpTo('quiz')">${ic(4)}Tự kiểm tra</button>
@@ -49,21 +51,25 @@ function animateMascot(){
   const c=cv.getContext('2d')
   function frame(t){
     if(!cv.isConnected)return
-    c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,278,340)
-    c.save();c.translate(139,187);render(c,360,795,t/1000,false);c.restore()
-    if(!d.still)setTimeout(()=>requestAnimationFrame(frame),55)
+    c.setTransform(2,0,0,2,0,0)
+    landscape(c,420,255,t/1000,conditions(),true)
+    c.save();c.translate(316,141)
+    const bounce=!lowMotion()&&t<delightedUntil?Math.sin(t/110)*.04:0
+    c.scale(.74+bounce,.74-bounce);render(c,360,795,t/1000,false);c.restore()
+    if(!lowMotion())setTimeout(()=>requestAnimationFrame(frame),55)
   }
   frame(0)
 }
 function homePage(){
   const c=d.c
-  return `${quotePanel()}<section class=hero>
-    <div><small>Thiền hơi thở</small><h1>Thở cùng<br>Mầm Xanh</h1>
+  return `${quotePanel()}<section class=hero data-phase="${conditions().phase}">
+    <div><small data-greeting>${conditions().tones[0]}</small><h1>Thở cùng<br>Mầm Xanh</h1>
     <p>2 phút bên bướm nhỏ</p>
     <button class=pill aria-label="Thở cùng Mầm Xanh, 2 phút" onclick="play(0,0)">${ic(9,true)} Bắt đầu</button></div>
-    <canvas id=mini width=556 height=680 aria-hidden=true></canvas>
+    <canvas id=mini width=840 height=510 aria-hidden=true></canvas><button class=pet aria-label="Chào Mầm Xanh" onclick="greetPlant()"></button>
   </section>
   <button class="moodEntry wide" onclick="askMood()">${ic(12)} Hôm nay bạn thấy thế nào? ${ic(7)}</button>
+  ${dayCard()}${account?recapButton():''}
   <div class=heading><h2>Đọc tiếp</h2><button onclick="go(1)">Mục lục ${ic(7)}</button></div>
   <button class="cover row" onclick="read(d.c,true)">
     <span class=bookIcon>${ic(1)}<i></i></span>
@@ -74,6 +80,7 @@ function homePage(){
   <button class="wide outline" onclick="plan()">Hành trình 12 tuần ${ic(7)}</button>`
 }
 function go(i){
+  if(account&&tab===4&&el('note')?.value?.trim()&&document.activeElement&& !confirm('Rời trang và bỏ dòng đang viết?'))return
   if(i>=3&&!account)return requireAccount(i===3?'Khu vườn của bạn':'Sổ tay của bạn',()=>go(i))
   const c=d.c
   if(!i)show(homePage(),0)
@@ -110,12 +117,12 @@ function loadState(raw){
   const days=a=>[...new Set(strings(a).filter(v=>/^\d{4}-\d{1,2}-\d{1,2}$/.test(v)))]
   const planted={}
   for(let j=1;j<6;j++)if(Array.isArray(obj?.planted?.[j]))planted[j]=days(obj.planted[j])
-  return {c:ints([obj?.c],9)[0]??0,mark:ints(obj?.mark,9),notes:strings(obj?.notes),done:ints(obj?.done,45),size:sizes.includes(obj?.size)?obj.size:20,read:[...new Set(ints(obj?.read,9))],days:days(obj?.days),planted,
+  return {...extraState(obj),c:ints([obj?.c],9)[0]??0,mark:ints(obj?.mark,9),notes:strings(obj?.notes),done:ints(obj?.done,45),size:sizes.includes(obj?.size)?obj.size:20,read:[...new Set(ints(obj?.read,9))],days:days(obj?.days),planted,
   highlights:strings(obj?.highlights),y:Number.isFinite(obj?.y)?obj.y:0,dark:!!obj?.dark,still:!!obj?.still,voice:!!obj?.voice,bell:obj?.bell!==false,planDay:Math.min(days(obj?.days).length,84)}
 }
 let noticeTimer
 function notify(text){
-  const tip=el('layer').open?el('layer'):document.body
+  const tip=el('sheet').open?el('sheet'):el('layer').open?el('layer'):document.body
   const msg=document.createElement('div')
   msg.className='toast';msg.setAttribute('role','status');msg.textContent=text;tip.append(msg)
   setTimeout(()=>msg.remove(),3300)
@@ -247,12 +254,13 @@ function plan(){
       return list(p.title,'Ngày '+(n+1)+' · '+p.min+' phút'+(n===day&&n<d.days.length?' · Đã tập':n<d.days.length?' · Đã qua':n===day?' · Hôm nay':''),'play('+p.id+',2)')
     }).join('')}</details>`).join(''),2)
 }
-function addNote(text){if(!account)return;d.notes.unshift(new Date().toLocaleString('vi-VN')+'\n'+text);save()}
+function addNote(text,before,after){if(!account)return;d.feelings.unshift(moodEntry(before,after));d.notes.unshift(new Date().toLocaleString('vi-VN')+'\n'+text);save()}
 function notebook(){
   if(!account)return go(4)
   show(`${statusBar()}<small class=eyebrow>Góc riêng của bạn</small><h1>Sổ tay</h1><p class=muted>Viết vài dòng cho chính mình.</p>
   ${legacyPanel()}<textarea id=note maxlength=50000 aria-label="Ghi chú mới" placeholder="Bạn vừa nhận ra điều gì?"></textarea>
   <button class="pill wide" onclick="writeNote()">Lưu ghi chú</button>
+  ${recapButton()}
   <aside class=hint><b>Đồng bộ theo tài khoản</b><p>Đăng nhập cùng tài khoản Google trên thiết bị khác để xem dữ liệu đã đồng bộ. Tệp sao lưu chứa nhật ký riêng tư.</p></aside>
   <div class=flex><button class=chip onclick="backup()">Lưu bản sao</button><button class=chip onclick="el('file').click()">Khôi phục</button></div>
   <input hidden type=file id=file accept=".json" onchange="restoreBackup(this.files[0]);this.value='' ">
@@ -263,7 +271,7 @@ function notebook(){
   <h2>Nhật ký</h2>${d.notes.map((n,i)=>'<div class="card note">'+esc(n)+'<br><button class=chip onclick="deleteNote('+i+')">Xóa</button></div>').join('')||'<p>Chưa có ghi chú.</p>'}`,4)
 }
 function writeNote(){if(!account)return go(4);if(el('note').value.trim()){addNote(el('note').value.trim());notebook()}}
-function deleteNote(i){if(!account)return;if(confirm('Xóa ghi chú này?')){d.notes.splice(i,1);save();notebook()}}
+function deleteNote(i){if(!account)return;if(confirm('Xóa ghi chú này?')){d.notes.splice(i,1);d.feelings.splice(i,1);save();notebook()}}
 function backupText(){if(!account)return '';return JSON.stringify({version:1,an:d})}
 function backup(){
   if(!account)return
@@ -286,6 +294,7 @@ async function restoreBackup(file){
 el('layer').oncancel=e=>{e.preventDefault();exitSession()}
 go(0)
 firstVisit()
+bootstrapAccount()
 
 function toggleTheme(btn){
   d.dark=!d.dark;save()
