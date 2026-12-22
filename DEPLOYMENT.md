@@ -4,9 +4,9 @@
 
 Địa chỉ chia sẻ với bạn bè là **https://an-mam-xanh.t-h-ch-1372.chatgpt.site/**
 
-Bản đối chiếu ngày **22/12/2026** · An **1.7** · ChatGPT Sites **v9** · Truy cập công khai · Firebase **Spark**.
+Bản đối chiếu ngày **22/12/2026** · An **2.0** · ChatGPT Sites **v10** · Truy cập công khai · Firebase **Spark**.
 
-Khách có thể đọc sách và thiền ngay. An yêu cầu đăng nhập Google khi mở Sổ tay, chăm Khu vườn hoặc lưu tiến độ cá nhân. Chia sẻ đường dẫn website không chia sẻ phiên đăng nhập hay nhật ký.
+Khách có thể đọc sách và thiền ngay. An yêu cầu đăng nhập Google khi mở Sổ tay, đánh dấu bài hoặc lưu tiến độ cá nhân. Chia sẻ đường dẫn website không chia sẻ phiên đăng nhập hay nhật ký.
 
 ## 1. Mở đúng nơi cần quản lý
 
@@ -26,31 +26,31 @@ Khách có thể đọc sách và thiền ngay. An yêu cầu đăng nhập Goog
 
 ## 2. Website hoạt động thế nào?
 
-- **ChatGPT Sites** phát hành website tĩnh trên hạ tầng **Cloudflare**. Trình duyệt tải giao diện, nội dung sách và bài tập từ đây. Website vẫn hoạt động khi máy của người quản trị tắt.
+- **ChatGPT Sites** phát hành website tĩnh trên hạ tầng **Cloudflare**. Trình duyệt tải giao diện, nội dung đọc cài sẵn và bài tập từ đây. Website vẫn hoạt động khi máy của người quản trị tắt.
 - **GitHub** lưu mã nguồn. [Quy trình GitHub Actions](.github/workflows/an.yml) chạy kiểm thử khi đẩy mã lên `feature/initial-mvp`. **Đẩy mã hoặc gộp PR không tự cập nhật website.** Bản phát hành được quản lý riêng trong Sites.
 - **Firebase Authentication** xác thực Google và cấp một UID cho mỗi tài khoản. **Cloud Firestore Standard** lưu dữ liệu cá nhân trong cơ sở dữ liệu `(default)`, vùng `asia-southeast1` (Singapore). Ứng dụng gọi Firebase trực tiếp từ trình duyệt.
 - **Trình duyệt** lưu cỡ chữ, giao diện sáng tối, âm thanh, vị trí đọc và tùy chọn lời hỏi thăm. [Service worker](src/sw.js) lưu bản sao các tệp tĩnh để đọc và tập ngoại tuyến sau lần tải thành công. Đăng nhập và đồng bộ cần mạng.
 
-### Mốc đối chiếu khi cần tìm lại bản 1.7
+### Mốc đối chiếu khi cần tìm lại bản 2.0
 
 | Thành phần | Định danh |
 | --- | --- |
 | Dự án ChatGPT Sites | `appgprj_6b29db27fec88191b324d19f2977c78e` |
-| Bản phát hành Sites | v9 · commit trong kho nguồn riêng của Sites `749e5850ecd633c3a7cfdb84ae969af9420fbc0c` |
-| Mã ứng dụng trên GitHub | [093eb64](https://github.com/hachitubg/an-mam-xanh/commit/093eb6417b28e2afbcaa96227bc0fc5ec43879de) · [Kết quả kiểm thử](https://github.com/hachitubg/an-mam-xanh/actions/runs/51013733735) |
+| Bản phát hành Sites | v10 · commit trong kho nguồn riêng của Sites `b238fa2d33af2c2f58b7197e74dee84dc9be0cf3` |
+| Mã ứng dụng trên GitHub | [17183e1](https://github.com/hachitubg/an-mam-xanh/commit/17183e16e15e8312dd3f1d573887bee1055d68e0) · [Kết quả kiểm thử](https://github.com/hachitubg/an-mam-xanh/actions/runs/51034204198) |
 | Firebase | Dự án `an-mam-xanh` · ứng dụng web **An – Mầm Xanh Web** · đăng nhập Google |
 
-Hai mã commit thuộc hai kho khác nhau. Mốc trước khi nâng cấp là Sites v8 (`ddde26d8058689b7e807dda50ed6a96c9dae416d`) và [mã GitHub 1.6](https://github.com/hachitubg/an-mam-xanh/commit/5779e54e1bbc9b5a509c16626a8c505c9ed4110f). Khi cập nhật tài liệu này, kiểm tra bản đang phục vụ người dùng trong Sites trước khi thay các mốc trên.
+Hai mã commit thuộc hai kho khác nhau. Mốc trước khi nâng cấp là Sites v9 (`749e5850ecd633c3a7cfdb84ae969af9420fbc0c`) và [mã GitHub 1.7](https://github.com/hachitubg/an-mam-xanh/commit/093eb6417b28e2afbcaa96227bc0fc5ec43879de). Khi cập nhật tài liệu này, kiểm tra bản đang phục vụ người dùng trong Sites trước khi thay các mốc trên.
 
 ## 3. Dữ liệu riêng, đồng bộ và sao lưu
 
-An lưu ghi chú, lịch sử tập, ngày tập, các cây, chương đã đọc, đánh dấu và tô sáng theo UID. Sau khi đăng nhập, hoàn tất buổi tập sẽ cập nhật tiến độ. Cảm xúc và phần viết trong bài chỉ được đưa vào Sổ tay khi người dùng chọn lưu.
+An lưu ghi chú, lịch sử tập, ngày tập và bài đã lưu theo UID. An 2.0 giữ các trường dữ liệu về cây, chương đã đọc và tô sáng cũ để tương thích với bản sao lưu. Cấu hình Firebase và quy tắc truy cập giữ nguyên. Sau khi đăng nhập, hoàn tất buổi tập sẽ cập nhật tiến độ. Cảm xúc và phần viết trong bài chỉ được đưa vào Sổ tay khi người dùng chọn lưu.
 
 **Trước khi đổi thiết bị**, chờ dòng **Đã đồng bộ**. Đăng nhập cùng tài khoản Google trên thiết bị mới. An theo dõi thay đổi phiên bản hồ sơ trên Firestore và tải dữ liệu mới khi có mạng. Chỉ nội dung đã lưu mới đồng bộ. Bản nháp đang gõ nằm trong trang. Tránh sửa cùng lúc trên hai thiết bị.
 
 ### Kho mở từ An 1.7
 
-Mở **Thư viện → Kho mở** để xem số mục và giờ tải gần nhất của từng nguồn. Cả hai dùng MediaWiki Action API trực tiếp trên trình duyệt, không cần khóa API. Chỉ gửi danh sách chủ đề, tên thể loại hoặc mã trang công khai. Máy chủ Wikimedia nhận địa chỉ IP khi kết nối. Yêu cầu bỏ cookie và trang giới thiệu, không có UID, tâm trạng hay nội dung sổ tay.
+Mở **Khám phá → Dành cho bạn → Kho mở** để xem số mục và giờ tải gần nhất của từng nguồn. Cả hai dùng MediaWiki Action API trực tiếp trên trình duyệt, không cần khóa API. Chỉ gửi danh sách chủ đề, tên thể loại hoặc mã trang công khai. Máy chủ Wikimedia nhận địa chỉ IP khi kết nối. Yêu cầu bỏ cookie và trang giới thiệu, không có UID, tâm trạng hay nội dung sổ tay.
 
 - [Wikiquote](https://vi.wikiquote.org/) trả các phiên bản mới nhất theo danh sách 50 chủ đề, tác giả và bộ tục ngữ trong [src/open.js](src/open.js). An lọc dòng ngắn, loại trùng, bỏ mã đánh dấu, gắn liên kết tới phiên bản nguồn. Tên chủ đề không xác thực tác giả. Nội dung cộng đồng có thể có sai sót.
 - [Wikisource](https://vi.wikisource.org/) trả tối đa 500 mục trong thể loại **Truyện ngụ ngôn La Fontaine**. Khi người đọc mở một truyện, An tải văn bản theo mã trang, lọc định dạng và giữ trong bộ nhớ của phiên. Có thể xem nguyên bản nếu cấu trúc trang không phù hợp.
@@ -60,23 +60,15 @@ Mở **Thư viện → Kho mở** để xem số mục và giờ tải gần nh�
 ### Nội dung đọc từ An 1.6
 
 - [src/wisdom.js](src/wisdom.js) chứa 20 danh ngôn, 12 trích đoạn và 18 bài triết lý. Các thẻ được đóng gói cùng trang. Mở **Xem nguồn** mới đi tới trang của bên thứ ba. Không cần dịch vụ mới, khóa API hay thay đổi Firestore.
-- Khi biên tập, giữ nguyên mã định danh để các bài đã lưu vẫn mở đúng. Đối chiếu từng câu với tác phẩm, ghi rõ vị trí, nguồn và người dịch. Tách lời bình khỏi câu trích. Chạy lại kiểm thử và thử cả ba bộ lọc trong **Dành cho bạn**, bao gồm **Đọc tiếp**, **Suy ngẫm**, **Viết suy nghĩ** và **Thở 30 giây**.
+- Khi biên tập, giữ nguyên mã định danh để các bài đã lưu vẫn mở đúng. Đối chiếu từng câu với tác phẩm, ghi rõ vị trí, nguồn và người dịch. Tách lời bình khỏi câu trích. Chạy lại kiểm thử và thử các bộ lọc trong **Dành cho bạn**, bao gồm **Đọc tiếp**, **Suy ngẫm**, **Viết suy nghĩ** và **Thở 30 giây**.
 
-### Khám phá từ An 1.5
+### Kiểm tra giao diện An 2.0 sau phát hành
 
-- Trang mở vào luồng vuốt. Chạm mặt cười để chọn cảm xúc. Trong **Thực hành** có lịch và mục tiêu. Sổ học chín chương, **Đã lưu** và **Yêu thích** nằm trong **Thư viện**. Chỉ định danh bài đã lưu và yêu thích được thêm vào hồ sơ (`kept`, `hearts`). Không lưu lịch sử vuốt hay gửi cảm xúc đến dịch vụ thơ.
-- Các mục tiếng Việt do An biên soạn nằm trong gói tĩnh. Thơ lấy khi người đọc chủ động mở, qua `https://vi.wikisource.org/w/api.php`. Trình duyệt kết nối trực tiếp, gửi tên tác phẩm, bỏ cookie và thông tin trang giới thiệu. Không cần khóa API hoặc máy chủ bổ sung. Khi đổi tác phẩm trong `src/feed.js`, kiểm tra nguồn, quyền sử dụng và định dạng văn bản. Luồng vẫn dùng được nếu nguồn thơ gián đoạn.
-- Kiểm tra sau cập nhật bằng cách tải lại khi có mạng. Nếu vẫn thấy màn hình cũ, đóng thẻ cũ sau khi đã lưu và mở lại. Không cần xóa dữ liệu trang. Kiểm tra **Khám phá → mặt cười → Bực bội → Khám phá theo cảm xúc**, chuyển sang bài thở 30 giây và mở một bài trong **Thư viện → Thơ Việt**.
-
-### Những thay đổi từ 1.1 đến 1.4
-
-- **Đăng nhập và khóa** · Mặc định phiên theo thẻ trình duyệt. Chọn **Ghi nhớ trên thiết bị riêng** để giữ phiên qua các lần mở lại nếu trình duyệt cho phép. Trên máy dùng chung, đăng xuất khi dùng xong. Mở **Sổ tay → Tài khoản** để kiểm tra đồng bộ, đặt PIN sáu số hoặc khóa ngay. An tự khóa khi trang bị ẩn nếu đã đặt PIN. Nếu quên, xác minh lại đúng tài khoản Google để tắt PIN trên máy này.
-- **Phạm vi bảo vệ** · Mỗi trình duyệt lưu dữ liệu xác minh PIN riêng theo UID. Mã này chỉ khóa giao diện. Người có quyền quản trị dữ liệu vẫn có thể đọc hồ sơ. PIN không mã hóa nhật ký và không nằm trong bản sao JSON. Không dùng PIN thay khóa thiết bị.
-- **Âm thanh và khu vườn** · Mưa, suối và âm thanh vườn đêm được tạo trên máy. Lời dẫn dùng giọng đọc do thiết bị cung cấp. Thời tiết là hình minh họa theo đồng hồ hoặc lựa chọn cá nhân. Không thu thập vị trí.
-- **Hành trình** · Sau khi đăng nhập, mục tiêu, thời lượng mong muốn và lịch sử buổi tập đồng bộ theo UID. Từ 1.4, An ghi ngày, mã bài và số giây tập khi hoàn thành. Thời gian tạm dừng được loại trừ. Trang tổng kết tính từ thứ Hai đến Chủ nhật. Những ngày cũ vẫn được giữ, không ước tính số phút. Thư dùng mẫu trong `src/journey.js` và thống kê cảm xúc đã lưu. An không gửi nhật ký cho AI.
-- **Chuyển phiên bản** · Đợi đồng bộ, đóng các thẻ An cũ và mở lại khi có mạng trước khi ghi trên thiết bị khác. Bản cũ không biết các trường thống kê mới. Trước khi quay về bản cũ cần sao lưu hồ sơ, tránh thao tác ghi bằng bản cũ.
-
-**Kiểm tra khi phát hành** · 34 kiểm thử logic đạt, gồm kiểm tra PIN bằng Web Crypto. Chrome chạy ở 320×640, 390×844, 430×932 với tài khoản mô phỏng. Firestore Emulator kiểm tra nhận cập nhật giữa hai phiên, xung đột và phân quyền. Đã mở URL công khai, thử gợi ý, bài tập và kiểm tra yêu cầu đăng nhập. Chưa xác minh hai điện thoại thật hay giọng đọc từng thiết bị. Không thay đổi dự án, gói hoặc quy tắc Firebase ở lần cập nhật này.
+1. Tải lại trang khi có mạng. Nếu còn giao diện cũ, lưu bản nháp trước khi đóng thẻ và mở lại. Không cần xóa dữ liệu trang.
+2. Mở **Khám phá → Dành cho bạn → Ngụ ngôn**. Kiểm tra cách chia đoạn, đổi cỡ chữ bằng **Aa**, chạm **×** để ở lại bài. Mở lại và chọn **Tiếp tục khám phá** để sang đúng một bài kế tiếp.
+3. Trong **Thơ Việt**, thử lưu cả bài bằng dấu trang. Chọn vài dòng trong bài và nhấn **Lưu đoạn**. Kiểm tra cả bài ở **Sổ tay → Đã lưu** và phần đã chọn trong nhật ký. Đoạn người dùng chọn lưu vào nhật ký được đồng bộ cùng ghi chú.
+4. Vào **Thiền → Thở 30 giây**, thử tạm dừng và quay lại. Tìm một bài theo thời lượng. Bật âm thanh bằng nút sóng âm nếu muốn. Giọng đọc phụ thuộc vào thiết bị.
+5. Kiểm tra **Sổ tay → Hoạt động thiền** và **Tài khoản và sao lưu**. Không dùng nhật ký thật trong kiểm thử.
 
 ### Sao lưu và xử lý lỗi
 
@@ -141,7 +133,7 @@ Bước cuối cần Google Chrome. Có thể đặt biến `CHROME` trỏ tới
 2. Trong kho nguồn của Sites, giữ `.openai/hosting.json` trỏ tới thư mục tĩnh `dist`. Cập nhật cùng lúc bốn tệp từ bản dựng vừa kiểm thử gồm `index.html`, `sw.js`, `icon.svg` và `manifest.webmanifest`. Tệp `An.html` dùng để mở riêng, không phải trang chủ của website.
 3. Nếu sửa quyền truy cập, kiểm thử [firestore.rules](firestore.rules) rồi cập nhật riêng ở **Firestore → Rules**. Nếu đổi tên miền, thêm tên miền mới tại **Authentication → Settings → Authorized domains** và kiểm tra đăng nhập trước khi chuyển người dùng.
 4. Lưu phiên bản mới trong Sites, phát hành và kiểm tra trạng thái thành công cùng URL trả về. Không cần tạo một website Firebase Hosting thứ hai.
-5. Mở website trên điện thoại. Thử đọc và thiền khi chưa đăng nhập, kiểm tra Sổ tay và Khu vườn yêu cầu Google. Dùng tài khoản thử để lưu một ghi chú mẫu, đợi đồng bộ rồi đăng nhập lại trên thiết bị khác. Kiểm tra tài khoản thử thứ hai không thấy ghi chú đó.
+5. Mở website trên điện thoại. Thử đọc và thiền khi chưa đăng nhập, kiểm tra Sổ tay và thao tác lưu yêu cầu Google. Dùng tài khoản thử để lưu một ghi chú mẫu, đợi đồng bộ rồi đăng nhập lại trên thiết bị khác. Kiểm tra tài khoản thử thứ hai không thấy ghi chú đó.
 6. Ghi lại ngày, phiên bản Sites, commit GitHub, kết quả kiểm thử và thay đổi cấu hình trong tài liệu này.
 
 ### Khi cần quay lại bản cũ
