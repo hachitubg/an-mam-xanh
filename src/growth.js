@@ -23,6 +23,7 @@ const plants=[
 let selected=0
 const positions=[[180,226,.68],[64,161,.41],[297,161,.41],[62,295,.4],[180,347,.37],[298,295,.4]]
 function record(id){
+  if(!account)return
   const date=complete(d,id)
   if(d.planDay<84)d.planDay=Math.max(d.planDay,Math.min(84,d.days.length))
   for(let k=1;k<plants.length;k++){
@@ -32,6 +33,7 @@ function record(id){
 }
 function plantDays(k){return k?d.planted[k]?.length||0:d.days.length}
 function plantSlot(k){
+  if(!account)return go(3)
   selected=k
   if(k&&!d.planted[k]){
     if(d.read.length<Object.keys(d.planted).length+1){selected=0;go(3);notify('Đánh dấu đọc xong một chương mới để nhận hạt giống.');return}
@@ -76,6 +78,7 @@ function drawGarden(cv){
   frame(0)
 }
 function gardenCard(){
+  if(!account)return ""
   let k=selected, days=plantDays(k),[name,skill,id]=plants[k]
   let {label,next}=growth(days),planted=!k||d.planted[k]
   return `<small class=eyebrow>Góc bình yên</small><h1>Khu vườn nội tâm</h1><p class=muted>${d.days.length} ngày thực hành · ${d.done.length} buổi · ${Math.max(0,d.read.length-Object.keys(d.planted).length)} hạt</p>

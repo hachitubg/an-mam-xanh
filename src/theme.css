@@ -195,3 +195,17 @@ ol{padding-left:22px}li{margin:12px 0}.duration{min-width:46px}
  #welcome .moods .outline{flex-direction:row;min-height:48px}
  #welcome .moods svg{width:24px;height:24px;flex:none}
 }
+
+#login{width:min(92vw,420px);padding:22px}
+#login .brand{display:flex;align-items:center;font:1.1rem var(--title);color:var(--accent)}
+#login h2{margin:14px 0 6px;text-wrap:balance}
+#login p{margin:8px 0}
+#login small,.accountBar small,.closing [data-sync]{display:block;font-size:.9rem;color:var(--sub);line-height:1.45}
+#login small{text-align:center;margin:10px 0}
+#login>button:last-child{margin:0}
+#googleLogin{background:var(--paper);border-radius:24px;min-height:50px}
+.accountBar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;background:var(--tint);padding:10px 12px;border-radius:16px}
+.accountBar b{display:block;color:var(--ink);font-size:.92rem}
+.accountBar .chip{flex:none;padding:8px}
+[data-retry]{margin-bottom:14px}
+[hidden]{display:none!important}

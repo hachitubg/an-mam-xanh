@@ -9,7 +9,7 @@ test('same day counts once, breaks preserve days',()=>{
   for(const i of [1,1,20,25])complete(d,1,new Date(2026,11,i))
   assert.equal(d.days.length,3);assert.equal(d.done.length,4)
 })
-function run(){
+function run(signedIn=true){
   const src=fs.readFileSync('dist/An.html','utf8').split('<script>')[1].split('</script>')[0]
   let frame,ms=0
   const handlers={}, nodes={},noop=()=>{}
@@ -18,13 +18,14 @@ function run(){
       setAttribute:noop,append:noop,showModal(){this.open=true},close(){this.open=false},value:''}
   }
   const canvas=new Proxy({},{get:(obj,k)=>obj[k]||(()=>({addColorStop:noop}))})
-  const ctx=vm.createContext({TextDecoder,atob,clearInterval,setInterval:noop,setTimeout:noop,
+  const ctx=vm.createContext({TextEncoder,TextDecoder,atob,clearInterval,setInterval:noop,setTimeout:noop,
     window:{addEventListener:(e,f)=>handlers[e]=f},document:{body:{...element(),append(e){frame=e}},
     addEventListener:noop,createElement:element,getElementById:k=>['mini','garden'].includes(k)?null:(nodes[k]??=element())},
     app:element(),nav:element(),performance:{now:()=>ms},scrollTo:noop,scrollY:0,confirm:()=>true,Path2D:class{},canvas})
   nodes.field={getContext:()=>canvas,isConnected:true}
   const evaluate=str=>vm.runInContext(str,ctx)
   evaluate(src+';d.still=true;d.bell=false')
+  if(signedIn)evaluate("useAccount({uid:'test',email:'test@example.test',raw:null,write:async()=>{}})")
   return {evaluate,handlers,ctx,nodes,frame:()=>frame,advance:n=>ms+=n}
 }
 test('practice returns to garden, ignores unrelated message and adds a day',()=>{
@@ -193,4 +194,66 @@ test('refreshes both quotes on the boundary and resynchronizes after sleep',()=>
   assert.equal(timers.size,1)
   assert.equal(timers.get(id).ms,899877)
   assert.equal(nodes[0].textContent,vm.runInContext('quoteAt(Date.now())[0]',ctx))
+})
+
+test('guest has no access to notebook, garden, old notes, backup or practice credit',async()=>{
+  const {evaluate,nodes,ctx}=run(false)
+  evaluate('storage.anBook=JSON.stringify({notes:["do not upload"]});closeWelcome();go(4)')
+  assert.ok(nodes.login.open)
+  assert.doesNotMatch(ctx.app.innerHTML,/do not upload|id=note/)
+  for(const expr of ['go(3)','moodJournal(1)','annotate(0)','plantSlot(1)','doneReading()','mark()','highlight(0)']){
+    evaluate('dismissLogin();'+expr)
+    assert.ok(nodes.login.open)
+  }
+  evaluate('dismissLogin();record(1);addNote("secret");play(5,0);begin();finishPractice();savePractice()')
+  assert.doesNotMatch(nodes.layer.innerHTML,/id=reflection/)
+  assert.equal(evaluate('backupText()'),'')
+  assert.equal(evaluate('d.notes.length+d.done.length+d.days.length+d.read.length'),0)
+  evaluate('loginAfterPractice();firebaseClient={signIn:async()=>({uid:"a",email:"a@sample.test",raw:null,write:async()=>{}})}')
+  await evaluate('loginGoogle()')
+  assert.equal(evaluate('d.done.length'),1)
+  assert.match(nodes.layer.innerHTML,/id=reflection/)
+  assert.equal(evaluate('d.notes.length'),0)
+  assert.equal(evaluate('JSON.parse(storage.anBook).notes[0]'),'do not upload')
+})
+test('private writes never enter browser preferences, and logout clears the current view',async()=>{
+  const {evaluate,ctx}=run(false)
+  evaluate('let sent; useAccount({uid:"a",email:"A",raw:null,write:async payload=>sent=payload});addNote("my secret");go(4)')
+  await new Promise(setImmediate)
+  assert.match(evaluate('sent'),/my secret/)
+  assert.doesNotMatch(evaluate('JSON.stringify(storage)'),/secret|notes|days|done/)
+  assert.match(ctx.app.innerHTML,/my secret/)
+  evaluate('logout();useAccount({uid:"b",email:"B",raw:null,write:async()=>{}});go(4)')
+  assert.equal(evaluate('d.notes.length'),0)
+  assert.doesNotMatch(ctx.app.innerHTML,/my secret/)
+})
+test('failed sync retains changes and offers retry without claiming they were saved',async()=>{
+  const {evaluate}=run(false)
+  evaluate('useAccount({uid:"a",email:"A",raw:null,write:async()=>{throw Error("network")}});addNote("hello")')
+  await new Promise(setImmediate)
+  assert.match(evaluate('syncText(account)'),/Chưa đồng bộ/)
+  evaluate('account.write=async()=>{};retrySync()')
+  await new Promise(setImmediate)
+  assert.match(evaluate('syncText(account)'),/^Đã đồng bộ$/)
+  assert.match(evaluate('account.saved'),/hello/)
+})
+test('cloud transaction handles Unicode across chunks, stale devices and account separation',async()=>{
+  const {evaluate,ctx}=run(false)
+  const data=new Map()
+  ctx.api={
+    doc:(...parts)=>parts.join('/'),Bytes:{fromUint8Array:v=>({toUint8Array:()=>v})},
+    runTransaction:(_,fn)=>fn({
+      get:async ref=>({exists:()=>data.has(ref),data:()=>data.get(ref)}),
+      set:(ref,val)=>data.set(ref,val),delete:ref=>data.delete(ref)
+    })
+  }
+  const first=await evaluate('openVault(api,"db","first")')
+  const stale=await evaluate('openVault(api,"db","first")')
+  const large=JSON.stringify({notes:['🌿'.repeat(160000)],done:[3]})
+  await first.write(large)
+  assert.equal((await evaluate('openVault(api,"db","first")')).raw,large)
+  assert.equal((await evaluate('openVault(api,"db","other")')).raw,null)
+  await assert.rejects(stale.write(large),/conflict/)
+  await first.write('{"notes":[],"done":[]}')
+  assert.equal(data.size,2)
 })

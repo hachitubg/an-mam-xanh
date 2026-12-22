@@ -111,8 +111,8 @@ function stepView(){
     <p class=guide aria-live=polite>${p.steps[i]}</p>
   </div>
   ${p.id===6?'<button id=drift class="wide outline" onclick="focusHelp()">Mình vừa xao nhãng</button>':''}
-  ${manual?'<label for=answer>Ghi lại suy nghĩ của bạn</label><textarea id=answer maxlength=50000 placeholder="Bạn có thể bỏ qua phần này…" oninput="session.answers[session.i]=this.value"></textarea>':''}
-  <p class=muted>${manual?'Khi kết thúc, bạn có thể chọn lưu phần viết vào sổ tay.':'Bài tập sẽ tự chuyển bước. Bạn có thể dừng lại bất cứ lúc nào.'}</p>
+  ${manual&&account?'<label for=answer>Ghi lại suy nghĩ của bạn</label><textarea id=answer maxlength=50000 placeholder="Bạn có thể bỏ qua phần này…" oninput="session.answers[session.i]=this.value"></textarea>':''}
+  <p class=muted>${manual?(account?'Khi kết thúc, bạn có thể chọn lưu phần viết vào sổ tay.':'Bạn có thể trả lời thầm. Đăng nhập ở Sổ tay để viết trong lúc tập.'):'Bài tập sẽ tự chuyển bước. Bạn có thể dừng lại bất cứ lúc nào.'}</p>
   <footer class="actions controls"><button class=outline onclick="jump(-1)" ${i?'':'disabled'}>Trước</button>
   <button class=outline id=hold onclick="pauseSession()">Dừng</button>
   <button class=pill onclick="jump(1)">${last?'Hoàn tất':'Tiếp'}</button></footer>`
@@ -209,11 +209,29 @@ function finishPractice(){
   const s=session
   if(!s||s.finished)return
   s.finished=true;s.running=false;clearInterval(s.interval);silence();bell();lease?.release()
+  if(!account){
+    el('layer').innerHTML=`<div class=closing>
+      <small class=eyebrow>Hoàn tất · ${s.p.title}</small>
+      <h2>Một phút nhìn lại</h2><p>${s.p.reflection}</p>
+      <p class=muted>Bạn có thể dừng ở đây. Đăng nhập để tưới cây bằng buổi tập này và viết vào sổ tay.</p>
+      <button class="pill wide" onclick="loginAfterPractice()">Đăng nhập để lưu buổi tập</button>
+      <button class=wide onclick="exitSession()">Khép lại không lưu</button></div>`
+    el('layer').scrollTop=0
+    return
+  }
+  closeWithJournal(s)
+}
+function loginAfterPractice(){
+  const s=session
+  if(!s?.finished||account)return
+  requireAccount('Lưu buổi tập',()=>{if(session===s)closeWithJournal(s)})
+}
+function closeWithJournal(s){
   record(s.p.id)
   el('layer').innerHTML=`<div class=closing>
     <small class=eyebrow>Hoàn tất · ${s.p.title}</small>
     <h2>Một phút nhìn lại</h2>
-    <p class=grown>${ic(2)} Đã tưới cây · ${d.days.length} ngày tập · ${growth(d.days.length).label}</p>
+    <p class=grown>${ic(2)} Đã tưới cây · ${d.days.length} ngày tập · ${growth(d.days.length).label}</p><small data-sync role=status>${syncText(account)}</small>
     ${moods[s.mood]?`<p>Trước buổi tập, bạn đã chọn <b>${moods[s.mood][0].toLowerCase()}</b>.</p>`:''}
     <h3>Bây giờ bạn thấy thế nào?</h3>
     <div class=flex id=after>${afterChoices.map((v,i)=>`<button class=chip aria-pressed=false onclick="chooseAfter(${i})">${v}</button>`).join('')}</div>
@@ -227,7 +245,7 @@ function finishPractice(){
 }
 function savePractice(){
   const s=session
-  if(!s?.finished)return
+  if(!s?.finished||!account)return
   const reflection=el('reflection').value.trim()
   const lines=s.p.steps.flatMap((v,i)=>s.answers[i]?.trim()?[v+'\n'+s.answers[i].trim()]:[])
   if(!lines.length&&!reflection&&s.after===undefined&&!moods[s.mood]){
@@ -238,7 +256,7 @@ function savePractice(){
   addNote([s.p.title,before&&'Trước buổi tập · '+before,afterChoices[s.after]&&'Sau buổi tập · '+afterChoices[s.after],
     ...lines,reflection&&s.p.reflection+'\n'+reflection].filter(Boolean).join('\n\n'))
   s.answers=[];el('reflection').value='';exitSession();go(4)
-  notify('Đã thêm vào sổ tay.')
+  notify(syncText(account))
 }
 function exitSession(){
   if(!session)return

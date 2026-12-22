@@ -18,8 +18,8 @@ try{
   if(window.localStorage){storage=window.localStorage;memoryOnly=false}
 }catch{}
 const sizes=[17,18,20,22,24]
-let d=loadState(storage.anBook),tab=0,timer
-const save=()=>{try{storage.anBook=JSON.stringify(d)}catch{memoryOnly=true}}
+let d=loadState(storage.anPreferences),tab=0,timer
+const save=persist
 const titles=['Trí tuệ cảm xúc','Hơi thở và sự chú ý','Chánh niệm mỗi ngày','Hiểu mình sâu hơn','Làm chủ cảm xúc','Động lực từ bên trong','Lắng nghe để đồng cảm','Lãnh đạo bằng lòng từ bi','Từ mình đến thế giới']
 function list(t,s,fn,i=7){
   return `<button class="row list" onclick="${fn}"><span class=fill><small>${s}</small><b>${t}</b></span>${ic(i)}</button>`
@@ -74,6 +74,7 @@ function homePage(){
   <button class="wide outline" onclick="plan()">Hành trình 12 tuần ${ic(7)}</button>`
 }
 function go(i){
+  if(i>=3&&!account)return requireAccount(i===3?'Khu vườn của bạn':'Sổ tay của bạn',()=>go(i))
   const c=d.c
   if(!i)show(homePage(),0)
   if(i===1)show(`<small class=eyebrow>Sổ học của An</small><h1>Search Inside Yourself</h1>
@@ -96,7 +97,7 @@ function go(i){
 <p><a href="https://www.siyglobal.com/emotional-intelligence-programs/search-inside-yourself-program" target="_blank" rel="noopener noreferrer">Chương trình SIY Global</a></p>
 <p><a href="https://www.siyglobal.com/hubfs/SIY%20Program%20Practices%20Handout%20%28EN%29.pdf" target="_blank" rel="noopener noreferrer">Bài tập bổ trợ của SIY Global (PDF)</a></p></details>`,1)
 if(i===2)library()
-if(i===3){show(gardenCard(),3);drawGarden(el('field'))}
+if(i===3){show(statusBar()+gardenCard(),3);drawGarden(el('field'))}
 if(i===4)notebook()
 }
 function el(id){return document.getElementById(id)}
@@ -183,6 +184,7 @@ function resize(){
   save()
 }
 function mark(){
+  if(!account)return requireAccount('Đánh dấu chương',()=>{read(d.c,true);if(!d.mark.includes(d.c))mark()})
   const j=d.c,on=!d.mark.includes(j)
   d.mark=on?d.mark.concat(j):d.mark.filter(v=>v!==j)
   el('bookmark').innerHTML=ic(6,on)
@@ -191,11 +193,13 @@ function mark(){
 }
 
 function doneReading(){
+  if(!account)return requireAccount('Nhận hạt giống',()=>{read(d.c,true);doneReading()})
   if(d.read.includes(d.c)){go(3);return}
   d.read.push(d.c);save();el('readDone').textContent='Đã nhận hạt · Về vườn';notify('Bạn đã nhận một hạt giống.')
 }
 
 function highlight(k){
+  if(!account)return requireAccount('Tô sáng mục',()=>{read(d.c,true);if(!d.highlights.includes(d.c+'-'+k+'-0'))highlight(k)})
   const key=d.c+'-'+k+'-',on=!d.highlights.includes(key+0)
   d.highlights=d.highlights.filter(v=>!v.startsWith(key))
   el('lit'+k).textContent=on?'Bỏ tô sáng':'Tô sáng mục'
@@ -203,8 +207,9 @@ function highlight(k){
   save()
 }
 function annotate(k){
+  if(!account)return requireAccount('Ghi chú khi đọc',()=>annotate(k))
   const text=prompt('Ghi chú riêng cho “'+lessons[d.c][k][0]+'”')
-  if(text?.trim()){addNote('Chương '+(d.c+1)+' · '+lessons[d.c][k][0]+'\n'+text.trim());notify('Đã thêm vào sổ tay.')}
+  if(text?.trim()){addNote('Chương '+(d.c+1)+' · '+lessons[d.c][k][0]+'\n'+text.trim());notify(syncText(account))}
 }
 window.addEventListener('scroll',()=>{if(el('bodytext')&&!panel){d.y=scrollY;clearTimeout(noticeTimer);noticeTimer=setTimeout(save,180)}})
 window.addEventListener('pagehide',save)
@@ -242,12 +247,13 @@ function plan(){
       return list(p.title,'Ngày '+(n+1)+' · '+p.min+' phút'+(n===day&&n<d.days.length?' · Đã tập':n<d.days.length?' · Đã qua':n===day?' · Hôm nay':''),'play('+p.id+',2)')
     }).join('')}</details>`).join(''),2)
 }
-function addNote(text){d.notes.unshift(new Date().toLocaleString('vi-VN')+'\n'+text);save()}
+function addNote(text){if(!account)return;d.notes.unshift(new Date().toLocaleString('vi-VN')+'\n'+text);save()}
 function notebook(){
-  show(`<small class=eyebrow>Góc riêng của bạn</small><h1>Sổ tay</h1><p class=muted>Viết vài dòng cho chính mình.</p>
-  ${memoryOnly?'<p class=card>Máy đang chặn lưu dữ liệu. Xuất bản sao trước khi đóng trang.</p>':''}<textarea id=note maxlength=50000 aria-label="Ghi chú mới" placeholder="Bạn vừa nhận ra điều gì?"></textarea>
+  if(!account)return go(4)
+  show(`${statusBar()}<small class=eyebrow>Góc riêng của bạn</small><h1>Sổ tay</h1><p class=muted>Viết vài dòng cho chính mình.</p>
+  <textarea id=note maxlength=50000 aria-label="Ghi chú mới" placeholder="Bạn vừa nhận ra điều gì?"></textarea>
   <button class="pill wide" onclick="writeNote()">Lưu ghi chú</button>
-  <aside class=hint><b>Lưu trên trình duyệt này</b><p>Trước khi chuyển máy, hãy lưu bản sao. Tệp này chứa nhật ký riêng tư của bạn.</p></aside>
+  <aside class=hint><b>Đồng bộ theo tài khoản</b><p>Đăng nhập cùng tài khoản Google trên thiết bị khác để xem dữ liệu đã đồng bộ. Tệp sao lưu chứa nhật ký riêng tư.</p></aside>
   <div class=flex><button class=chip onclick="backup()">Lưu bản sao</button><button class=chip onclick="el('file').click()">Khôi phục</button></div>
   <input hidden type=file id=file accept=".json" onchange="restoreBackup(this.files[0]);this.value='' ">
   <p><label><input type=checkbox ${d.still?'checked':''} onchange="d.still=this.checked;save();document.body.classList.toggle('still',d.still)"> Giảm chuyển động</label></p>
@@ -256,23 +262,25 @@ function notebook(){
   <details><summary>Lịch sử · ${d.done.length} buổi</summary><p>${d.days.length} ngày tập</p>${d.done.slice().reverse().map(j=>list(practices[j].title,'Tập lại','play('+j+',4)')).join('')}</details>
   <h2>Nhật ký</h2>${d.notes.map((n,i)=>'<div class="card note">'+esc(n)+'<br><button class=chip onclick="deleteNote('+i+')">Xóa</button></div>').join('')||'<p>Chưa có ghi chú.</p>'}`,4)
 }
-function writeNote(){if(el('note').value.trim()){addNote(el('note').value.trim());notebook()}}
-function deleteNote(i){if(confirm('Xóa ghi chú này?')){d.notes.splice(i,1);save();notebook()}}
-function backupText(){return JSON.stringify({version:1,an:d})}
+function writeNote(){if(!account)return go(4);if(el('note').value.trim()){addNote(el('note').value.trim());notebook()}}
+function deleteNote(i){if(!account)return;if(confirm('Xóa ghi chú này?')){d.notes.splice(i,1);save();notebook()}}
+function backupText(){if(!account)return '';return JSON.stringify({version:1,an:d})}
 function backup(){
+  if(!account)return
   const a=document.createElement('a')
   a.href=URL.createObjectURL(new Blob([backupText()],{type:'application/json'}))
   a.download='An-so-tay.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
 async function restoreBackup(file){
-  if(!file)return
+  if(!file||!account)return
+  const owner=account
   try{
     const x=JSON.parse(await file.text())
     if(x.version!==1||!Array.isArray(x.an?.notes)||!Array.isArray(x.an?.done)
       ||x.an.notes.some(v=>typeof v!=='string')
       ||x.an.done.some(v=>!Number.isInteger(v)||!practices[v]))throw Error()
     const next=loadState(JSON.stringify(x.an))
-    if(confirm('Thay dữ liệu hiện tại bằng bản sao chứa '+next.notes.length+' ghi chú?')){d=next;selected=0;save();notebook()}
+    if(account===owner&&confirm('Thay dữ liệu của '+owner.email+' trên Firebase bằng bản sao chứa '+next.notes.length+' ghi chú?')){d=next;selected=0;save();notebook()}
   }catch{notify('Không đọc được bản sao An.')}
 }
 el('layer').oncancel=e=>{e.preventDefault();exitSession()}

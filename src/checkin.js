@@ -59,19 +59,21 @@ function suggestMood(i,alternate=false){
     <small>Kết thúc buổi tập, Mầm sẽ mở một trang ghi chú cho bạn.</small>`)
 }
 function moodJournal(i=-1){
+  if(!account)return requireAccount('Viết vài dòng',()=>moodJournal(i))
   openWelcome(`${welcomeTop('Sổ tay')}
     <h2 id=welcomeTitle>${i<0?'Một chút cho mình':moods[i][0]}</h2>
     <label for=thought>${i<0?'Lúc này bạn muốn viết điều gì?':moods[i][4]}</label>
     <textarea maxlength=50000 id=thought placeholder="Bạn có thể bắt đầu bằng vài từ…" oninput="el('keepThought').disabled=!this.value.trim()"></textarea>
-    <small>Chỉ lưu trên trình duyệt này khi bạn chọn lưu.</small>
+    <small>Chỉ gửi phần viết và cảm xúc đến tài khoản của bạn khi bạn bấm lưu.</small>
     <button class="pill wide" id=keepThought disabled onclick="keepThoughtNote(${i})">Lưu vào sổ tay</button>
     <button class=wide onclick="if(closeWelcome())${i<0?'askMood()':'suggestMood('+i+')'}">Quay lại</button>`)
 }
 function keepThoughtNote(i){
+  if(!account)return
   const field=el('thought'),value=field.value.trim()
   if(!value)return
   addNote((moods[i]?moods[i][0]+'\n':'')+value)
-  field.value='';closeWelcome();go(4);notify('Đã thêm vào sổ tay.')
+  field.value='';closeWelcome();go(4);notify(syncText(account))
 }
 function firstVisit(){
   el('welcome').oncancel=e=>{e.preventDefault();closeWelcome()}

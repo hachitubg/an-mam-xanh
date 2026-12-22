@@ -1,0 +1,179 @@
+// Public Firebase Web app identifiers are injected at build time. No server keys.
+const firebaseConfig=__FIREBASE_WEB__
+let account=null, firebaseClient=null, loginIntent=null, loginBusy=false
+const accountFields=['notes','done','days','read','planted','mark','highlights']
+function privateData(state){
+  return JSON.stringify(Object.fromEntries(accountFields.map(k=>[k,state[k]])))
+}
+function settings(state){
+  const {size,c,y,still,voice,bell,dark}=state
+  return {size,c,y,still,voice,bell,dark}
+}
+function persist(){
+  try{storage.anPreferences=JSON.stringify(settings(d))}catch{memoryOnly=true}
+  if(account)queueSync(account)
+}
+function syncText(a){
+  if(a.error)return a.error
+  return a.sending||privateData(d)!==a.saved?'Đang đồng bộ…':'Đã đồng bộ'
+}
+function updateSync(){
+  if(!account)return
+  document.querySelectorAll?.('[data-sync]').forEach(node=>node.textContent=syncText(account))
+  document.querySelectorAll?.('[data-retry]').forEach(node=>node.hidden=!account.error)
+}
+function statusBar(){
+  return `<div class=accountBar><span><b>${esc(account.email)}</b><small data-sync role=status>${syncText(account)}</small></span>
+    <button class=chip onclick="logout()">Đăng xuất</button></div>
+    <button class="wide outline" data-retry ${account.error?'':'hidden'} onclick="retrySync()">Thử đồng bộ lại</button>`
+}
+function retrySync(){
+  if(!account)return
+  account.error=''
+  queueSync(account)
+}
+async function queueSync(a){
+  if(a.sending||a.error||a!==account||privateData(d)===a.saved)return
+  a.sending=true
+  updateSync()
+  try{
+    while(account===a&&privateData(d)!==a.saved){
+      const payload=privateData(d)
+      await a.write(payload)
+      a.saved=payload
+    }
+  }catch(err){
+    if(account!==a)return
+    a.error=err.message==='conflict'?'Có thay đổi trên thiết bị khác. Hãy lưu bản sao trước khi đăng nhập lại.':
+      err.message==='limit'?'Dữ liệu quá lớn. Hãy lưu bản sao rồi giảm bớt ghi chú.':
+      'Chưa đồng bộ. Kiểm tra mạng và thử lại trước khi rời trang.'
+    notify(a.error)
+  }finally{
+    a.sending=false
+    if(account===a)updateSync()
+  }
+}
+window.addEventListener('online',retrySync)
+window.addEventListener('beforeunload',e=>{
+  if(account&&(account.sending||privateData(d)!==account.saved)){
+    e.preventDefault()
+    e.returnValue=true
+  }
+})
+// The SDK handles Google OAuth. Use a memory-only session and Firestore Lite (no disk cache).
+async function connectFirebase(){
+  const base='https://www.gstatic.com/firebasejs/12.6.0/firebase-'
+  const [core,auth,db]=await Promise.all(['app','auth','firestore-lite'].map(name=>import(base+name+'.js')))
+  const app=core.initializeApp(firebaseConfig)
+  const instance=auth.initializeAuth(app,{persistence:auth.inMemoryPersistence,popupRedirectResolver:auth.browserPopupRedirectResolver})
+  const provider=new auth.GoogleAuthProvider()
+  provider.setCustomParameters({prompt:'select_account'})
+  const store=db.getFirestore(app)
+  return {
+    async signIn(){
+      const {user,providerId}=await auth.signInWithPopup(instance,provider)
+      if(providerId!=='google.com'||!user.emailVerified)throw Error('provider')
+      const vault=await openVault(db,store,user.uid)
+      return {...vault,email:user.email,uid:user.uid}
+    },
+    signOut:()=>auth.signOut(instance)
+  }
+}
+// One revision per account. Split large journals into bounded Firestore documents.
+// A stale tab cannot overwrite a more recent save, even if a transaction retries.
+async function openVault(api,store,uid){
+  const root=api.doc(store,'members',uid)
+  const part=i=>api.doc(root,'parts',String(i))
+  const loaded=await api.runTransaction(store,async tx=>{
+    const head=await tx.get(root)
+    if(!head.exists())return {revision:0,count:0,raw:null}
+    const {revision,count}=head.data()
+    if(!Number.isSafeInteger(count)||count<1||count>12||!Number.isSafeInteger(revision))throw Error('invalid')
+    const decoder=new TextDecoder('utf-8',{fatal:true})
+    let raw=''
+    for(let i=0;i<count;i++)raw+=decoder.decode((await tx.get(part(i))).data().content.toUint8Array(),{stream:true})
+    raw+=decoder.decode()
+    const parsed=JSON.parse(raw)
+    if(!Array.isArray(parsed?.notes)||!Array.isArray(parsed?.done))throw Error('invalid')
+    return {revision,count,raw}
+  })
+  let {revision,count}=loaded
+  return {raw:loaded.raw,async write(raw){
+    const bytes=new TextEncoder().encode(raw),chunk=600000,total=Math.ceil(bytes.length/chunk)
+    if(total>12)throw Error('limit')
+    await api.runTransaction(store,async tx=>{
+      const current=await tx.get(root)
+      if((current.exists()?current.data().revision:0)!==revision)throw Error('conflict')
+      for(let i=0;i<total;i++)tx.set(part(i),{content:api.Bytes.fromUint8Array(bytes.slice(i*chunk,(i+1)*chunk))})
+      for(let i=total;i<count;i++)tx.delete(part(i))
+      tx.set(root,{revision:revision+1,count:total})
+    })
+    revision++;count=total
+  }}
+}
+function requireAccount(label,action){
+  if(account)return action()
+  loginIntent=action
+  const modal=el('login')
+  modal.innerHTML=`<span class=brand>${ic(2)} An</span><h2 id=loginTitle>${esc(label)}</h2>
+    <p>Đăng nhập bằng Google để mở sổ tay và chăm khu vườn của bạn trên nhiều thiết bị.</p>
+    <aside class=hint>Ghi chú và tiến độ được lưu theo tài khoản trên Firebase. Bạn vẫn có thể đọc và thiền khi chưa đăng nhập.</aside>
+    <button class="outline wide" id=googleLogin disabled onclick="loginGoogle()">Đăng nhập bằng Google</button>
+    <small role=status id=loginStatus>Đang chuẩn bị…</small>
+    <button class=wide onclick="dismissLogin()">Để sau</button>`
+  modal.oncancel=e=>{e.preventDefault();dismissLogin()}
+  if(!modal.open)modal.showModal()
+  prepareLogin()
+}
+async function prepareLogin(){
+  const status=el('loginStatus'),button=el('googleLogin')
+  if(!firebaseConfig||location.protocol==='file:'){
+    status.textContent='Đăng nhập chưa được cấu hình cho bản này. Dữ liệu cũ vẫn được giữ trên máy.'
+    return
+  }
+  try{
+    firebaseClient??=await connectFirebase()
+    button.disabled=false
+    status.textContent='Phiên đăng nhập kết thúc khi tải lại hoặc đóng trang.'
+  }catch{status.textContent='Chưa kết nối được với Google. Hãy kiểm tra mạng và mở lại.'}
+}
+function dismissLogin(){
+  loginIntent=null
+  el('login').close()
+}
+function useAccount(a){
+  selected=0
+  d=Object.assign(loadState(a.raw),settings(d))
+  account={...a,saved:privateData(d),sending:false,error:''}
+}
+async function loginGoogle(){
+  if(!firebaseClient||loginBusy||!loginIntent)return
+  const intent=loginIntent
+  loginBusy=true
+  el('googleLogin').disabled=true
+  el('loginStatus').textContent='Đang mở dữ liệu của bạn…'
+  try{
+    const a=await firebaseClient.signIn()
+    if(intent!==loginIntent){await firebaseClient.signOut();return}
+    useAccount(a)
+    dismissLogin()
+  }catch{
+    await firebaseClient.signOut().catch(()=>{})
+    el('loginStatus').textContent='Chưa đăng nhập được. Hãy cho phép cửa sổ Google, kiểm tra mạng rồi thử lại.'
+    el('googleLogin').disabled=false
+    return
+  }finally{loginBusy=false}
+  intent()
+}
+function logout(){
+  if(!account)return
+  if((account.sending||account.saved!==privateData(d))&&!confirm('Có dữ liệu chưa đồng bộ. Đăng xuất sẽ bỏ phần này. Bạn vẫn muốn tiếp tục?'))return
+  account=null
+  d=loadState(storage.anPreferences)
+  selected=0
+  if(el('welcome').open){el('welcome').close();el('welcome').innerHTML=''}
+  if(el('layer').open){el('layer').close();el('layer').innerHTML=''}
+  session=null
+  go(0)
+  firebaseClient?.signOut().catch(()=>location.reload())
+}
