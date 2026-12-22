@@ -4,7 +4,7 @@
 
 Địa chỉ chia sẻ với bạn bè là **https://an-mam-xanh.t-h-ch-1372.chatgpt.site/**
 
-Bản đối chiếu ngày **22/12/2026** · ChatGPT Sites **v5** · Truy cập công khai · Firebase **Spark**.
+Bản đối chiếu ngày **22/12/2026** · An **1.4** · ChatGPT Sites **v6** · Truy cập công khai · Firebase **Spark**.
 
 Khách có thể đọc sách và thiền ngay. An yêu cầu đăng nhập Google khi mở Sổ tay, chăm Khu vườn hoặc lưu tiến độ cá nhân. Chia sẻ đường dẫn website không chia sẻ phiên đăng nhập hay nhật ký.
 
@@ -31,22 +31,34 @@ Khách có thể đọc sách và thiền ngay. An yêu cầu đăng nhập Goog
 - **Firebase Authentication** xác thực Google và cấp một UID cho mỗi tài khoản. **Cloud Firestore Standard** lưu dữ liệu cá nhân trong cơ sở dữ liệu `(default)`, vùng `asia-southeast1` (Singapore). Ứng dụng gọi Firebase trực tiếp từ trình duyệt.
 - **Trình duyệt** lưu cỡ chữ, giao diện sáng tối, âm thanh, vị trí đọc và tùy chọn lời hỏi thăm. [Service worker](src/sw.js) lưu bản sao các tệp tĩnh để đọc và tập ngoại tuyến sau lần tải thành công. Đăng nhập và đồng bộ cần mạng.
 
-### Mốc đối chiếu khi cần tìm lại v5
+### Mốc đối chiếu khi cần tìm lại bản 1.4
 
 | Thành phần | Định danh |
 | --- | --- |
 | Dự án ChatGPT Sites | `appgprj_6b29db27fec88191b324d19f2977c78e` |
-| Bản phát hành Sites | v5 · commit trong kho nguồn riêng của Sites `585ba94865def867b8957ed588639ec85550a8d1` |
-| Mã ứng dụng trên GitHub | [fb1cbb7](https://github.com/hachitubg/an-mam-xanh/commit/fb1cbb79357223e760800de7bb6b45b51da5bef0) · [Kết quả kiểm thử](https://github.com/hachitubg/an-mam-xanh/actions/runs/50970110294) |
+| Bản phát hành Sites | v6 · commit trong kho nguồn riêng của Sites `5dfc84900ec1320999466356110b447759fe2629` |
+| Mã ứng dụng trên GitHub | [0560cb7](https://github.com/hachitubg/an-mam-xanh/commit/0560cb72622941950a237200796a34941290437a) · [Kết quả kiểm thử](https://github.com/hachitubg/an-mam-xanh/actions/runs/50995577414) |
 | Firebase | Dự án `an-mam-xanh` · ứng dụng web **An – Mầm Xanh Web** · đăng nhập Google |
 
-Hai mã commit thuộc hai kho khác nhau. Khi cập nhật tài liệu này, kiểm tra bản đang phục vụ người dùng trong Sites trước khi thay các mốc trên.
+Hai mã commit thuộc hai kho khác nhau. Mốc trước khi nâng cấp là Sites v5 (`585ba94865def867b8957ed588639ec85550a8d1`) và [mã GitHub trước đó](https://github.com/hachitubg/an-mam-xanh/commit/fb1cbb79357223e760800de7bb6b45b51da5bef0). Khi cập nhật tài liệu này, kiểm tra bản đang phục vụ người dùng trong Sites trước khi thay các mốc trên.
 
 ## 3. Dữ liệu riêng, đồng bộ và sao lưu
 
 An lưu ghi chú, lịch sử tập, ngày tập, các cây, chương đã đọc, đánh dấu và tô sáng theo UID. Sau khi đăng nhập, hoàn tất buổi tập sẽ cập nhật tiến độ. Cảm xúc và phần viết trong bài chỉ được đưa vào Sổ tay khi người dùng chọn lưu.
 
-**Trước khi đổi thiết bị**, chờ dòng **Đã đồng bộ**. Đăng nhập cùng tài khoản Google trên thiết bị mới. Phiên của An chỉ nằm trong bộ nhớ trang, nên đóng hoặc tải lại trang sẽ cần đăng nhập lại. Hai phiên đang mở không cập nhật trực tiếp cho nhau.
+**Trước khi đổi thiết bị**, chờ dòng **Đã đồng bộ**. Đăng nhập cùng tài khoản Google trên thiết bị mới. An theo dõi thay đổi phiên bản hồ sơ trên Firestore và tải dữ liệu mới khi có mạng. Chỉ nội dung đã lưu mới đồng bộ. Bản nháp đang gõ nằm trong trang. Tránh sửa cùng lúc trên hai thiết bị.
+
+### Những thay đổi từ 1.1 đến 1.4
+
+- **Đăng nhập và khóa** · Mặc định phiên theo thẻ trình duyệt. Chọn **Ghi nhớ trên thiết bị riêng** để giữ phiên qua các lần mở lại nếu trình duyệt cho phép. Trên máy dùng chung, đăng xuất khi dùng xong. Mở **Sổ tay → Tài khoản** để kiểm tra đồng bộ, đặt PIN sáu số hoặc khóa ngay. An tự khóa khi trang bị ẩn nếu đã đặt PIN. Nếu quên, xác minh lại đúng tài khoản Google để tắt PIN trên máy này.
+- **Phạm vi bảo vệ** · Mỗi trình duyệt lưu dữ liệu xác minh PIN riêng theo UID. Mã này chỉ khóa giao diện. Người có quyền quản trị dữ liệu vẫn có thể đọc hồ sơ. PIN không mã hóa nhật ký và không nằm trong bản sao JSON. Không dùng PIN thay khóa thiết bị.
+- **Âm thanh và khu vườn** · Mưa, suối và âm thanh vườn đêm được tạo trên máy. Lời dẫn dùng giọng đọc do thiết bị cung cấp. Thời tiết là hình minh họa theo đồng hồ hoặc lựa chọn cá nhân. Không thu thập vị trí.
+- **Hành trình** · Sau khi đăng nhập, mục tiêu, thời lượng mong muốn và lịch sử buổi tập đồng bộ theo UID. Từ 1.4, An ghi ngày, mã bài và số giây tập khi hoàn thành. Thời gian tạm dừng được loại trừ. Trang tổng kết tính từ thứ Hai đến Chủ nhật. Những ngày cũ vẫn được giữ, không ước tính số phút. Thư dùng mẫu trong `src/journey.js` và thống kê cảm xúc đã lưu. An không gửi nhật ký cho AI.
+- **Chuyển phiên bản** · Đợi đồng bộ, đóng các thẻ An cũ và mở lại khi có mạng trước khi ghi trên thiết bị khác. Bản cũ không biết các trường thống kê mới. Trước khi quay về v5 cần sao lưu hồ sơ, tránh thao tác ghi bằng bản cũ.
+
+**Kiểm tra khi phát hành** · 30 kiểm thử logic đạt, gồm kiểm tra PIN bằng Web Crypto. Chrome chạy ở 320×640, 390×844, 430×932 với tài khoản mô phỏng. Firestore Emulator kiểm tra nhận cập nhật giữa hai phiên, xung đột và phân quyền. Đã mở URL công khai, thử gợi ý, bài tập và kiểm tra yêu cầu đăng nhập. Chưa xác minh hai điện thoại thật hay giọng đọc từng thiết bị. Không thay đổi dự án, gói hoặc quy tắc Firebase ở lần cập nhật này.
+
+### Sao lưu và xử lý lỗi
 
 | Tình huống | Cách xử lý trong Sổ tay |
 | --- | --- |
@@ -80,7 +92,7 @@ Tại lần đối chiếu, dự án dùng **Spark**, chưa liên kết thanh to
 
 Hạn mức ngày được làm mới khoảng nửa đêm theo giờ Thái Bình Dương của Hoa Kỳ. Khi hết hạn mức, thao tác liên quan có thể bị từ chối cho đến khi hạn mức được làm mới. Spark không tự chuyển sang gói trả phí. Các con số trên không phải hạn mức truy cập website của Cloudflare.
 
-**Cách ước lượng tải:** Với hồ sơ vừa một phần, mỗi lần đồng bộ thành công thường ghi hai tài liệu gồm phần nội dung và tài liệu phiên bản. Hồ sơ lớn hơn cần nhiều lượt ghi vì An ghi lại toàn bộ các phần. [Mã ứng dụng](src/account.js) giới hạn mỗi hồ sơ ở 12 phần × 600.000 byte, tức 7,2 MB. Đây là giới hạn của An. Theo dõi **Usage** trước khi mở rộng số người dùng.
+**Cách ước lượng tải:** Với hồ sơ vừa một phần, mỗi lần đồng bộ thành công thường ghi hai tài liệu gồm phần nội dung và tài liệu phiên bản. Hồ sơ lớn hơn cần nhiều lượt ghi vì An ghi lại toàn bộ các phần. [Mã ứng dụng](src/account.js) giới hạn mỗi hồ sơ ở 12 phần × 600.000 byte, tức 7,2 MB. Đây là giới hạn của An. Từ 1.1, An theo dõi tài liệu phiên bản và đọc lại hồ sơ khi có bản mới. Theo dõi cả lượt đọc và ghi trong **Usage** trước khi mở rộng số người dùng.
 
 Đối chiếu khi cần thay đổi gói tại [hạn mức Firestore](https://firebase.google.com/docs/firestore/quotas), [gói dịch vụ Firebase](https://firebase.google.com/docs/projects/billing/firebase-pricing-plans) và [hạn mức Authentication](https://firebase.google.com/docs/auth/limits).
 

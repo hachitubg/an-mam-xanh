@@ -2,6 +2,13 @@
 
 Sổ học và thực hành thiền tiếng Việt dành cho điện thoại. Nội dung do An biên soạn dựa trên chủ đề của chín chương *Search Inside Yourself* (Chade-Meng Tan, 2012). Có thể đọc song song với sách. Ví dụ, câu hỏi, thời lượng và lộ trình do An thiết kế. Tham khảo liên kết trong **Đọc sách → Thuật ngữ & tài liệu**.
 
+## An 1.4 · 22/12/2026
+
+- **1.1** · Tùy chọn ghi nhớ Google trên thiết bị riêng, nhận thay đổi khi mở An trên máy khác, khóa giao diện bằng PIN.
+- **1.2** · Chạm biểu tượng sóng âm để thử Mưa trên lá, Suối đá, Vườn đêm, chỉnh âm lượng, chuông và ba tốc độ đọc. Âm nền do trình duyệt tạo. Giọng tiếng Việt tùy thiết bị. Khi chỉnh âm thanh giữa bài, chọn **Tiếp tục** để tập tiếp.
+- **1.3** · Mầm Xanh đáp lại khi được chào. Vườn đổi theo giờ trên máy, có đom đóm ban đêm và các lựa chọn thời tiết minh họa. An không hỏi vị trí. Tùy chọn giảm chuyển động ở Sổ tay.
+- **1.4** · Mở **Trang chủ → Điều chỉnh**, chọn mục tiêu và 3, 5, 10 hoặc 15 phút. Mỗi ngày có một gợi ý đọc và tập. Sau khi đăng nhập, chọn **Nhìn lại tuần này** để xem lịch sử, biểu đồ và thư từ Mầm Xanh. Thư dùng mẫu viết sẵn dựa trên thống kê, không đọc nội dung ghi chú.
+
 ## Dùng thử
 
 - Dựng bằng Node.js 22 trở lên với `node build.cjs`. Không cần cài thư viện.
@@ -18,9 +25,11 @@ Sổ học và thực hành thiền tiếng Việt dành cho điện thoại. N�
 
 Bạn có thể đọc, nghe và thực hành khi chưa đăng nhập. Ghi chú, đánh dấu, tô sáng và chăm vườn yêu cầu tài khoản Google. Sau khi hoàn tất một buổi tập với tư cách khách, bạn có thể đăng nhập để ghi nhận buổi đó hoặc rời đi mà không lưu.
 
-Google xác thực qua Firebase Authentication. Phiên đăng nhập nằm trong bộ nhớ của trang. Đăng xuất, đóng hoặc tải lại trang sẽ kết thúc phiên. Firestore Lite đọc dữ liệu khi đăng nhập. Đăng nhập lại để tải thay đổi từ thiết bị khác. Mỗi lần lưu dùng giao dịch kiểm tra phiên bản để tránh ghi đè dữ liệu mới hơn. Nếu thấy cảnh báo chưa đồng bộ, hãy thử lại hoặc tải bản sao trước khi rời trang.
+Google xác thực qua Firebase Authentication. Mặc định, phiên được giữ trong thẻ trình duyệt nếu thiết bị hỗ trợ. Chỉ chọn **Ghi nhớ trên thiết bị riêng** trên máy cá nhân. Trên máy dùng chung, hãy đăng xuất trước khi rời máy. Vào **Sổ tay → Tài khoản** để kiểm tra đồng bộ và đặt PIN sáu số. PIN chỉ khóa giao diện cho tài khoản trên trình duyệt này, không mã hóa dữ liệu. Có thể xác minh lại bằng Google nếu quên PIN.
 
-Firestore lưu ghi chú, ngày tập, bài đã hoàn thành, chương đã đọc, cây, đánh dấu và tô sáng theo UID. Chỉ gửi câu trả lời và cảm xúc khi chủ động lưu ghi chú. Quy tắc chặn khách và tài khoản khác. Quản trị viên dự án có quyền quản lý dữ liệu. Nội dung và tệp sao lưu chưa mã hóa đầu cuối. Chế độ sáng tối, cỡ chữ, vị trí đọc, âm thanh và tùy chọn lời hỏi thăm ở trên trình duyệt.
+Khi có mạng, An theo dõi phiên bản trên Firestore và tải lại hồ sơ khi có thay đổi. Khi có xung đột, An giữ bản đang làm trong bộ nhớ và báo lỗi. Lưu bản sao trước khi rời trang, rồi đối chiếu với máy kia. Chờ **Đã đồng bộ** trước khi đổi máy.
+
+Firestore lưu mục tiêu, thời lượng đã chọn, thời gian từng buổi từ 1.4, ghi chú, ngày tập, bài đã hoàn thành, chương đã đọc, cây, đánh dấu và tô sáng theo UID. Chỉ gửi câu trả lời và cảm xúc khi chủ động lưu ghi chú. Quy tắc chặn khách và tài khoản khác. Quản trị viên dự án có quyền quản lý dữ liệu. Nội dung và tệp sao lưu chưa mã hóa đầu cuối. Chế độ sáng tối, cỡ chữ, vị trí đọc, âm thanh và tùy chọn lời hỏi thăm ở trên trình duyệt.
 
 Dữ liệu cũ trong `anBook` vẫn nằm nguyên trên máy. Sau khi đăng nhập trên trình duyệt cũ, chọn **Sổ tay → Chuyển dữ liệu cũ** và kiểm tra email trước khi xác nhận. An gộp các mục và giữ số lượt tập cao hơn của từng bài để tránh đếm hai lần khi thử lại. Lần xác nhận đầu tiên gắn thao tác chuyển trên trình duyệt này với UID đã chọn. Bản cũ không có danh tính nên không thể chứng minh chủ sở hữu trên máy dùng chung. Giữ trình duyệt riêng tư. Nếu đã có tệp JSON, **Khôi phục** sẽ hỏi trước khi thay dữ liệu hiện có trong tài khoản.
 
@@ -48,4 +57,4 @@ Bước cuối cần Google Chrome, có thể đặt biến môi trường CHROM
 
 ## Mã nguồn
 
-Trong src, book.js và practices.js chứa nội dung. app.js điều hướng và quản lý dữ liệu. checkin.js quản lý lời hỏi thăm và các gợi ý. session.js và breath.html điều khiển buổi tập. growth.js và art.js vẽ vườn và linh vật. shell.html, theme.css và sw.js cung cấp giao diện và chức năng ngoại tuyến. Thư mục docs chứa hình tham khảo. Chỉnh mã nguồn rồi dựng lại thay vì sửa dist.
+Trong src, book.js và practices.js chứa nội dung. account.js và privacy.js quản lý kết nối và khóa giao diện. journey.js gợi ý bài và tổng hợp tuần. sounds.js tạo âm nền. app.js điều hướng và quản lý dữ liệu. checkin.js quản lý lời hỏi thăm và các gợi ý. session.js và breath.html điều khiển buổi tập. growth.js và art.js vẽ vườn và linh vật. shell.html, theme.css và sw.js cung cấp giao diện và chức năng ngoại tuyến. Thư mục docs chứa hình tham khảo. Chỉnh mã nguồn rồi dựng lại thay vì sửa dist.
