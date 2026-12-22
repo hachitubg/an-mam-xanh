@@ -264,7 +264,8 @@ nav .on{border-radius:18px}
 #sheet input[type=range]{width:100%;padding:0;accent-color:var(--action);height:28px}
 #sheet label+label{border-top:1px solid var(--line)}
 #privacy{padding-top:26px}
-#privacy::backdrop{background:var(--bg)}
+#privacy::backdrop{background:#fcfbf5}
+body.dark #privacy::backdrop{background:#10251f}
 #privacy input{width:100%;font-size:1.4rem;letter-spacing:.5em;text-align:center}
 #pinError{color:var(--warm)}
 .chips,.choices{display:flex;flex-wrap:wrap;gap:8px;margin:12px auto}

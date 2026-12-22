@@ -28,9 +28,20 @@ try{
   const source=readFileSync('src/account.js','utf8')
   const openVault=Function('return '+source.slice(source.indexOf('async function openVault('),source.indexOf('function requireAccount(')))()
   const device1=await openVault(api,client('carol'),'carol')
-  const device2=await openVault(api,client('carol'),'carol')
+  const peer=client('carol')
+  const device2=await openVault(api,peer,'carol')
+  const observe=new Promise((resolve,reject)=>{
+    const timeout=setTimeout(()=>{stop();reject(Error('no remote update'))},15000)
+    const stop=api.onSnapshot(doc(peer,'members/carol'),{includeMetadataChanges:true},snap=>{
+      if(!snap.metadata.fromCache&&!snap.metadata.hasPendingWrites&&snap.data()?.revision===1){
+        stop();clearTimeout(timeout);resolve()
+      }
+    },reject)
+  })
   const journal=JSON.stringify({notes:['🌱'.repeat(160000)],done:[0,1,39]})
   await device1.write(journal)
+  await observe
+  console.log('PASS live update on second device')
   const reopened=await openVault(api,client('carol'),'carol')
   assert.equal(reopened.raw,journal)
   await assert.rejects(device2.write(journal),/conflict/)

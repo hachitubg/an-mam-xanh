@@ -29,6 +29,33 @@ window.addEventListener('error',e=>report.error=e.message)
   firebaseClient={signOut:async()=>{},signIn:async()=>({uid:'tester',email:'test@example.test',raw:null,write:async()=>{}})}
   go(4);await loginGoogle()
   check(!gate.open&&el('note'),'resume after login')
+  showAccount();pinDialog(1)
+  el('pinInput').value='162534';el('pinRepeat').value='123456'
+  await submitPin(1)
+  check(el('privacy').open&&el('pinError').textContent,'mismatch')
+  el('pinRepeat').value='162534'
+  await submitPin(1)
+  check(!el('privacy').open&&pinSetup(),'pin set')
+  closeSheet()
+  el('note').value='writing'
+  lockNow()
+  check(el('privacy').open&&el('privacy').scrollWidth<=el('privacy').clientWidth+1,'screen lock')
+  el('pinInput').value='222222';await submitPin(0)
+  check(el('privacy').open&&el('pinError').textContent,'wrong pin')
+  el('pinInput').value='162534';await submitPin(0)
+  check(!el('privacy').open&&el('note').value==='writing','correct pin')
+  lockNow()
+  firebaseClient.verify=async()=>{throw Error('cancelled')}
+  await recoverPin()
+  check(el('privacy').open&&pinSetup(),'cancel reset')
+  firebaseClient.verify=async uid=>check(uid==='tester','account verification')
+  await recoverPin()
+  check(!el('privacy').open&&!pinSetup()&&el('note').value==='writing','reset pin')
+  addNote('private');deleteNote(0)
+  check(el('note').value==='writing','preserve draft when deleting')
+  window.confirm=()=>false;logout()
+  check(account&&el('note').value==='writing','confirm discard')
+  window.confirm=()=>true
   addNote('private');logout();go(4)
   check(gate.open&&!app.innerText.includes('private')&&!d.notes.length,'logout clears private data')
   await loginGoogle();go(0);askMood()
@@ -192,7 +219,7 @@ const file='dist/check.html'
 try{
   for(const [w,h] of [[320,640],[390,844],[430,932]]){
     fs.writeFileSync(file,'<!doctype html><html><meta charset=utf-8><body style="margin:0"><iframe style="border:0" width="'+w+'" height="'+h+'" srcdoc="'+page+'"></iframe></body></html>')
-    const result=execFileSync(process.env.CHROME||'google-chrome',['--headless','--disable-gpu','--window-size=550,1050','--virtual-time-budget=9000','--dump-dom','file://'+process.cwd()+'/'+file],{encoding:'utf8',maxBuffer:12000000,timeout:45000})
+    const result=execFileSync(process.env.CHROME||'google-chrome',['--headless','--disable-gpu','--window-size=550,1050','--virtual-time-budget=16000','--dump-dom','file://'+process.cwd()+'/'+file],{encoding:'utf8',maxBuffer:12000000,timeout:45000})
     const html=result.match(/<html[^>]*>/)[0]
     console.log(w,h,html)
     if(!html.includes('data-width="'+w+'"')||!html.includes('data-result="passed"')||html.includes('data-error'))process.exitCode=1

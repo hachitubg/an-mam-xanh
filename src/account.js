@@ -62,8 +62,11 @@ async function queueSync(a){
   }
 }
 window.addEventListener('online',retrySync)
+function hasDraft(){
+  return ['note','thought','reflection','answer'].some(id=>el(id)?.value?.trim())||session?.answers?.some(x=>x?.trim())
+}
 window.addEventListener('beforeunload',e=>{
-  if(account&&(account.sending||privateData(d)!==account.saved)){
+  if(account&&(hasDraft()||account.sending||privateData(d)!==account.saved)){
     e.preventDefault()
     e.returnValue=true
   }
@@ -100,6 +103,12 @@ async function connectFirebase(){
       const {user}=await auth.signInWithPopup(instance,provider)
       await auth.setPersistence(instance,remember?auth.browserLocalPersistence:auth.browserSessionPersistence)
       return load(user)
+    },
+    async verify(uid){
+      const user=instance.currentUser
+      if(!user||user.uid!==uid)throw Error('switched')
+      const verified=await auth.reauthenticateWithPopup(user,provider)
+      if(verified.user.uid!==uid||instance.currentUser?.uid!==uid)throw Error('switched')
     },
     restore:()=>instance.currentUser?load(instance.currentUser):null,
     signOut:()=>auth.signOut(instance)
@@ -200,7 +209,7 @@ async function loginGoogle(){
 }
 function logout(external=false){
   if(!account)return
-  if(!external&&(account.sending||account.saved!==privateData(d))&&!confirm('Có dữ liệu chưa đồng bộ. Đăng xuất sẽ bỏ phần này. Bạn vẫn muốn tiếp tục?'))return
+  if(!external&&(hasDraft()||account.sending||account.saved!==privateData(d))&&!confirm('Bạn còn nội dung chưa lưu hoặc chưa đồng bộ. Đăng xuất sẽ bỏ phần này. Bạn vẫn muốn tiếp tục?'))return
   account.stop?.()
   clearLoginMarker()
   account=null

@@ -1,4 +1,4 @@
-let restoring=null,lockAction=null,lockSince=0,pinFailures=0,pinWait=0
+let restoreAfterPractice=false,restoring=null,lockAction=null,lockSince=0,pinFailures=0,pinWait=0
 function rememberLogin(remember){
   try{
     if(remember)storage.anStay='1'
@@ -17,7 +17,8 @@ function bootstrapAccount(){
       const client=await getClient()
       const a=await client.restore()
       if(!a){clearLoginMarker();return}
-      if(account||loginBusy||session||panel)return
+      if(account||loginBusy)return
+      if((session||panel)&&!loginIntent){restoreAfterPractice=true;return}
       useAccount(a)
       const intent=loginIntent
       if(intent)dismissLogin()
@@ -75,6 +76,7 @@ async function applyRemote(a){
   }
 }
 function refreshDeferred(){
+  if(restoreAfterPractice&&!session&&!panel){restoreAfterPractice=false;bootstrapAccount()}
   if(account?.redraw&&!session&&!panel&&!el('privacy').open){account.redraw=false;refreshView()}
 }
 window.addEventListener('online',()=>{if(!account)bootstrapAccount();else watchAccount(account)})
@@ -137,12 +139,33 @@ function pinDialog(mode){
     ${mode===1?field('pinRepeat','Nhập lại mã mới'):''}
     <p id=pinError role=status></p><button class="pill wide" id=pinSubmit>${['Mở khóa','Lưu mã','Xác nhận'][mode]}</button>
     <button type=button class=wide onclick="${mode?'endPin()':'logout()'}">${mode?'Để sau':'Đăng xuất'}</button>
-    ${mode?'':'<small>Quên PIN? Đăng xuất, xóa dữ liệu trang trên thiết bị này rồi đăng nhập Google lại. Dữ liệu chưa đồng bộ và bản cũ trên máy sẽ mất nếu xóa.</small>'}
+    ${mode?'':'<button type=button class=wide id=resetPin onclick="recoverPin()">Quên PIN? Xác minh lại bằng Google</button><small>Sau khi bạn xác minh đúng tài khoản, An sẽ tắt khóa trên trình duyệt này.</small>'}
     </form>`
   modal.oncancel=e=>{e.preventDefault();if(mode)endPin()}
   modal.showModal()
 }
 function endPin(){el('privacy').close();el('privacy').innerHTML=''}
+function unlockView(){
+  const next=lockAction
+  lockAction=null
+  next?.()
+  refreshDeferred()
+}
+async function recoverPin(){
+  const a=account,btn=el('resetPin'),error=el('pinError')
+  if(!a||!btn||btn.disabled)return
+  btn.disabled=true
+  try{
+    await firebaseClient.verify(a.uid)
+    if(account!==a||el('resetPin')!==btn)return
+    delete storage[pinKey()]
+    pinFailures=pinWait=0
+    endPin()
+    unlockView()
+    notify('Đã tắt PIN trên trình duyệt này. Bạn có thể đặt lại mã trong Tài khoản.')
+  }catch{error.textContent='Chưa xác minh được. Mở cửa sổ Google và chọn đúng tài khoản của bạn.'}
+  finally{btn.disabled=false}
+}
 async function submitPin(mode){
   const a=account,field=el('pinInput'),pin=field.value,error=el('pinError'),btn=el('pinSubmit')
   if(!a||btn.disabled)return
@@ -164,12 +187,7 @@ async function submitPin(mode){
     pinFailures=0
     endPin()
     if(mode)showAccount()
-    else{
-      const next=lockAction
-      lockAction=null
-      next?.()
-      refreshDeferred()
-    }
+    else unlockView()
   }catch{error.textContent='Trình duyệt chưa thể dùng PIN. Kiểm tra quyền lưu trên máy.'}
   finally{btn.disabled=false}
 }

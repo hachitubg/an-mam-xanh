@@ -127,7 +127,8 @@ function reveal(){quietAt=performance.now()+4800;$('scene').classList.remove('qu
 $('scene').onclick=e=>{if(active&&!e.target.closest('button'))reveal()}
 $('startBtn').onclick=()=>{active=true;paused=false;elapsed=0;phase='';last=performance.now();$('setup').hidden=true;$('control').hidden=false;$('tag').textContent=mode?'THỞ TỰ NHIÊN':'NHỊP 4 · 6';$('desc').textContent='Chạm vào khoảng trống để hiện các nút';$('pause').textContent='Tạm dừng';reveal();audio();awake()}
 $('pause').onclick=()=>{paused=!paused;reveal();$('pause').textContent=paused?'Tiếp tục':'Tạm dừng';if(paused){parent.stopNature();window.speechSynthesis?.cancel();lock?.release();$('titleText').textContent='Tạm dừng'}else{phase='';last=performance.now();if(audioOn)parent.startNature();awake()}}
-document.onvisibilitychange=()=>{if(document.hidden&&active&&!paused)$('pause').click()}
+function pauseForSettings(){if(active&&!paused)$('pause').click()}
+document.onvisibilitychange=()=>{if(document.hidden)pauseForSettings()}
 function finish(){if(!active)return;if(elapsed>=seconds)parent.postMessage("complete","*");active=false;$('cue').textContent='';reveal();lock?.release();window.speechSynthesis?.cancel();parent.stopNature();if(!paused&&audioOn)parent.bell();$('control').hidden=true;$('done').hidden=false;$('titleText').textContent=elapsed>=seconds?'Trọn vẹn một buổi thiền':'Một khoảng lặng';$('tag').textContent='AN';$('summary').textContent='Bạn đã dành '+Math.floor(elapsed/60)+' phút '+Math.floor(elapsed%60)+' giây cho mình.'}
 $('stopBtn').onclick=finish
 function home(){$('done').hidden=true;$('setup').hidden=false;$('titleText').innerHTML='Bướm nhỏ<br>và Mầm Xanh';$('tag').textContent='THIỀN HƠI THỞ'}

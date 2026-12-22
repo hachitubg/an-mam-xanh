@@ -271,7 +271,7 @@ function notebook(){
   <h2>Nhật ký</h2>${d.notes.map((n,i)=>'<div class="card note">'+esc(n)+'<br><button class=chip onclick="deleteNote('+i+')">Xóa</button></div>').join('')||'<p>Chưa có ghi chú.</p>'}`,4)
 }
 function writeNote(){if(!account)return go(4);if(el('note').value.trim()){addNote(el('note').value.trim());notebook()}}
-function deleteNote(i){if(!account)return;if(confirm('Xóa ghi chú này?')){d.notes.splice(i,1);d.feelings.splice(i,1);save();notebook()}}
+function deleteNote(i){if(!account)return;if(confirm('Xóa ghi chú này?')){d.notes.splice(i,1);d.feelings.splice(i,1);save();refreshView()}}
 function backupText(){if(!account)return '';return JSON.stringify({version:1,an:d})}
 function backup(){
   if(!account)return
@@ -281,6 +281,7 @@ function backup(){
 }
 async function restoreBackup(file){
   if(!file||!account)return
+  if(el('note')?.value.trim()){notify('Hãy lưu dòng bạn đang viết trước khi khôi phục.');return}
   const owner=account
   try{
     const x=JSON.parse(await file.text())

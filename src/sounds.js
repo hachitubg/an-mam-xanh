@@ -70,6 +70,9 @@ function soundButton(){
   return `<button class=round onclick="soundSheet()" aria-label="Âm thanh thiền">${soundIcon()}</button>`
 }
 function soundSheet(){
+  if(session?.running)pauseSession()
+  panel?.contentWindow?.pauseForSettings?.()
+  silence()
   sheet('Âm thanh thiền',`<p class=muted>Chọn một âm thanh để nghe thử. An sẽ nhớ lựa chọn trên máy này.</p>
     <div class=choices>${habitats.map((name,i)=>`<button class=outline data-tone="${i}" onclick="setTone(${i})" aria-pressed="${i===d.ambience}">${name}</button>`).join('')}</div>
     <label for=level>Âm lượng nền · <output id=percent>${d.volume}%</output></label>
