@@ -62,7 +62,7 @@ function pickOption(btn,key){
 function savePath(){
   const get=key=>+el('sheet').querySelector('[data-'+key+'][aria-pressed=true]').dataset[key]
   d.goal=get('goal');d.budget=get('budget')
-  closeSheet();save();go(0)
+  closeSheet();save();go(2)
 }
 function weekOf(offset,now=new Date()){
   const start=now.getDate()-(now.getDay()+6)%7+7*offset

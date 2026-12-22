@@ -38,17 +38,13 @@ function askMood(){
     <div class=moods>${moods.map(([name],i)=>`<button class=outline onclick="suggestMood(${i})">${moodIcon(i)}${name}</button>`).join('')}</div>
     <button class="wide outline" onclick="moodJournal()">${ic(4)} Mình chỉ muốn viết</button>
     <button class=wide onclick="closeWelcome()">Để sau</button>
-    <label class=skip><input type=checkbox onchange="snooze(this.checked)"> Hôm nay đừng hỏi lại</label>`)
+`)
   const ctx=el('hello')?.getContext?.('2d')
   if(ctx){
     ctx.scale(2,2)
     landscape(ctx,430,122,0,conditions(),true)
     ctx.translate(287,68);ctx.scale(.37,.37);render(ctx,430,122,2,false)
   }
-  try{el('welcome').querySelector('.skip input').checked=storage.anQuiet===dayKey()}catch{}
-}
-function snooze(on){
-  try{storage.anQuiet=on?dayKey():''}catch{}
 }
 function suggestMood(i,alternate=false){
   const [name,first,second,reason]=moods[i]
@@ -60,28 +56,30 @@ function suggestMood(i,alternate=false){
     <small>${p.min} phút · ${kinds[p.kind]}</small>
     <p>${alternate?p.goal:reason}</p>
     <button class="wide pill" onclick="closeWelcome();play(${p.id},0,${i})">${ic(9,true)} ${p.id===0?'Bắt đầu thở':'Vào bài tập'}</button>
+    <button class="wide outline" onclick="closeWelcome();startTrail('all',${i})">${ic(14)} Khám phá theo cảm xúc</button>
     <button class="wide outline" onclick="moodJournal(${i})">${ic(4)} Mở ghi chú</button>
     <button class=wide onclick="suggestMood(${i},${!alternate})">${alternate?'Xem lại bài đầu':'Thử bài khác'}</button>
     <small>Kết thúc buổi tập, Mầm sẽ mở một trang ghi chú cho bạn.</small>`)
 }
-function moodJournal(i=-1){
-  if(!account)return requireAccount('Viết vài dòng',()=>moodJournal(i))
+function moodJournal(i=-1,prompt){
+  if(!account)return requireAccount('Viết vài dòng',()=>moodJournal(i,prompt))
   openWelcome(`${welcomeTop('Sổ tay')}
     <h2 id=welcomeTitle>${i<0?'Một chút cho mình':moods[i][0]}</h2>
-    <label for=thought>${i<0?'Lúc này bạn muốn viết điều gì?':moods[i][4]}</label>
+    <label for=thought>${prompt?esc(prompt):i<0?'Lúc này bạn muốn viết điều gì?':moods[i][4]}</label>
     <textarea maxlength=50000 id=thought placeholder="Bạn có thể bắt đầu bằng vài từ…" oninput="el('keepThought').disabled=!this.value.trim()"></textarea>
     <small>Chỉ gửi phần viết và cảm xúc đến tài khoản của bạn khi bạn bấm lưu.</small>
     <button class="pill wide" id=keepThought disabled onclick="keepThoughtNote(${i})">Lưu vào sổ tay</button>
-    <button class=wide onclick="if(closeWelcome())${i<0?'askMood()':'suggestMood('+i+')'}">Quay lại</button>`)
+    <button class=wide onclick="if(closeWelcome())${prompt?'void 0':i<0?'askMood()':'suggestMood('+i+')'}">Quay lại</button>`)
 }
 function keepThoughtNote(i){
   if(!account)return
   const field=el('thought'),value=field.value.trim()
   if(!value)return
-  addNote((moods[i]?moods[i][0]+'\n':'')+value,i)
+  const question=el('welcome').querySelector('label[for=thought]')?.textContent
+  addNote((question&&question!==moods[i]?.[4]&&question!=='Lúc này bạn muốn viết điều gì?'?question+'\n':'')+(moods[i]?moods[i][0]+'\n':'')+value,i)
   field.value='';closeWelcome();go(4);notify(syncText(account))
 }
 function firstVisit(){
   el('welcome').oncancel=e=>{e.preventDefault();closeWelcome()}
-  if(storage.anQuiet!==dayKey())askMood()
+
 }

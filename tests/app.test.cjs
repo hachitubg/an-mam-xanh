@@ -350,3 +350,29 @@ test('real Web Crypto PIN setup, failed unlock, successful unlock, removal',asyn
   await evaluate('submitPin(2)')
   assert.ok(evaluate('!el("privacy").open&&!pinSetup()'))
 })
+
+test('feed has valid actions, relevant starts, unique cards and an optional pause',()=>{
+  const {evaluate}=run()
+  assert.ok(evaluate(`[...feedCards.values()].every(c=>c.title&&c.body&&c.cta&&
+   (c.kind!=='practice'||practices[c.n])&&(c.kind!=='read'||lessons[c.n][c.k])&&(c.kind!=='poem'||poetry[c.n]))`))
+  assert.ok(evaluate(`Object.keys(modes).every(mode=>Array.from({length:31},(_,i)=>moods.every((m,j)=>{
+    const ids=orderMoments(0,mode,j,i+1)
+    return new Set(ids).size===ids.length&&ids.every(id=>feedCards.has(id))&&(mode==='poem'||ids[10]==='pause')&&(mode!=='all'||ids[0]==='s'+j)
+  })).every(Boolean))`))
+})
+test('feed saves ids to the account only and drops invalid ids on import and logout',()=>{
+ const {evaluate}=run()
+ evaluate('startTrail("all",4);keepMoment("s4","kept");keepMoment("s4","hearts")')
+ assert.ok(evaluate('loadState(privateData(d)).kept[0]==="s4"&&!guestState().hearts.length'))
+ assert.equal(evaluate('loadState(JSON.stringify({hearts:["bad","pause","q3","q3"]})).hearts.join()'),'q3')
+ evaluate('logout()')
+ assert.ok(evaluate('feeling===-1&&!d.kept.length&&!d.hearts.length'))
+})
+test('poetry requests include only public title and MediaWiki parameters',()=>{
+ const {evaluate}=run()
+ evaluate('startTrail("all",3);addNote("private words")')
+ const url=new URL(evaluate('poemURL(poetry[0][0])'))
+ assert.equal(url.hostname,'vi.wikisource.org')
+ assert.equal(url.searchParams.get('page'),'Nhàn')
+ assert.deepEqual([...url.searchParams.keys()],['action','prop','format','formatversion','origin','page'])
+})

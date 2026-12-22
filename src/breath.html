@@ -110,6 +110,7 @@ let reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 window.addEventListener('message',e=>{if(e.source===parent&&e.data==='reduce-motion')reduced=true})
 function paint(t,g){render(cc,w,h,reduced?2:t,g)}
 function audio(){if(audioOn){parent.startNature();parent.bell()}}
+function quickBreath(total){seconds=total;guideSteps=['Thả lỏng hai vai.','Cảm nhận một hơi thở tự nhiên.','Nhẹ nhàng đưa sự chú ý trở về.']}
 function breathDuration(){return seconds}
 function isBreathing(){return active&&!paused&&audioOn}
 function configureSound(enabled){

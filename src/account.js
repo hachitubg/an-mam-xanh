@@ -1,7 +1,7 @@
 // Public Firebase Web app identifiers are injected at build time. No server keys.
 const firebaseConfig=__FIREBASE_WEB__
 let account=null, firebaseClient=null, loginIntent=null, loginBusy=false
-const accountFields=['notes','done','days','read','planted','mark','highlights','goal','budget','events','feelings']
+const accountFields=['notes','done','days','read','planted','mark','highlights','goal','budget','events','feelings','hearts','kept']
 function privateData(state){
   return JSON.stringify(Object.fromEntries(accountFields.map(k=>[k,state[k]])))
 }
@@ -224,6 +224,7 @@ function logout(external=false){
   lease?.release()
   stopNature()
   if(panel){panel.remove();panel=null;document.body.style.overflow=''}
+  resetTrail()
   d=guestState()
   selected=0
   if(el('welcome').open){el('welcome').close();el('welcome').innerHTML=''}

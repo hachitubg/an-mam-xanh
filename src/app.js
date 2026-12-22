@@ -1,6 +1,6 @@
 const breatheFile='__BREATH__'
 let panel,source,which,breathMood
-function breathe(j,from,mood){if(d.ambience||d.bell)try{audioEngine()}catch{};breathMood=mood;source=from;which=j;panel=document.createElement('iframe');panel.title='Thở cùng Mầm Xanh';panel.allowFullscreen=true;panel.srcdoc=new TextDecoder().decode(Uint8Array.from(atob(breatheFile),v=>v.charCodeAt(0)));document.body.style.overflow='hidden';panel.onload=()=>{let q=panel.contentDocument;panel.contentWindow.postMessage({cues:practices[j].steps},'*');if(d.still)panel.contentWindow.postMessage("reduce-motion","*");if(j===1)q.querySelector('#dur button:nth-child(2)').click();panel.contentWindow.configureSound?.(d.voice);if(j===0){q.getElementById('modes').children[1].click();q.getElementById('startBtn').click()}};document.body.append(panel)}
+function breathe(j,from,mood,quick){if(d.ambience||d.bell)try{audioEngine()}catch{};breathMood=mood;source=from;which=j;panel=document.createElement('iframe');panel.title='Thở cùng Mầm Xanh';panel.allowFullscreen=true;panel.srcdoc=new TextDecoder().decode(Uint8Array.from(atob(breatheFile),v=>v.charCodeAt(0)));document.body.style.overflow='hidden';panel.onload=()=>{let q=panel.contentDocument;panel.contentWindow.postMessage({cues:quick?['Thả lỏng hai vai.','Cảm nhận một hơi thở tự nhiên.','Nhẹ nhàng đưa sự chú ý trở về.']:practices[j].steps},'*');if(d.still)panel.contentWindow.postMessage("reduce-motion","*");if(j===1)q.querySelector('#dur button:nth-child(2)').click();panel.contentWindow.configureSound?.(d.voice);if(j===0){q.getElementById('modes').children[1].click();if(quick)panel.contentWindow.quickBreath(quick);q.getElementById('startBtn').click()}};document.body.append(panel)}
 window.addEventListener('message',e=>{
   if(!panel||e.source!==panel.contentWindow||!['complete','back'].includes(e.data))return
   const seconds=panel.contentWindow?.breathDuration?.()||practices[which].min*60
@@ -26,65 +26,37 @@ const titles=['Trí tuệ cảm xúc','Hơi thở và sự chú ý','Chánh ni�
 function list(t,s,fn,i=7){
   return `<button class="row list" onclick="${fn}"><span class=fill><small>${s}</small><b>${t}</b></span>${ic(i)}</button>`
 }
-const tabs=['Trang chủ','Đọc sách','Thực hành','Khu vườn','Sổ tay']
+paths.push('M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0ZM16 8l-2.4 5.6L8 16l2.4-5.6Z',
+'M12 22V11Q1 12 2 4Q11 3 12 11M12 14Q12 4 22 3Q23 13 12 14',
+'M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0ZM8 14q4 5 8 0M9 9v1m6-1v1')
+const tabs=['Khám phá','Thư viện','Thực hành','Khu vườn','Sổ tay']
+const tabIcons=[14,1,2,15,4]
 function show(html,t=tab,reading=false){
   silence();clearInterval(timer);tab=t
   document.body.classList.toggle('still',d.still)
   document.body.classList.toggle('dark',!!d.dark)
   document.body.classList.toggle('reading',reading)
+  document.body.classList.toggle('discover',t===0)
   const theme=`<button class=round aria-label="Đổi nền" onclick="toggleTheme(this)">${ic(d.dark?13:5)}</button>`
-  const book=reading?`<button class=back onclick="go(1)">${ic(8)}Đọc sách</button>`:
-    `<button class=brand onclick="go(0)"><span>${ic(2)}</span>An</button>`
+  const book=reading?`<button class=back onclick="go(1)">${ic(8)}Thư viện</button>`:
+    `<button class=brand onclick="go(0)"><span>${ic(15)}</span>An</button>`
   const bookmark=reading?`<button class=round id=bookmark aria-label="Đánh dấu chương" aria-pressed="${d.mark.includes(d.c)}" onclick="mark()">${ic(6,d.mark.includes(d.c))}</button>`:
     `<button class=round aria-label="Đã đánh dấu" onclick="go(4)">${ic(6,d.mark.length)}</button>`
-  app.innerHTML=`<header>${book}<div>${reading?'':soundButton()}${theme}${bookmark}</div></header>`+html
+  app.innerHTML=`<header>${book}<div>${t===0?`<button class=moodEntry aria-label="Hôm nay bạn thấy thế nào?" onclick="askMood()">${feeling<0?ic(16):moodIcon(feeling)}<span>Hôm nay bạn thế nào?</span></button>`:''}${reading?'':soundButton()}${theme}${t===0?'':bookmark}</div></header>`+html
   nav.innerHTML=reading?`<button onclick="scrollTo(0,0)">${ic(1)}Đầu chương</button>
     <button onclick="resize()" aria-label="Đổi cỡ chữ"><strong>Aa</strong>Cỡ chữ</button>
     <button onclick="jumpTo('quiz')">${ic(4)}Tự kiểm tra</button>
     <button onclick="jumpTo('related')">${ic(2)}Bài tập</button>`:
-    tabs.map((v,i)=>`<button ${t===i?'aria-current="page" class=on':''} onclick="go(${i})">${ic(i)}${v}</button>`).join('')
-  scrollTo(0,0);animateMascot()
-}
-function animateMascot(){
-  const cv=document.getElementById('mini')
-  if(!cv)return
-  const c=cv.getContext('2d')
-  function frame(t){
-    if(!cv.isConnected)return
-    c.setTransform(2,0,0,2,0,0)
-    landscape(c,420,255,t/1000,conditions(),true)
-    c.save();c.translate(318,135)
-    const bounce=!lowMotion()&&t<delightedUntil?Math.sin(t/110)*.04:0
-    c.scale(.74+bounce,.71-bounce);render(c,360,795,t/1000,false);c.restore()
-    if(!lowMotion())setTimeout(()=>requestAnimationFrame(frame),55)
-  }
-  frame(0)
-}
-function homePage(){
-  const c=d.c
-  return `${quotePanel()}<section class=hero data-phase="${conditions().phase}">
-    <div><small data-greeting>${conditions().tones[0]}</small><h1>Thở cùng<br>Mầm Xanh</h1>
-    <p>2 phút bên bướm nhỏ</p>
-    <button class=pill aria-label="Thở cùng Mầm Xanh, 2 phút" onclick="play(0,0)">${ic(9,true)} Bắt đầu</button></div>
-    <canvas id=mini width=840 height=510 aria-hidden=true></canvas><button class=pet aria-label="Chào Mầm Xanh" onclick="greetPlant()"></button>
-  </section>
-  <button class="moodEntry wide" onclick="askMood()">${ic(12)} Hôm nay bạn thấy thế nào? ${ic(7)}</button>
-  ${dayCard()}${account?recapButton():''}
-  <div class=heading><h2>Đọc tiếp</h2><button onclick="go(1)">Mục lục ${ic(7)}</button></div>
-  <button class="cover row" onclick="read(d.c,true)">
-    <span class=bookIcon>${ic(1)}<i></i></span>
-    <span class=fill><small>Chương ${c+1} / 9</small><b>${titles[c]}</b>
-    <span class=track><span style="width:${(c+1)*100/9}%"></span></span></span>${ic(7)}</button>
-  <div class=heading><h2>Thực hành nhanh</h2><button onclick="go(2)">Tất cả ${ic(7)}</button></div>
-  <div class=tiles>${['Hơi thở','Thư giãn','Tâm từ'].map((name,i)=>`<button onclick="play(${i+1},0)">${ic([10,5,12][i])}<b>${name}</b><small>${practices[i+1].min} phút</small></button>`).join('')}</div>
-  <button class="wide outline" onclick="plan()">Hành trình 12 tuần ${ic(7)}</button>`
+    [0,2,3,4,1].map(i=>`<button ${t===i?'aria-current="page" class=on':''} onclick="go(${i})">${ic(tabIcons[i])}${tabs[i]}</button>`).join('')
+  scrollTo(0,0)
+  if(!t)mountTrail()
 }
 function go(i){
   if(account&&tab===4&&el('note')?.value?.trim()&&document.activeElement&& !confirm('Rời trang và bỏ dòng đang viết?'))return
   if(i>=3&&!account)return requireAccount(i===3?'Khu vườn của bạn':'Sổ tay của bạn',()=>go(i))
   const c=d.c
   if(!i)show(homePage(),0)
-  if(i===1)show(`<small class=eyebrow>Sổ học của An</small><h1>Search Inside Yourself</h1>
+  if(i===1)show(`${shelf()}
     <p class=muted>${d.read.length}/9 chương đã đọc · ${lessons.flat().length} mục</p>
     <button class="pill wide" onclick="read(${c},true)">${ic(1)} Đọc tiếp chương ${c+1}</button>
     <details><summary>Cách dùng sổ học</summary>
@@ -117,7 +89,7 @@ function loadState(raw){
   const days=a=>[...new Set(strings(a).filter(v=>/^\d{4}-\d{1,2}-\d{1,2}$/.test(v)))]
   const planted={}
   for(let j=1;j<6;j++)if(Array.isArray(obj?.planted?.[j]))planted[j]=days(obj.planted[j])
-  return {...extraState(obj),c:ints([obj?.c],9)[0]??0,mark:ints(obj?.mark,9),notes:strings(obj?.notes),done:ints(obj?.done,45),size:sizes.includes(obj?.size)?obj.size:20,read:[...new Set(ints(obj?.read,9))],days:days(obj?.days),planted,
+  return {...extraState(obj),...Object.fromEntries(storeKeys.map(key=>[key,[...new Set(strings(obj?.[key]).filter(id=>feedCards.has(id)&&id!=='pause'))]])),c:ints([obj?.c],9)[0]??0,mark:ints(obj?.mark,9),notes:strings(obj?.notes),done:ints(obj?.done,45),size:sizes.includes(obj?.size)?obj.size:20,read:[...new Set(ints(obj?.read,9))],days:days(obj?.days),planted,
   highlights:strings(obj?.highlights),y:Number.isFinite(obj?.y)?obj.y:0,dark:!!obj?.dark,still:!!obj?.still,voice:!!obj?.voice,bell:obj?.bell!==false,planDay:Math.min(days(obj?.days).length,84)}
 }
 let noticeTimer
@@ -228,7 +200,8 @@ function practiceRow(p,from=2){
 }
 function library(){
   show(`<small class=eyebrow>Cùng Mầm Xanh</small><h1>Thực hành</h1>
-    <p class=muted>Bạn có thể tập theo lịch hoặc chọn một bài riêng cho hôm nay.</p>
+    <button class="cover row quickTile" onclick="breathe(0,2,-1,30)"><span class=play>${ic(9,true)}</span><span class=fill><b>Thở cùng Mầm Xanh</b><small>Nghỉ một chút · 30 giây</small></span></button>
+    ${dayCard()}${account?recapButton():''}
     <button class="outline wide" onclick="plan()">Lịch tập 12 tuần ${ic(7)}</button>
     <details><summary>Chọn nhanh theo cảm xúc</summary>
     <div class=flex>${[['Bình tâm',0],['Tập trung',13],['Đang giận',39],['Khó mở lời',35],['Sau thất bại',26],['Thấu hiểu',28],['Tự do',9]].map(([v,i])=>`<button class=chip onclick="play(${i},2)">${v}</button>`).join('')}</div></details>

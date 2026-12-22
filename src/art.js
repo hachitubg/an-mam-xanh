@@ -173,7 +173,6 @@ function refreshSky(){
   const hero=document.querySelector?.('.hero')
   if(hero)hero.dataset.phase=sky.phase
   if(lowMotion()) {
-    if(el('mini'))animateMascot()
     if(el('field')?.isConnected)drawGarden(el('field'))
   }
 }
