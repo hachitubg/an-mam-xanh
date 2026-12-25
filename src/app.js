@@ -19,6 +19,7 @@ try{
   if(window.localStorage){storage=window.localStorage;memoryOnly=false}
 }catch{}
 restoreOpen()
+restoreDiscovery()
 const sizes=[17,18,20,22,24]
 let d=guestState(),tab=0,timer
 const save=persist

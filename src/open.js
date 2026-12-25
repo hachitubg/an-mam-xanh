@@ -90,6 +90,7 @@ function installOpen(key,rows,stamp){
     const j=Math.floor(Math.random()*(i+1))
     ;[ids[i],ids[j]]=[ids[j],ids[i]]
   }
+  recordOpenChanges(openPools[key],ids)
   openPools[key]=ids
   openTimes[key]=stamp
   return true

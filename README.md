@@ -1,4 +1,4 @@
-# An · Mầm Xanh 2.2
+# An · Mầm Xanh 2.3
 
 [Mở An](https://an-mam-xanh.t-h-ch-1372.chatgpt.site/) · [Triển khai, quản trị và sao lưu](DEPLOYMENT.md)
 
@@ -10,8 +10,12 @@ Mở An để đọc vài dòng, lấy lại sự tập trung hoặc ghi lại �
 
 ## Chọn đọc và thực hành
 
-Trong mỗi 20 thẻ của **Dành cho bạn** có 5 lời ông bà, 5 danh ngôn, 4 chuyện thật, 3 góc nhìn triết lý, 2 câu hỏi và 1 thẻ thơ. Vuốt xuôi liên tục sẽ gặp ít nhất 60 thẻ khác nhau trước khi lặp. Nếu trình duyệt cho phép lưu dữ liệu trên máy, lần mở sau tiếp tục từ thẻ kế tiếp trong luồng chung.
+Trong **Dành cho bạn**, An ưu tiên bài mới hoặc vừa được sửa khi có bản cập nhật. Vào ngày mới theo giờ thiết bị hoặc khi tải lại trang, An đổi thứ tự đọc. Khi vuốt liên tục trong luồng chung, An tránh lặp lại 59 bài vừa xem.
 
+- **Kéo xuống** ở đầu danh sách rồi thả hoặc chạm tên chủ đề → **Xáo trộn danh sách**. An giữ bộ lọc đang chọn. Ở luồng chung, thao tác xáo trộn có thể đưa cả trích sách vào danh sách.
+- **Ngẫu nhiên** mở một bài khác trong phạm vi đang đọc. Vuốt xuống để trở về bài trước.
+- Chạm **👍** để gặp thêm bài cùng chủ đề hoặc thể loại, **👎** để giảm gợi ý tương tự. Chạm lại để bỏ chọn. Không cần đăng nhập để phản hồi.
+- **Dành cho bạn → Gợi ý trên thiết bị này → Đặt lại gợi ý** xóa phản hồi và lịch sử gợi ý cục bộ, giữ nguyên Sổ tay. Người dùng chung trình duyệt có cùng gợi ý.
 - **Lời ông bà** có 15 câu dân gian với lời bình của An và liên kết đối chiếu. **Chuyện thật** có 12 câu chuyện ngắn dựa trên bài phát biểu, phỏng vấn và tư liệu công khai.
 - **Thơ Việt** có hai câu trích và góc đọc của An cho mỗi bài. Nhấn **Đọc toàn bài** khi có mạng. **Trích sách** vẫn có bộ lọc riêng.
 - **Kho mở** lấy thêm nội dung từ Wikiquote và Wikisource. Các mục lưu từ phiên bản trước vẫn giữ mã cũ.
@@ -22,7 +26,7 @@ Chọn **Thở 30 giây** nếu muốn bắt đầu ngay. Chọn **Tìm thêm b�
 
 ## Câu hỏi trong Khám phá
 
-Cứ mười thẻ trong **Dành cho bạn** có một câu hỏi ngắn. Chọn **Dành cho bạn → Câu hỏi** để xem riêng 24 câu hoặc chọn một tâm trạng để gặp câu hỏi phù hợp. Các mục riêng như **Thơ Việt** và **Chuyện thật** chỉ hiện đúng thể loại đã chọn.
+**Dành cho bạn** đan xen câu hỏi với bài đọc. Tần suất có thể thay đổi theo phản hồi. Chọn **Dành cho bạn → Câu hỏi** để xem riêng 24 câu hoặc chọn một tâm trạng để gặp câu hỏi phù hợp. Các mục riêng như **Thơ Việt** và **Chuyện thật** chỉ hiện đúng thể loại đã chọn.
 
 Bạn có thể nghĩ thầm rồi vuốt tiếp. Chạm dấu trang để giữ câu hỏi, hoặc chọn **Viết vài dòng** để trả lời. Sau khi bạn nhấn **Lưu vào sổ tay**, An ghi câu hỏi cùng câu trả lời vào nhật ký và giữ nguyên vị trí đang đọc.
 
@@ -71,4 +75,4 @@ Bước cuối cần Google Chrome, có thể đặt biến môi trường CHROM
 
 ## Mã nguồn
 
-Trong `src/`, `feed.js`, `reader.js`, `discovery.js`, `wisdom.js` và `open.js` phụ trách trải nghiệm đọc và nguồn mở. `practices.js`, `guide.js`, `guide.css`, `session.js`, `breath.html` và `sounds.js` điều khiển bài thiền. `app.js` quản lý điều hướng và sổ tay. `account.js` và `privacy.js` quản lý đồng bộ và khóa giao diện. `shell.html`, `theme.css` và `feed.css` định hình giao diện. Khi chỉnh sửa, thay đổi mã nguồn rồi dựng lại bản trong `dist/`.
+Trong `src/`, `feed.js`, `reader.js`, `discovery.js`, `preferences.js`, `wisdom.js` và `open.js` phụ trách trải nghiệm đọc và nguồn mở. `practices.js`, `guide.js`, `guide.css`, `session.js`, `breath.html` và `sounds.js` điều khiển bài thiền. `app.js` quản lý điều hướng và sổ tay. `account.js` và `privacy.js` quản lý đồng bộ và khóa giao diện. `shell.html`, `theme.css` và `feed.css` định hình giao diện. Khi chỉnh sửa, thay đổi mã nguồn rồi dựng lại bản trong `dist/`.

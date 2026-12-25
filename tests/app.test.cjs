@@ -15,7 +15,7 @@ function run(signedIn=true){
       setAttribute:noop,append:noop,showModal(){this.open=true},close(){this.open=false},value:''}
   }
   const canvas=new Proxy({},{get:(obj,k)=>obj[k]||(()=>({addColorStop:noop}))})
-  const ctx=vm.createContext({location:{protocol:'https:'},TextEncoder,TextDecoder,atob,clearInterval,setInterval:noop,setTimeout:noop,
+  const ctx=vm.createContext({location:{protocol:'https:'},TextEncoder,TextDecoder,atob,clearTimeout,clearInterval,setInterval:noop,setTimeout:noop,
     window:{addEventListener:(e,f)=>handlers[e]=f},document:{body:{...element(),append(e){frame=e}},
     addEventListener:noop,createElement:element,getElementById:k=>['mini','garden'].includes(k)?null:(nodes[k]??=element())},
     app:element(),nav:element(),performance:{now:()=>ms},scrollTo:noop,scrollY:0,confirm:()=>true,Path2D:class{},canvas})
@@ -501,4 +501,89 @@ test('new readings open offline with attribution, reflection, navigation and sta
    evaluate("closeSheet();keepMoment('"+id+"','kept')")
  }
  assert.deepEqual(JSON.parse(evaluate("JSON.stringify(loadState(privateData(d)).kept)")),ids.reverse())
+})
+
+test('the discovery profile accepts only bounded public IDs, survives reload and stays out of sync',()=>{
+ const {evaluate}=run()
+ evaluate(`
+   d.notes=['private text'];d.kept=['folk-leaf']
+   storage[discoveryKey]=JSON.stringify({votes:[['true-point',1],['notes',1],['folk-ant',5],['q0',-1]],
+     recent:['true-seat','bad','true-seat'],fresh:['garbage']})
+   restoreDiscovery();storeDiscovery();restoreDiscovery()
+ `)
+ assert.ok(evaluate("discovery.votes.size===2&&discovery.votes.get('q0')===-1&&discovery.recent.join()==='true-seat'"))
+ assert.doesNotMatch(evaluate('storage[discoveryKey]'),/private text|notes|hearts|kept|email|uid|true-seat.*bad/)
+ assert.doesNotMatch(evaluate('privateData(d)'),/true-point|true-seat|anDiscoveryV1|recent|votes/)
+ assert.ok(evaluate("storage[discoveryKey]='broken';restoreDiscovery().votes.size===0"))
+ assert.ok(evaluate("Object.defineProperty(storage,discoveryKey,{get(){throw Error()},set(){throw Error()}});restoreDiscovery();seenMoment('q1');discovery.recent[0]==='q1'"))
+})
+test('likes and fewer requests affect both theme and category without editing saved items',()=>{
+ const {evaluate}=run(false)
+ const totals=evaluate(`[1,0,-1].map(v=>{
+   discovery.votes.clear()
+   if(v)discovery.votes.set('true-point',v)
+   return suggestPage(1,10,['true-point']).filter(id=>trueIndex.has(id)).length
+ })`)
+ assert.ok(totals[0]>totals[1]&&totals[1]>totals[2],String(totals))
+ assert.ok(evaluate("preferenceScores()('folk-rim')<preferenceScores()('folk-river')&&d.kept.length===0"))
+})
+test('changed and newly published readings lead on the next day and lose priority once seen',()=>{
+ const {evaluate}=run(false)
+ evaluate(`
+   const previousCatalog={...catalogMarks,'folk-leaf':'earlier'}
+   delete previousCatalog['true-seat']
+   storage[discoveryKey]=JSON.stringify({catalog:previousCatalog,day:'2001-1-1',recent:['true-seat','true-point','folk-leaf']})
+   restoreDiscovery()
+ `)
+ assert.ok(evaluate("discovery.dayChanged&&discovery.fresh.size===2&&discovery.recent.join()==='true-point'"))
+ assert.ok(evaluate("suggestPage(0,2).every(id=>discovery.fresh.has(id))"))
+ assert.ok(evaluate("seenMoment('folk-leaf');restoreDiscovery();!discovery.dayChanged&&!discovery.fresh.has('folk-leaf')&&suggestPage(0,1)[0]==='true-seat'"))
+})
+test('personalized shuffle retains 60 distinct readings in any uninterrupted 60 forward swipes',()=>{
+ const {evaluate}=run(false)
+ assert.ok(evaluate(`(()=>{
+   shuffling=true
+   discovery.votes.set('true-point',1);discovery.votes.set('q8',-1)
+   const viewed=[]
+   for(let i=0;i<17;i++){
+     const page=suggestPage(i*10,10,viewed.slice(-40))
+     if(page.length!==10)return false
+     for(const id of page){
+       if(viewed.slice(-59).includes(id)||!catalogIds.includes(id))return false
+       viewed.push(id);seenMoment(id)
+     }
+   }
+   return true
+ })()`))
+})
+test('shuffle and surprise preserve filters, saved entries and current path',()=>{
+ const {evaluate}=run()
+ assert.ok(evaluate(`(()=>{
+   d.kept=['true-point','w0']
+   for(const [mode,m] of [...Object.keys(shelves).map(k=>[k,-1]),...themes.map((_,i)=>['all',i])]){
+     startTrail(mode,m)
+     const old=trail[0]
+     seenMoment(old)
+     shuffleTrail()
+     if(trail[0]===old||new Set(trail).size!==trail.length)return false
+     const first=trail[0]
+     surpriseMe()
+     if(place!==1||first!==trail[0]||first===trail[1])return false
+     if(trail.some(id=>m<0?feedCards.get(id).kind!==mode:cardTheme(id)!==m))return false
+   }
+   return d.kept.join()==='true-point,w0'
+ })()`))
+})
+test('a one-entry open shelf is safe, new material stays in that shelf',()=>{
+ const {evaluate}=run(false)
+ assert.ok(evaluate(`(()=>{
+   const old={page:11,title:'Bài đọc một'}
+   installOpen('tales',[old],Date.now());startTrail('tales')
+   shuffleTrail();surpriseMe()
+   if(trail.join()!=='ws11')return false
+   installOpen('tales',[old,{page:12,title:'Bài đọc hai'}],Date.now())
+   if(suggestPage(0,1)[0]!=='ws12')return false
+   startTrail()
+   return trail.every(id=>!openID(id))
+ })()`))
 })

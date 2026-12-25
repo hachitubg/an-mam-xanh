@@ -12,7 +12,13 @@ window.addEventListener('error',e=>report.error=e.message+' at '+e.lineno)
   window.confirm=()=>true
   const welcome=el('welcome')
   window.fetch=async()=>{throw Error('offline')}
-  storage.anMixPosition='0';startTrail()
+  function resetSuggestions(){
+    delete storage.anDiscoveryV1
+    storage.anMixPosition='0'
+    restoreDiscovery()
+    startTrail()
+  }
+  resetSuggestions()
   const stream=el('stream')
   check(stream&&!welcome.open&&stream.children.length===10,'start directly in feed')
   check(stream.scrollWidth<=innerWidth+1&&stream.firstElementChild.offsetHeight===innerHeight,'feed size')
@@ -156,8 +162,7 @@ window.addEventListener('error',e=>report.error=e.message+' at '+e.lineno)
     check(drawer.open&&drawer.querySelectorAll('.prose p').length>=(trueIndex.has(id)?4:1)&&drawer.querySelector('a[href]'),'story source')
     closeSheet()
   }
-  storage.anMixPosition='0'
-  startTrail()
+  resetSuggestions()
   for(let j=0;j<64;j++){
     check(trail[place]===mixedCard(j),'mixed card '+j)
     check(Number(storage.anMixPosition)===j+1,'remember position '+j)
@@ -174,7 +179,45 @@ window.addEventListener('error',e=>report.error=e.message+' at '+e.lineno)
   startTrail('folk')
   check(trail.every(id=>folkIndex.has(id)),'folk shelf')
   startTrail()
-  check(trail[0]===mixedCard(65),'resume public feed')
+  check(!discovery.recent.slice(1,60).includes(trail[0]),'resume public feed')
+  resetSuggestions()
+  const voteCard=trail[0],voteNext=trail.slice(1).join()
+  const vote=n=>el('stream').children[place].querySelector('[data-vote="'+n+'"]')
+  vote(1).click()
+  check(vote(1).getAttribute('aria-pressed')==='true'&&trail[0]===voteCard&&trail.slice(1).join()!==voteNext,'like reorders only future cards')
+  vote(-1).click()
+  check(vote(1).getAttribute('aria-pressed')==='false'&&vote(-1).getAttribute('aria-pressed')==='true','switch feedback')
+  vote(-1).click()
+  check(!discovery.votes.size,'undo feedback')
+  const base=trail[0]
+  app.querySelector('.surprise').click()
+  check(trail[place]!==base&&place===1&&trail[0]===base,'random and backward path')
+  stepFeed(-1);el('stream').onscroll()
+  const pull=el('stream')
+  function touch(kind,y){
+    const event=new Event('touch'+kind,{bubbles:true,cancelable:true})
+    Object.defineProperty(event,'touches',{value:kind==='end'?[]:[{clientY:y,clientX:100}]})
+    pull.dispatchEvent(event)
+  }
+  touch('start',100);touch('move',132);touch('end',132)
+  check(el('stream')===pull,'short gesture ignored')
+  touch('start',100);touch('move',190)
+  check(el('pullHint').textContent.includes('Thả'),'pull armed')
+  touch('end',190)
+  check(el('stream')!==pull&&place===0&&trail[0]!==base&&shuffling,'pull refresh')
+  startTrail('folk')
+  const firstFolk=trail[0]
+  feedChooser()
+  drawer.querySelector('.shuffleList').click()
+  check(!drawer.open&&trail[0]!==firstFolk&&trail.every(k=>folkIndex.has(k)),'filtered shuffle')
+  const slot=el('stream').children[place]
+  const row=slot.querySelector('.responses').getBoundingClientRect()
+  check(row.left>=0&&row.right<=innerWidth&&row.bottom<app.querySelector('.feedTools').getBoundingClientRect().top,'controls fit')
+  vote(1).click()
+  const kept=d.kept.join()
+  feedChooser()
+  drawer.querySelector('.personalInfo button').click()
+  check(!discovery.votes.size&&d.kept.join()===kept,'reset keeps saved shelf')
   startTrail('write')
   const question=feedCards.get(trail[0]).title
   el('stream').firstElementChild.querySelector('.begin').click()

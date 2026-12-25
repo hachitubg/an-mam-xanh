@@ -1,6 +1,6 @@
 // Stable ids only. The mood and the current position live in this tab.
-let trail=[],place=0,feeling=-1,batch=0,feedMode='all'
-// Only a numeric offset for the public mix is remembered on this device.
+let trail=[],place=0,feeling=-1,feedMode='all'
+// The numeric editorial cursor is independent from local suggestions.
 // Never store a selected mood, bookmark or private journal data here.
 function nextMixOffset(){
   try{
@@ -128,36 +128,43 @@ function orderMoments(round=0,mode=feedMode,m=feeling,seed=mode==='all'&&m<0?mix
   const one=kind=>rotate(forMood(kind),1)[0]
   return [one('folk'),one('story'),one('write'),one('saying'),one('essay'),one('excerpt')]
 }
-function startTrail(mode='all',m=-1,id){
+function startTrail(mode='all',m=-1,id,shuffle=false,exclude){
   if(!leaveNote())return
   if(openNames[mode]&&!openPools[mode].length)return openMenu(mode)
   closeSheet()
   if(openNames[mode])checkOpen()
-  batch=0;place=0;feeling=m;feedMode=mode
+  trailBase=place=0;feeling=m;feedMode=mode
   bookmarkTrail=!!id
+  shuffling=shuffle
   mixOffset=nextMixOffset()
-  trail=orderMoments()
+  trail=suggestPage(0,pageSize(),exclude?[exclude]:[])
   if(id&&feedCards.has(id))trail=[id,...trail.filter(x=>x!==id)].slice(0,10)
   show(homePage(),0)
 }
 function resetTrail(){
-  place=batch=0;feeling=-1;feedMode='all';trail=[];bookmarkTrail=false
+  place=trailBase=0;feeling=-1;feedMode='all';trail=[];bookmarkTrail=shuffling=false
 }
 function moreMoments(){
   if(place<trail.length-1){stepFeed(1);return}
-  const next=orderMoments(++batch)
-  if(next.length<2&&next[0]===trail.at(-1))return startTrail()
-  if(next[0]===trail.at(-1))[next[0],next[1]]=[next[1],next[0]]
+  const next=nextPage()
+  if(!next.length||next[0]===trail.at(-1))return startTrail()
+  place=trail.length
   trail.push(...next)
-  place=trail.length-next.length
-  if(trail.length>40){trail.splice(0,next.length);place-=next.length}
+  trimTrail()
   go(0)
 }
 function feedChooser(){
-  sheet('Chọn chủ đề',`<div class=choices>${Object.entries(modes).map(([key,label])=>`<button class=outline aria-pressed="${key===feedMode&&feeling<0}" onclick="startTrail('${key}')">${label}</button>`).join('')}</div>
+  sheet('Chọn chủ đề',`<button class="outline wide shuffleList" onclick="closeSheet();shuffleTrail()">${shuffleIcon} Xáo trộn danh sách</button>
+    <div class=choices>${Object.entries(modes).map(([key,label])=>`<button class=outline aria-pressed="${key===feedMode&&feeling<0}" onclick="startTrail('${key}')">${label}</button>`).join('')}</div>
     <h3>Theo tâm trạng</h3>
     <div class=chips>${themes.map((v,i)=>`<button class=chip aria-pressed="${feeling===i}" onclick="startTrail('all',${i})">${v}</button>`).join('')}</div>
-    <button class="outline wide" onclick="openMenu()">${ic(1)} Kho mở</button>`)
+    <button class="outline wide" onclick="openMenu()">${ic(1)} Kho mở</button>
+    <details class=personalInfo><summary>Gợi ý trên thiết bị này</summary>
+      <p>Kéo xuống ở bài đầu để xáo trộn. Chọn Ngẫu nhiên để đổi một bài trong danh sách hiện tại.</p>
+      <p>Chạm ngón tay hướng lên để xem thêm bài tương tự, hướng xuống để xem ít hơn. Chạm lại để bỏ chọn.</p>
+      <p>Phản hồi và lịch sử đọc gần đây chỉ nằm trong trình duyệt này. Người dùng chung trình duyệt sẽ có cùng gợi ý.</p>
+      <button class="outline wide" onclick="clearDiscovery()">Đặt lại gợi ý</button>
+    </details>`)
 }
 function saveButton(id){
   const active=d.kept.includes(id)
@@ -176,22 +183,32 @@ function feedEntry(id,i){
       ${byline?`<small class=credit>${esc(byline)}</small>`:''}
       <div class=responses>
         <button class="pill begin" onclick="enterMoment('${id}')">${ic(c.kind==='write'?4:1)} ${c.cta}</button>
+        ${voteButtons(id)}
         ${saveButton(id)}
       </div>
     </div></article>`
 }
+const shuffleIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h2c6 0 8 12 14 12h2m-3-3 3 3-3 3M3 18h2q2 0 4-3m6-6q2-3 4-3h2m-3-3 3 3-3 3"/></svg>'
 function homePage(){
-  if(!trail.length){mixOffset=nextMixOffset();trail=orderMoments()}
+  if(!trail.length){
+    mixOffset=nextMixOffset()
+    shuffling=discovery.dayChanged||performance.getEntriesByType?.('navigation')[0]?.type==='reload'
+    trail=nextPage()
+  }
   return `<div class=land aria-hidden=true></div>
   <div class=skyGlow aria-hidden=true></div>
   <button class=topic onclick="feedChooser()">${themes[feeling]||modes[feedMode]||openNames[feedMode]} ${ic(7)}</button>
   <div class=stream id=stream aria-label="Khoảnh khắc của An">${trail.map(feedEntry).join('')}</div>
   <div class=rail><button class=round aria-label="Bài trước" onclick="stepFeed(-1)">${ic(8)}</button><div class=dots aria-hidden=true>${'<i></i>'.repeat(5)}</div><button class=round aria-label="Bài tiếp theo" onclick="stepFeed(1)">${ic(7)}</button></div>
-  <button class=nextMoment onclick="stepFeed(1)"><span></span>${ic(7)}</button>`
+  <span id=pullHint hidden></span><span id=discoveryHint role=status></span>
+  <div class=feedTools>
+  <button class=nextMoment onclick="stepFeed(1)"><span></span>${ic(7)}</button>
+  <button class=surprise onclick="surpriseMe()" aria-label="Đọc một bài ngẫu nhiên">${shuffleIcon} Ngẫu nhiên</button></div>`
 }
 function mountTrail(){
   const root=el('stream')
   if(!root?.isConnected)return
+  bindPull(root)
   let lastOpenCheck=0,lastSeen=-1
   const align=()=>{root.scrollTop=root.children[place].offsetTop}
   align()
@@ -201,8 +218,9 @@ function mountTrail(){
     let i=0
     for(const child of root.children)if(child.offsetTop<=root.scrollTop+root.clientHeight*.5)i++;else break
     place=Math.max(0,i-1)
+    if(!bookmarkTrail)seenMoment(trail[place])
     if(feedMode==='all'&&feeling<0&&!bookmarkTrail){
-      const offset=mixOffset+(batch+1)*10-trail.length+place
+      const offset=mixOffset+trailBase+place
       if(offset!==lastSeen){
         lastSeen=offset
         try{storage.anMixPosition=String((offset+1)%1000000)}catch{}
@@ -213,18 +231,12 @@ function mountTrail(){
       checkOpen()
     }
     if(place===trail.length-1&&trail.length>1){
-      const next=orderMoments(++batch)
+      const next=nextPage()
       if(next.length>1){
-        if(next[0]===trail.at(-1))[next[0],next[1]]=[next[1],next[0]]
         const start=trail.length
         trail.push(...next)
         root.insertAdjacentHTML('beforeend',next.map((id,k)=>feedEntry(id,start+k)).join(''))
-        if(trail.length>40){
-          const excess=trail.length-40
-          trail.splice(0,excess);place-=excess
-          for(let j=0;j<excess;j++)root.firstElementChild.remove()
-          align()
-        }
+        trimTrail(root)
       }
     }
     Array.from(root.children).forEach((a,j)=>a.inert=j!==place)
