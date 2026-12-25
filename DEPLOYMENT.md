@@ -1,0 +1,160 @@
+# An – Mầm Xanh · Triển khai và quản trị
+
+**[Mở website đang chạy](https://an-mam-xanh.t-h-ch-1372.chatgpt.site/)**
+
+Địa chỉ chia sẻ với bạn bè là **https://an-mam-xanh.t-h-ch-1372.chatgpt.site/**
+
+Bản đối chiếu ngày **25/12/2026** · An **2.3** · ChatGPT Sites **v14** · Truy cập công khai · Firebase **Spark**.
+
+Khách có thể đọc sách và thiền ngay. An yêu cầu đăng nhập Google khi mở Sổ tay, đánh dấu bài hoặc lưu tiến độ cá nhân. Chia sẻ đường dẫn website không chia sẻ phiên đăng nhập hay nhật ký.
+
+## 1. Mở đúng nơi cần quản lý
+
+| Việc cần làm | Mở ở đâu |
+| --- | --- |
+| Xem website, đăng nhập hoặc sao lưu ghi chú của mình | [An – Mầm Xanh](https://an-mam-xanh.t-h-ch-1372.chatgpt.site/) → Sổ tay |
+| Quản lý bản phát hành | Mở ChatGPT Sites trong workspace đã xuất bản An. Chọn dự án có đúng địa chỉ ở trên và kiểm tra phiên bản đang phát hành. |
+| Xem mã nguồn ứng dụng | [GitHub](https://github.com/hachitubg/an-mam-xanh) · [Nhánh phát triển](https://github.com/hachitubg/an-mam-xanh/tree/feature/initial-mvp) · [PR #2](https://github.com/hachitubg/an-mam-xanh/pull/2) |
+| Xem kết quả kiểm thử | [GitHub Actions](https://github.com/hachitubg/an-mam-xanh/actions/workflows/an.yml) |
+| Quản lý tài khoản và xem mã người dùng (UID) | [Firebase Authentication → Users](https://console.firebase.google.com/project/an-mam-xanh/authentication/users) |
+| Xem dữ liệu theo UID | [Firestore → Data](https://console.firebase.google.com/project/an-mam-xanh/firestore/databases/-default-/data) |
+| Kiểm tra quyền đọc, ghi | [Firestore → Rules](https://console.firebase.google.com/project/an-mam-xanh/firestore/databases/-default-/security/rules) |
+| Theo dõi số lần đọc, ghi, xóa | [Firestore → Usage](https://console.firebase.google.com/project/an-mam-xanh/firestore/databases/-default-/usage/prev-24h) |
+| Xem gói dịch vụ và quyền quản trị | [Firebase Console](https://console.firebase.google.com/project/an-mam-xanh/overview) → Project settings → Usage and billing hoặc Users and permissions |
+
+Đăng nhập Firebase bằng tài khoản Google có quyền quản trị dự án `an-mam-xanh`. Người đăng nhập vào website không tự có quyền quản trị Firebase.
+
+## 2. Website hoạt động thế nào?
+
+- **ChatGPT Sites** phát hành website tĩnh trên hạ tầng **Cloudflare**. Trình duyệt tải giao diện, nội dung đọc cài sẵn và bài tập từ đây. Website vẫn hoạt động khi máy của người quản trị tắt.
+- **GitHub** lưu mã nguồn. [Quy trình GitHub Actions](.github/workflows/an.yml) chạy kiểm thử khi đẩy mã lên `feature/initial-mvp`. **Đẩy mã hoặc gộp PR không tự cập nhật website.** Bản phát hành được quản lý riêng trong Sites.
+- **Firebase Authentication** xác thực Google và cấp một UID cho mỗi tài khoản. **Cloud Firestore Standard** lưu dữ liệu cá nhân trong cơ sở dữ liệu `(default)`, vùng `asia-southeast1` (Singapore). Ứng dụng gọi Firebase trực tiếp từ trình duyệt.
+- **Trình duyệt** lưu cỡ chữ, giao diện sáng tối, âm thanh, vị trí đọc và tùy chọn lời hỏi thăm. [Service worker](src/sw.js) lưu bản sao các tệp tĩnh để đọc và tập ngoại tuyến sau lần tải thành công. Đăng nhập và đồng bộ cần mạng.
+
+### Mốc đối chiếu khi cần tìm lại bản 2.3
+
+| Thành phần | Định danh |
+| --- | --- |
+| Dự án ChatGPT Sites | `appgprj_6b29db27fec88191b324d19f2977c78e` |
+| Bản phát hành Sites | v14 · `5370d44b5321f944f832577b7c64c2ffab732109` |
+| Mã ứng dụng 2.3 | [56afc13](https://github.com/hachitubg/an-mam-xanh/commit/56afc13390f914c12b05202cd56274b1f86e7309) · Đạt 49 kiểm thử Node. Bộ kiểm thử giao diện chạy riêng trong Chrome xem trước tại 320×640, 390×844 và 430×932, dùng sự kiện chạm mô phỏng và tài khoản thử. |
+| Bản 2.2 trước đó | v13 · `03b30be7a713459973c6b580a9d91291c60e6d1d` |
+| Mã ứng dụng 2.2 | [2d7c2bc](https://github.com/hachitubg/an-mam-xanh/commit/2d7c2bcd04e0662964a34eca6287c3d67bfa6898) · 43 kiểm thử Node đạt, kiểm tra trình duyệt đạt tại 320×640, 390×844 và 430×932 trên bản xem trước với tài khoản giả lập. |
+| Bản 2.1 trước đó | v12 · commit trong kho nguồn riêng của Sites `c4ec82440a24eef3e6370953a2e41eea128c70ef` |
+| Mã ứng dụng 2.1 | [21a1748](https://github.com/hachitubg/an-mam-xanh/commit/21a1748d4bfe2752adfc15b3ea4af18a2891b211) · [Kết quả kiểm thử](https://github.com/hachitubg/an-mam-xanh/actions/runs/51709575525) |
+| Mốc trước khi tuyển chọn nội dung | Sites v11 (`0434e4fb55abd0227f0a81537edbaff97d256323`) · [An 2.0 có câu hỏi](https://github.com/hachitubg/an-mam-xanh/commit/00e8763b9c868c6b12dbcb5ad40cdbb8fa905bc9) |
+| Mốc An 2.0 trước khi thêm câu hỏi | Sites v10 (`b238fa2d33af2c2f58b7197e74dee84dc9be0cf3`) · [17183e1](https://github.com/hachitubg/an-mam-xanh/commit/17183e16e15e8312dd3f1d573887bee1055d68e0) · [Kết quả kiểm thử](https://github.com/hachitubg/an-mam-xanh/actions/runs/51034204198) |
+| Firebase | Dự án `an-mam-xanh` · ứng dụng web **An – Mầm Xanh Web** · đăng nhập Google |
+
+Mã GitHub và mã Sites thuộc hai kho khác nhau. Trước An 2.0, bản ổn định là Sites v9 (`749e5850ecd633c3a7cfdb84ae969af9420fbc0c`) và [mã GitHub 1.7](https://github.com/hachitubg/an-mam-xanh/commit/093eb6417b28e2afbcaa96227bc0fc5ec43879de). Khi cập nhật tài liệu này, kiểm tra bản đang phục vụ người dùng trong Sites trước khi thay các mốc trên.
+
+## 3. Dữ liệu riêng, đồng bộ và sao lưu
+
+An lưu ghi chú, lịch sử tập, ngày tập và bài đã lưu theo UID. An 2.0 giữ các trường dữ liệu về cây, chương đã đọc và tô sáng cũ để tương thích với bản sao lưu. Cấu hình Firebase và quy tắc truy cập giữ nguyên. Sau khi đăng nhập, hoàn tất buổi tập sẽ cập nhật tiến độ. Cảm xúc và phần viết trong bài chỉ được đưa vào Sổ tay khi người dùng chọn lưu.
+
+**Trước khi đổi thiết bị**, chờ dòng **Đã đồng bộ**. Đăng nhập cùng tài khoản Google trên thiết bị mới. An theo dõi thay đổi phiên bản hồ sơ trên Firestore và tải dữ liệu mới khi có mạng. Chỉ nội dung đã lưu mới đồng bộ. Bản nháp đang gõ nằm trong trang. Tránh sửa cùng lúc trên hai thiết bị.
+
+### Kho mở từ An 1.7
+
+Mở **Khám phá → Dành cho bạn → Kho mở** để xem số mục và giờ tải gần nhất của từng nguồn. Cả hai dùng MediaWiki Action API trực tiếp trên trình duyệt, không cần khóa API. Chỉ gửi danh sách chủ đề, tên thể loại hoặc mã trang công khai. Máy chủ Wikimedia nhận địa chỉ IP khi kết nối. Yêu cầu bỏ cookie và trang giới thiệu, không có UID, tâm trạng hay nội dung sổ tay.
+
+- [Wikiquote](https://vi.wikiquote.org/) trả các phiên bản mới nhất theo danh sách 50 chủ đề, tác giả và bộ tục ngữ trong [src/open.js](src/open.js). An lọc dòng ngắn, loại trùng, bỏ mã đánh dấu, gắn liên kết tới phiên bản nguồn. Tên chủ đề không xác thực tác giả. Nội dung cộng đồng có thể có sai sót.
+- [Wikisource](https://vi.wikisource.org/) trả tối đa 500 mục trong thể loại **Truyện ngụ ngôn La Fontaine**. Khi người đọc mở một truyện, An tải văn bản theo mã trang, lọc định dạng và giữ trong bộ nhớ của phiên. Có thể xem nguyên bản nếu cấu trúc trang không phù hợp.
+- Sau 24 giờ kể từ lần tải thành công, An kiểm tra từng nguồn khi vào Kho mở hoặc duyệt nội dung trong kho. Luồng chính dùng bản tuyển chọn có sẵn, không chèn bài tự động từ API. Không có tác vụ chạy khi đóng ứng dụng. Dùng **Kiểm tra lại** để làm mới sớm, tối thiểu 30 giây giữa các lần gọi thủ công. Thay đổi trên các trang hoặc trong thể loại sẽ được lấy theo chu kỳ. Thêm chủ đề mới ngoài phạm vi này cần sửa mã rồi phát hành lại.
+- Trình duyệt lưu riêng hai bản công khai `anOpenV1words` và `anOpenV1tales` nếu được phép. Khi nguồn lỗi hoặc dữ liệu rỗng, An giữ bộ gần nhất, vẫn có thể đọc các bài 1.6. Nếu bài đã lưu biến mất ở nguồn, định danh vẫn còn trong hồ sơ để người dùng tự bỏ. Không lưu văn bản của kho mở vào Firestore khi yêu thích hoặc đánh dấu.
+
+### Nội dung và minh họa từ An 2.2
+
+- [src/discovery.js](src/discovery.js) bổ sung 15 câu dân gian, 12 chuyện thật, hai danh ngôn và ba phần bình thơ. Các câu dân gian có liên kết đối chiếu, các chuyện được kể lại theo nguồn công khai. Toàn văn bài thơ mở qua Wikisource khi có mạng. Sáu truyện ngụ ngôn cũ trong [src/wisdom.js](src/wisdom.js) vẫn mở được từ Sổ tay.
+- [src/feed.js](src/feed.js) phối hợp 15 câu dân gian, 22 danh ngôn, 12 chuyện thật, 18 bài triết lý, 24 câu hỏi và 3 thẻ thơ. Từ An 2.3, phản hồi và lịch sử làm thay đổi thứ tự, tần suất gợi ý. Trích sách có bộ lọc riêng và cũng có thể xuất hiện khi xáo trộn hoặc chọn ngẫu nhiên trong luồng chung. Kho tuyển chọn được cập nhật khi phát hành bản mới.
+
+### Gợi ý cục bộ từ An 2.3
+
+- [src/preferences.js](src/preferences.js) xếp hạng theo phản hồi cùng thể loại và chủ đề. Luồng chung tránh 59 thẻ vừa xem khi đọc liên tục. Lần tải lại hoặc mở vào ngày mới sẽ đổi thứ tự. Các bài mới thêm hoặc sửa so với danh mục đã thấy được ưu tiên. Bài cộng đồng mới chỉ xuất hiện trong Kho mở. Không có lịch tự động tìm bài, API gợi ý hoặc dịch vụ mới.
+- `anMixPosition` lưu vị trí trong luồng chung. `anDiscoveryV1` lưu ngày theo giờ thiết bị, dấu nhận biết phiên bản nội dung, mã bài vừa thay đổi, tối đa 120 mã gần đây và 300 phản hồi. Các khóa này dùng chung trong cùng hồ sơ trình duyệt, không đồng bộ vào Firebase hoặc bản sao Sổ tay. Nếu trình duyệt chặn lưu trữ, phản hồi chỉ có hiệu lực trong phiên.
+- Chọn tên chủ đề → **Gợi ý trên thiết bị này → Đặt lại gợi ý** để xóa phản hồi và lịch sử gần đây. Dấu trang và nhật ký vẫn giữ nguyên.
+- Khi biên tập, giữ nguyên mã định danh để các bài đã lưu vẫn mở đúng. Đối chiếu từng câu với tác phẩm, ghi rõ vị trí, nguồn và người dịch. Tách lời bình khỏi câu trích. Chạy lại kiểm thử và thử các bộ lọc trong **Dành cho bạn**, bao gồm **Đọc tiếp**, **Suy ngẫm**, **Viết suy nghĩ** và **Thở 30 giây**.
+
+- [src/guide.js](src/guide.js) ghép từng bước với một minh họa theo mã bài. Thêm bước cần cập nhật cả `cueMap` và tiêu đề tương ứng. [src/guide.css](src/guide.css) quản lý chuyển động, tạm dừng và chế độ tĩnh. `src/covers.webp.b64` là một bộ sáu tranh tạo cho An, nhúng khi dựng. Không cần tải ảnh hay dùng API tạo hình khi chạy.
+- Các thay đổi trong bản này giữ nguyên Firebase, quy tắc Firestore và định dạng sao lưu.
+
+### Kiểm tra giao diện An 2.3 sau phát hành
+
+1. Tải lại trang khi có mạng. Nếu còn giao diện cũ, lưu bản nháp trước khi đóng thẻ và mở lại. Không cần xóa dữ liệu trang.
+2. Mở **Khám phá → Dành cho bạn → Chuyện thật**. Kiểm tra cách chia đoạn, đổi cỡ chữ bằng **Aa**, chạm **×** để ở lại bài. Mở lại và chọn **Tiếp tục khám phá** để sang đúng một bài kế tiếp.
+3. Trong **Thơ Việt**, thử lưu cả bài bằng dấu trang. Chọn vài dòng trong bài và nhấn **Lưu đoạn**. Kiểm tra cả bài ở **Sổ tay → Đã lưu** và phần đã chọn trong nhật ký. Đoạn người dùng chọn lưu vào nhật ký được đồng bộ cùng ghi chú.
+4. Vào **Thiền → Thở 30 giây**, thử tạm dừng và quay lại. Thử **Tập trung → Xem trước 6 bước**, chọn bước 5, bắt đầu rồi dừng và tiếp tục. Thử cả chế độ giảm chuyển động. Dùng **Tìm thêm bài tập** để lọc theo thời lượng. Bật âm thanh bằng nút sóng âm nếu muốn. Giọng đọc phụ thuộc vào thiết bị.
+5. Kiểm tra **Sổ tay → Hoạt động thiền** và **Tài khoản và sao lưu**. Không dùng nhật ký thật trong kiểm thử.
+6. Chọn **Dành cho bạn → Câu hỏi**. Kiểm tra khách có thể vuốt tiếp. Dùng tài khoản thử để chọn **Viết vài dòng**, lưu câu trả lời, kiểm tra vị trí đọc được giữ nguyên và nhật ký có cả câu hỏi lẫn câu trả lời. Các câu hỏi nằm trong `src/feed.js`. Giữ nguyên thứ tự mã `q0` đến `q23` để dấu trang cũ luôn đúng.
+
+7. Kéo xuống ở đầu luồng và thử **Xáo trộn danh sách** trong một chủ đề. Chọn **Ngẫu nhiên** rồi vuốt về bài trước. Bấm thích, đổi sang ít hiển thị và bấm lại để hủy. Kiểm tra bài hiện tại, bộ lọc và dấu trang vẫn đúng.
+
+### Sao lưu và xử lý lỗi
+
+| Tình huống | Cách xử lý trong Sổ tay |
+| --- | --- |
+| Đã dùng An trước khi có đăng nhập | Trên đúng máy và trình duyệt cũ, chọn **Chuyển dữ liệu cũ**. Kiểm tra email rồi mới xác nhận gộp. Dữ liệu cũ trong `anBook` vẫn còn trên máy. |
+| Muốn giữ một bản riêng | Chọn **Lưu bản sao**. Cất tệp `An-so-tay.json` ở nơi riêng tư. Tệp chưa mã hóa, không đẩy lên GitHub. |
+| Muốn khôi phục từ tệp | Sao lưu hiện trạng trước, chọn **Khôi phục** rồi kiểm tra email. Thao tác này **thay thế** dữ liệu tài khoản hiện tại sau khi xác nhận. |
+| Báo chưa đồng bộ | Giữ trang mở, kiểm tra mạng và chọn **Thử đồng bộ lại**. Nếu vẫn lỗi, lưu bản sao trước khi rời trang. |
+| Có thay đổi trên thiết bị khác | Lưu bản sao phần đang làm, đăng nhập lại để lấy bản mới nhất rồi đối chiếu. Tránh khôi phục đè lên bản mới hơn. |
+
+**Trên máy dùng chung**, chỉ chuyển dữ liệu khi chắc chắn đó là dữ liệu của mình. Bản cũ không lưu danh tính. Lần xác nhận đầu tiên gắn thao tác chuyển trên trình duyệt đó với UID đã chọn. Đăng xuất An khi dùng xong.
+
+### Dành cho người quản trị
+
+1. Tìm UID trong **Authentication → Users**. Một tài khoản mới có thể chưa có tài liệu Firestore cho tới khi có thay đổi cần lưu.
+2. Trong **Firestore → Data**, tìm `members/{uid}`. Tài liệu này giữ phiên bản và số phần. Nội dung nằm ở `members/{uid}/parts/{index}` dưới dạng các khối byte UTF-8. Dùng giao diện An để quản lý từng ghi chú của mình. Sửa tay một khối có thể làm hỏng cả hồ sơ.
+3. [Quy tắc Firestore](firestore.rules) yêu cầu đăng nhập Google, email đã xác minh và UID trùng chủ dữ liệu. Không cấp quyền liệt kê mọi người dùng cho ứng dụng. Dữ liệu **chưa mã hóa đầu cuối** nên người có đủ quyền quản trị vẫn có thể truy cập.
+4. Xóa tài khoản Authentication và xóa hồ sơ Firestore là hai việc riêng. An chưa có quy trình tự động xóa dữ liệu liên quan khi xóa tài khoản. Kiểm tra cả tài liệu gốc và các phần con khi xử lý yêu cầu xóa.
+
+## 4. Hạn mức miễn phí
+
+Tại lần đối chiếu, dự án dùng **Spark**, chưa liên kết thanh toán. Hạn mức Firestore Standard dưới đây dùng chung cho toàn dự án, không tính riêng cho từng tài khoản.
+
+| Tài nguyên | Hạn mức miễn phí |
+| --- | ---: |
+| Cơ sở dữ liệu | 1 |
+| Dung lượng lưu trữ | 1 GiB |
+| Đọc tài liệu | 50.000 lượt/ngày |
+| Ghi tài liệu | 20.000 lượt/ngày |
+| Xóa tài liệu | 20.000 lượt/ngày |
+| Dữ liệu truyền ra | 10 GiB/tháng |
+
+Hạn mức ngày được làm mới khoảng nửa đêm theo giờ Thái Bình Dương của Hoa Kỳ. Khi hết hạn mức, thao tác liên quan có thể bị từ chối cho đến khi hạn mức được làm mới. Spark không tự chuyển sang gói trả phí. Các con số trên không phải hạn mức truy cập website của Cloudflare.
+
+**Cách ước lượng tải:** Với hồ sơ vừa một phần, mỗi lần đồng bộ thành công thường ghi hai tài liệu gồm phần nội dung và tài liệu phiên bản. Hồ sơ lớn hơn cần nhiều lượt ghi vì An ghi lại toàn bộ các phần. [Mã ứng dụng](src/account.js) giới hạn mỗi hồ sơ ở 12 phần × 600.000 byte, tức 7,2 MB. Đây là giới hạn của An. Từ 1.1, An theo dõi tài liệu phiên bản và đọc lại hồ sơ khi có bản mới. Theo dõi cả lượt đọc và ghi trong **Usage** trước khi mở rộng số người dùng.
+
+Đối chiếu khi cần thay đổi gói tại [hạn mức Firestore](https://firebase.google.com/docs/firestore/quotas), [gói dịch vụ Firebase](https://firebase.google.com/docs/projects/billing/firebase-pricing-plans) và [hạn mức Authentication](https://firebase.google.com/docs/auth/limits).
+
+## 5. Phát hành một bản mới
+
+### Chuẩn bị bản dựng
+
+1. Chọn commit GitHub cần phát hành và kiểm tra hai nhóm kiểm thử `check`, `firestore` trên Actions. Nếu nhánh khác không kích hoạt workflow, chạy kiểm thử trước khi phát hành.
+2. Vào Firebase Console → **Project settings → General → Your apps → An – Mầm Xanh Web → SDK setup and configuration**. Lấy đúng bốn trường cấu hình web công khai trong ví dụ dưới đây.
+3. Chạy từ thư mục gốc với Node.js 22 trở lên. Thay hai giá trị mẫu trước khi chạy. Không đưa mật khẩu, OAuth client secret, khóa tài khoản dịch vụ hoặc bản sao nhật ký vào kho mã.
+
+```bash
+export AN_FIREBASE_WEB='{"apiKey":"THAY_API_KEY_WEB","authDomain":"an-mam-xanh.firebaseapp.com","projectId":"an-mam-xanh","appId":"THAY_APP_ID_WEB"}'
+node build.cjs
+node --test tests/*.test.cjs
+node tests/browser.cjs
+```
+
+Bước cuối cần Google Chrome. Có thể đặt biến `CHROME` trỏ tới trình duyệt. Quy trình kiểm thử Firestore bằng trình giả lập nằm trong [an.yml](.github/workflows/an.yml).
+
+**Nếu thiếu `AN_FIREBASE_WEB`**, [build.cjs](build.cjs) vẫn tạo được trang nhưng chức năng đăng nhập bị khóa. Biến này được đọc lúc dựng bản web. Chỉ đặt biến sau khi dựng sẽ không cập nhật HTML.
+
+### Đưa bản dựng lên đúng website
+
+1. Trong ChatGPT Sites, mở dự án đã ghi ở mục 2. Ghi lại phiên bản đang chạy để có thể quay lại. Giữ nguyên tên miền và quyền truy cập công khai.
+2. Trong kho nguồn của Sites, giữ `.openai/hosting.json` trỏ tới thư mục tĩnh `dist`. Cập nhật cùng lúc bốn tệp từ bản dựng vừa kiểm thử gồm `index.html`, `sw.js`, `icon.svg` và `manifest.webmanifest`. Tệp `An.html` dùng để mở riêng, không phải trang chủ của website.
+3. Nếu sửa quyền truy cập, kiểm thử [firestore.rules](firestore.rules) rồi cập nhật riêng ở **Firestore → Rules**. Nếu đổi tên miền, thêm tên miền mới tại **Authentication → Settings → Authorized domains** và kiểm tra đăng nhập trước khi chuyển người dùng.
+4. Lưu phiên bản mới trong Sites, phát hành và kiểm tra trạng thái thành công cùng URL trả về. Không cần tạo một website Firebase Hosting thứ hai.
+5. Mở website trên điện thoại. Thử đọc và thiền khi chưa đăng nhập, kiểm tra Sổ tay và thao tác lưu yêu cầu Google. Dùng tài khoản thử để lưu một ghi chú mẫu, đợi đồng bộ rồi đăng nhập lại trên thiết bị khác. Kiểm tra tài khoản thử thứ hai không thấy ghi chú đó.
+6. Ghi lại ngày, phiên bản Sites, commit GitHub, kết quả kiểm thử và thay đổi cấu hình trong tài liệu này.
+
+### Khi cần quay lại bản cũ
+
+Chọn bản đã chạy ổn định trong cùng dự án Sites và phát hành lại. Kiểm tra URL công khai, tải lại trang khi có mạng để cập nhật bộ nhớ đệm rồi thử đăng nhập. **Quay lại bản web không khôi phục dữ liệu hoặc quy tắc Firebase.** Nếu lỗi nằm ở quyền truy cập, đối chiếu quy tắc đã phát hành với commit tương ứng và kiểm thử trước khi áp dụng lại. Không mở quyền đọc ghi công khai để chữa lỗi đăng nhập.

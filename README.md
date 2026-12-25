@@ -1,21 +1,64 @@
-# An · Mầm Xanh
+# An · Mầm Xanh 2.3
 
-Sổ học và thực hành thiền tiếng Việt dành cho điện thoại. Nội dung do An biên soạn dựa trên chủ đề của chín chương *Search Inside Yourself* (Chade-Meng Tan, 2012). Có thể đọc song song với sách. Ví dụ, câu hỏi, thời lượng và lộ trình do An thiết kế. Tham khảo liên kết trong **Đọc sách → Thuật ngữ & tài liệu**.
+[Mở An](https://an-mam-xanh.t-h-ch-1372.chatgpt.site/) · [Triển khai, quản trị và sao lưu](DEPLOYMENT.md)
 
-## Dùng thử
+Mở An để đọc vài dòng, lấy lại sự tập trung hoặc ghi lại điều đang nghĩ. Có ba mục ở cuối màn hình.
 
-- Dựng bằng Node.js 22 trở lên với `node build.cjs`. Không cần cài thư viện.
-- Mở `dist/An.html` trong trình duyệt cho phép chạy JavaScript. Tệp này có sẵn chữ, phông và hình minh họa. Trên Android, tải xuống rồi mở bằng Chrome. Một số trình xem tệp chỉ hiển thị trang tĩnh.
-- Để thử bản web, phục vụ thư mục `dist` bằng máy chủ tĩnh cục bộ, ví dụ `python3 -m http.server 8080 --directory dist --bind 127.0.0.1` rồi mở http://localhost:8080/. Bản này có manifest và bộ nhớ đệm ngoại tuyến khi chạy trên localhost hoặc HTTPS. Cần tải xong lần đầu. Không có bước tự động xuất bản.
-- Chạm vào Mầm Xanh để thở tự nhiên hai phút. Trong **Thực hành → Hơi thở và cánh bướm**, chọn thở tự nhiên hoặc nhịp 4 giây vào, 6 giây ra. Hãy chọn nhịp thoải mái và dừng nếu khó chịu. Chạm màn hình để hiện nút tạm dừng.
-- **Đọc sách** có 46 mục, tìm kiếm không dấu, cỡ chữ, đánh dấu, tô sáng, ghi chú, đọc thành tiếng và 9 câu hỏi tình huống có giải thích. **Thực hành** có 45 bài trong 10 nhóm và lịch gợi ý 12 tuần. Có thể tự chuyển bước, viết hoặc tập theo thời gian. Lời dẫn chữ luôn dùng được. Âm thanh, giọng tiếng Việt, toàn màn hình và giữ màn hình sáng phụ thuộc thiết bị, trình duyệt và quyền.
-- Đọc xong một chương để nhận hạt. Chạm dấu cộng trong **Khu vườn** để trồng thêm tối đa năm cây bên cạnh Mầm Xanh. Mỗi ngày địa phương có buổi hoàn tất tính một lần. Sáu giai đoạn bắt đầu ở mốc 0, 3, 7, 14, 30 và 60 ngày. Nghỉ một ngày vẫn giữ tiến độ.
+- **Khám phá** mở ngay khi vào An. Chạm **Dành cho bạn** để chọn chủ đề hoặc thể loại. Vuốt lên để đổi bài. Trong bài, **Aa** chỉnh cỡ chữ, **×** trở về thẻ hiện tại và **Tiếp tục khám phá** chuyển sang thẻ kế tiếp. An chỉ gợi ý viết hoặc thở khi có liên quan đến nội dung.
+- **Thiền** có bài thở 30 giây và 45 bài thực hành có hướng dẫn, do An biên soạn dựa trên các chủ đề trong *Search Inside Yourself* của Chade-Meng Tan. Có thể tìm theo tên, chủ đề hoặc thời lượng. Giọng đọc tiếng Việt tùy thiết bị.
+- **Sổ tay** dành cho nhật ký và các bài đã lưu. Trong Khám phá, chạm dấu trang để lưu cả bài. Để lưu vài dòng vào nhật ký, chọn văn bản trong bài rồi nhấn **Lưu đoạn**. An kèm tên bài và tác giả nếu có.
+
+## Chọn đọc và thực hành
+
+Trong **Dành cho bạn**, An ưu tiên bài mới hoặc vừa được sửa khi có bản cập nhật. Vào ngày mới theo giờ thiết bị hoặc khi tải lại trang, An đổi thứ tự đọc. Khi vuốt liên tục trong luồng chung, An tránh lặp lại 59 bài vừa xem.
+
+- **Kéo xuống** ở đầu danh sách rồi thả hoặc chạm tên chủ đề → **Xáo trộn danh sách**. An giữ bộ lọc đang chọn. Ở luồng chung, thao tác xáo trộn có thể đưa cả trích sách vào danh sách.
+- **Ngẫu nhiên** mở một bài khác trong phạm vi đang đọc. Vuốt xuống để trở về bài trước.
+- Chạm **👍** để gặp thêm bài cùng chủ đề hoặc thể loại, **👎** để giảm gợi ý tương tự. Chạm lại để bỏ chọn. Không cần đăng nhập để phản hồi.
+- **Dành cho bạn → Gợi ý trên thiết bị này → Đặt lại gợi ý** xóa phản hồi và lịch sử gợi ý cục bộ, giữ nguyên Sổ tay. Người dùng chung trình duyệt có cùng gợi ý.
+- **Lời ông bà** có 15 câu dân gian với lời bình của An và liên kết đối chiếu. **Chuyện thật** có 12 câu chuyện ngắn dựa trên bài phát biểu, phỏng vấn và tư liệu công khai.
+- **Thơ Việt** có hai câu trích và góc đọc của An cho mỗi bài. Nhấn **Đọc toàn bài** khi có mạng. **Trích sách** vẫn có bộ lọc riêng.
+- **Kho mở** lấy thêm nội dung từ Wikiquote và Wikisource. Các mục lưu từ phiên bản trước vẫn giữ mã cũ.
+
+**Thiền** có sáu bài chính, từ thở tự nhiên, nhận ra xao nhãng, quét cơ thể đến xử lý cơn giận, tâm từ và thiền đi bộ. Chạm vào tranh để xem mục tiêu, mở **Xem trước** và chạm số bước để xem minh họa. Khi bắt đầu, hình và lời dẫn đổi cùng bước. Bài tự chuyển có thể tạm dừng. Bài thủ công chờ bạn bấm **Tiếp**. Khi đi bộ, xem trước ở nơi an toàn, cất điện thoại rồi mới đi.
+
+Chọn **Thở 30 giây** nếu muốn bắt đầu ngay. Chọn **Tìm thêm bài tập** để tra toàn bộ 45 bài. Thiết bị bật giảm chuyển động sẽ thấy hình tĩnh theo bước.
+
+## Câu hỏi trong Khám phá
+
+**Dành cho bạn** đan xen câu hỏi với bài đọc. Tần suất có thể thay đổi theo phản hồi. Chọn **Dành cho bạn → Câu hỏi** để xem riêng 24 câu hoặc chọn một tâm trạng để gặp câu hỏi phù hợp. Các mục riêng như **Thơ Việt** và **Chuyện thật** chỉ hiện đúng thể loại đã chọn.
+
+Bạn có thể nghĩ thầm rồi vuốt tiếp. Chạm dấu trang để giữ câu hỏi, hoặc chọn **Viết vài dòng** để trả lời. Sau khi bạn nhấn **Lưu vào sổ tay**, An ghi câu hỏi cùng câu trả lời vào nhật ký và giữ nguyên vị trí đang đọc.
+
+## Chạy thử
+
+```sh
+node build.cjs
+python3 -m http.server 8000 --directory dist --bind 127.0.0.1
+```
+
+Mở [localhost](http://localhost:8000/). Sau lần tải thành công, có thể dùng nội dung cài sẵn và bài thiền ngoại tuyến nếu trình duyệt hỗ trợ service worker. Kho mở lấy thêm nội dung từ Wikiquote và Wikisource khi có mạng. Các bản dịch và nhận xét được phân biệt với nguyên văn. Xem nguồn, chu kỳ cập nhật và giới hạn trong [hướng dẫn vận hành](DEPLOYMENT.md). Giao diện đã bỏ phần đọc theo chương và khu vườn. Hồ sơ cũ vẫn giữ dữ liệu tương ứng.
 
 ## Sổ tay và quyền riêng tư
 
-An không có tài khoản, máy chủ nhận ghi chú hoặc đồng bộ đám mây. Phần viết trong bài tập chỉ vào sổ khi bạn chọn lưu. Đọc thành tiếng dùng chức năng giọng nói của trình duyệt cho bài học và lời hướng dẫn. Nhật ký không được gửi đi.
+Bạn có thể đọc, nghe và thực hành khi chưa đăng nhập. Ghi chú, lưu đoạn và đánh dấu bài yêu cầu tài khoản Google. Sau khi hoàn tất một buổi tập với tư cách khách, bạn có thể đăng nhập để ghi nhận buổi đó hoặc rời đi mà không lưu.
 
-Tiến độ và nhật ký dùng localStorage nếu được phép. Chế độ riêng tư, xóa dữ liệu trình duyệt, mở tệp từ đường dẫn khác hoặc chuyển giữa bản tệp và bản web có thể khiến dữ liệu cũ không còn hiện. Trước khi chuyển máy hay nâng cấp, chọn **Sổ tay → Lưu bản sao**. Giữ tệp JSON ở nơi riêng tư vì nội dung chưa mã hóa. **Khôi phục** sẽ hỏi trước khi thay thế dữ liệu hiện tại. Phiên bản cũ thiếu ngày tập vẫn giữ lịch sử buổi tập nhưng không suy ra được ngày.
+Google xác thực qua Firebase Authentication. Mặc định, phiên được giữ trong thẻ trình duyệt nếu thiết bị hỗ trợ. Chỉ chọn **Ghi nhớ trên thiết bị riêng** trên máy cá nhân. Trên máy dùng chung, hãy đăng xuất trước khi rời máy. Vào **Sổ tay → Tài khoản và sao lưu → Tài khoản** để kiểm tra đồng bộ và đặt PIN sáu số. PIN chỉ khóa giao diện cho tài khoản trên trình duyệt này, không mã hóa dữ liệu. Có thể xác minh lại bằng Google nếu quên PIN.
+
+Khi có mạng, An theo dõi phiên bản trên Firestore và tải lại hồ sơ khi có thay đổi. Khi có xung đột, An giữ bản đang làm trong bộ nhớ và báo lỗi. Lưu bản sao trước khi rời trang, rồi đối chiếu với máy kia. Chờ **Đã đồng bộ** trước khi đổi máy.
+
+Firestore lưu mục tiêu, thời lượng đã chọn, thời gian từng buổi từ 1.4, bài yêu thích và đã lưu, ghi chú, ngày tập, bài đã hoàn thành, các trường cũ về chương đã đọc, cây, đánh dấu và tô sáng theo UID. Chỉ gửi câu trả lời và cảm xúc khi chủ động lưu ghi chú. Quy tắc chặn khách và tài khoản khác. Quản trị viên dự án có quyền quản lý dữ liệu. Nội dung và tệp sao lưu chưa mã hóa đầu cuối. Chế độ sáng tối, cỡ chữ, vị trí đọc, âm thanh và tùy chọn lời hỏi thăm ở trên trình duyệt.
+
+Dữ liệu cũ trong `anBook` vẫn nằm nguyên trên máy. Sau khi đăng nhập trên trình duyệt cũ, chọn **Sổ tay → Chuyển dữ liệu cũ** và kiểm tra email trước khi xác nhận. An gộp các mục và giữ số lượt tập cao hơn của từng bài để tránh đếm hai lần khi thử lại. Lần xác nhận đầu tiên gắn thao tác chuyển trên trình duyệt này với UID đã chọn. Bản cũ không có danh tính nên không thể chứng minh chủ sở hữu trên máy dùng chung. Giữ trình duyệt riêng tư. Nếu đã có tệp JSON, **Khôi phục** sẽ hỏi trước khi thay dữ liệu hiện có trong tài khoản.
+
+## Cấu hình Firebase trước khi phát hành
+
+1. Dùng dự án Firebase riêng cho An, gói Spark, không liên kết thanh toán. Đăng ký ứng dụng web. Bật phương thức Google trong Authentication và thêm tên miền thực của An vào Authorized domains.
+2. Tạo Cloud Firestore mặc định trong chế độ production. Áp dụng `firestore.rules` từ kho mã. Kiểm tra quy tắc trên emulator bằng job firestore. Không áp dụng các quy tắc này lên dự án dùng chung.
+3. Đặt biến môi trường dựng `AN_FIREBASE_WEB` là JSON chỉ gồm bốn trường web công khai `apiKey`, `projectId`, `authDomain` và `appId`. Không đưa khóa tài khoản dịch vụ hoặc OAuth client secret vào ứng dụng. Dựng bằng `node build.cjs`. Khi thiếu cấu hình, phần riêng tư bị khóa. Không xuất bản bản dựng đó thay bản đang dùng.
+4. Kiểm tra đăng nhập thật trên tên miền đã khai báo bằng hai tài khoản thử, lưu và đăng xuất, đọc lại trên thiết bị thứ hai, kiểm tra chuyển tài khoản trước khi phát hành. Không chuyển ghi chú thật vào môi trường thử.
+
+Mỗi hồ sơ dùng `members/{uid}` cho phiên bản và số phần, cùng `members/{uid}/parts/{index}` cho nội dung UTF-8 chia thành tối đa 12 phần, mỗi phần 600.000 byte. Nếu vượt giới hạn, bản cũ vẫn còn và giao diện báo lỗi.
 
 ## Kiểm thử
 
@@ -27,9 +70,9 @@ node tests/browser.cjs
 
 Bước cuối cần Google Chrome, có thể đặt biến môi trường CHROME trỏ đến trình duyệt. GitHub Actions chạy các bước trên cho nhánh feature/initial-mvp. Có thể chạy cả hai bộ bằng `node --test tests/*.cjs` trên máy có Chrome.
 
-- Kiểm tra logic ngày, dữ liệu, tất cả bài tập, bài đọc, câu hỏi, hẹn giờ và bản sao.
-- Kiểm tra bằng Chrome headless trong khung 320×640, 390×844 và 430×932. Bao gồm đọc, làm bài, ghi chú, khôi phục, tưới cây và quay lại từ màn hình thở. Các khung này mô phỏng kích thước hiển thị. Cần thử trực tiếp trên Safari iOS và Chrome Android để xác nhận bàn phím, giọng nói, phát âm thanh, lưu tệp và hành vi khi khóa màn hình.
+- Kiểm tra logic ngày, dữ liệu, tất cả bài tập, bài đọc, lọc chủ đề, hẹn giờ và bản sao.
+- Kiểm tra bằng Chrome headless trong khung 320×640, 390×844 và 430×932. Bao gồm đọc, chuyển sang bài kế tiếp, lưu đoạn, mở bài thiền và quay lại từ màn hình thở. Các khung này mô phỏng kích thước hiển thị. Cần thử trực tiếp trên Safari iOS và Chrome Android để xác nhận bàn phím, giọng nói, phát âm thanh, lưu tệp và hành vi khi khóa màn hình.
 
 ## Mã nguồn
 
-Trong src, book.js và practices.js chứa nội dung. app.js điều hướng và quản lý dữ liệu. session.js và breath.html điều khiển buổi tập. growth.js và art.js vẽ vườn và linh vật. shell.html, theme.css và sw.js cung cấp giao diện và chức năng ngoại tuyến. Thư mục docs chứa hình tham khảo. Chỉnh mã nguồn rồi dựng lại thay vì sửa dist.
+Trong `src/`, `feed.js`, `reader.js`, `discovery.js`, `preferences.js`, `wisdom.js` và `open.js` phụ trách trải nghiệm đọc và nguồn mở. `practices.js`, `guide.js`, `guide.css`, `session.js`, `breath.html` và `sounds.js` điều khiển bài thiền. `app.js` quản lý điều hướng và sổ tay. `account.js` và `privacy.js` quản lý đồng bộ và khóa giao diện. `shell.html`, `theme.css` và `feed.css` định hình giao diện. Khi chỉnh sửa, thay đổi mã nguồn rồi dựng lại bản trong `dist/`.

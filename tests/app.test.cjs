@@ -1,15 +1,12 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm')
 const logic=fs.readFileSync('src/growth.js','utf8')
-const {growth,complete}=vm.runInNewContext(logic+';({growth,complete})')
-test('six stages including upper boundaries',()=>{
-  for (const [n,i] of [[0,0],[1,0],[2,0],[3,1],[6,1],[7,2],[13,2],[14,3],[29,3],[30,4],[59,4],[60,5],[90,5]])assert.equal(growth(n).level,i)
-})
+const {complete}=vm.runInNewContext(logic+';({complete})')
 test('same day counts once, breaks preserve days',()=>{
   let d={done:[]}
   for(const i of [1,1,20,25])complete(d,1,new Date(2026,11,i))
   assert.equal(d.days.length,3);assert.equal(d.done.length,4)
 })
-function run(){
+function run(signedIn=true){
   const src=fs.readFileSync('dist/An.html','utf8').split('<script>')[1].split('</script>')[0]
   let frame,ms=0
   const handlers={}, nodes={},noop=()=>{}
@@ -18,24 +15,28 @@ function run(){
       setAttribute:noop,append:noop,showModal(){this.open=true},close(){this.open=false},value:''}
   }
   const canvas=new Proxy({},{get:(obj,k)=>obj[k]||(()=>({addColorStop:noop}))})
-  const ctx=vm.createContext({TextDecoder,atob,clearInterval,setInterval:noop,setTimeout:noop,
+  const ctx=vm.createContext({location:{protocol:'https:'},TextEncoder,TextDecoder,atob,clearTimeout,clearInterval,setInterval:noop,setTimeout:noop,
     window:{addEventListener:(e,f)=>handlers[e]=f},document:{body:{...element(),append(e){frame=e}},
     addEventListener:noop,createElement:element,getElementById:k=>['mini','garden'].includes(k)?null:(nodes[k]??=element())},
     app:element(),nav:element(),performance:{now:()=>ms},scrollTo:noop,scrollY:0,confirm:()=>true,Path2D:class{},canvas})
   nodes.field={getContext:()=>canvas,isConnected:true}
   const evaluate=str=>vm.runInContext(str,ctx)
   evaluate(src+';d.still=true;d.bell=false')
+  if(signedIn)evaluate("useAccount({uid:'test',email:'test@example.test',raw:null,write:async()=>{}})")
   return {evaluate,handlers,ctx,nodes,frame:()=>frame,advance:n=>ms+=n}
 }
-test('practice returns to garden, ignores unrelated message and adds a day',()=>{
+test('practice returns to meditation, ignores unrelated message and adds a day',()=>{
   const {evaluate,handlers,ctx,frame}=run()
-  evaluate('go(3);play(0,3)')
-  assert.match(ctx.app.innerHTML,/Gieo hạt/)
+  evaluate('go(2);play(0,2)')
+  assert.match(ctx.app.innerHTML,/Thở 30 giây/)
   new Function(frame().srcdoc.split('<script>')[1].split('</script>')[0])
   handlers.message({source:{},data:'complete'})
   assert.equal(evaluate('d.done.length'),0)
   for(let data of ['complete','back'])handlers.message({source:frame().contentWindow,data})
-  assert.match(ctx.app.innerHTML,/1 ngày thực hành/)
+  assert.ok(evaluate('session.finished && session.p.id===0'))
+  assert.equal(evaluate('d.done.length'),1)
+  evaluate('exitSession()')
+  assert.match(ctx.app.innerHTML,/Chọn bài tập/)
 })
 test('all exercises have lesson and week links',()=>{
   const {evaluate}=run()
@@ -43,13 +44,14 @@ test('all exercises have lesson and week links',()=>{
   assert.equal(evaluate('lessons.length'),9)
   assert.ok(evaluate('practices.every(p=>p.steps.length && lessons[p.chapter-1] && kinds[p.kind] && weeks.some(w=>w.includes(p.id)))'))
 })
-test('all five tabs, plan, search, chapter navigation and garden art run',()=>{
-  const {evaluate,nodes}=run()
-  evaluate('for(let i=0;i<5;i++)go(i);plan();for(let i=0;i<9;i++){read(i);doneReading()}')
-  evaluate('findText("dong cam")')
-  assert.match(nodes.results.innerHTML,/đồng cảm/i)
-  evaluate('for(let i=1;i<6;i++)plantSlot(i);for(let i=0;i<6;i++)render(canvas,360,800,1,false,i,i);front(canvas,1,0,titles[0],false)')
-  assert.equal(evaluate('Object.keys(d.planted).length'),5)
+test('three main destinations, no garden or book navigation',()=>{
+ const {evaluate,ctx}=run()
+ for(const i of [0,2,4]){
+   evaluate('go('+i+')')
+   assert.equal((ctx.nav.innerHTML.match(/<button/g)||[]).length,3)
+   assert.match(ctx.nav.innerHTML,/Khám phá.*Thiền.*Sổ tay/)
+   assert.doesNotMatch(ctx.app.innerHTML,/Khu vườn|Thư viện|Đọc tiếp chương/)
+ }
 })
 test('43 sessions with manual and clock transitions, no double credit',()=>{
   const {evaluate,advance}=run()
@@ -76,26 +78,24 @@ test('notes escape markup and invalid imports are normalized',()=>{
   assert.ok(ctx.app.innerHTML.includes('&lt;img'))
   assert.equal(evaluate('loadState(JSON.stringify({c:789,notes:[false]})).c'),0)
 })
-test('first reading, font choices and quizzes in every chapter',()=>{
-  const {evaluate,nodes}=run()
-  assert.equal(evaluate('d.c'),0)
-  assert.equal(evaluate('lessons.flat().length'),46)
-  assert.equal(evaluate('weeks.length'),12)
-  for(let j=0;j<9;j++){
-    evaluate('read('+j+');answerQuiz(d.c,1-checks[d.c][3])')
-    assert.match(nodes.feedback.textContent,/Thử cân nhắc/)
-    evaluate('answerQuiz(d.c,checks[d.c][3])')
-    assert.match(nodes.feedback.textContent,/^Đúng hướng\. .{15}/)
-    assert.ok(evaluate('practices.some(p=>p.chapter===d.c+1)'))
-  }
-  for(const size of [22,24,17,18,20]){
-    evaluate('resize()')
-    assert.equal(evaluate('loadState(JSON.stringify(d)).size'),size)
-  }
+test('reader shows context-specific actions and type preferences',()=>{
+ const {evaluate,nodes}=run()
+ for(const [id,expected] of [['excerpt-page',false],['saying-tam',false],['essay-map',true]]){
+   evaluate("readWisdom('"+id+"')")
+   assert.equal(nodes.sheet.innerHTML.includes('Viết suy nghĩ'),expected)
+   assert.match(nodes.sheet.innerHTML,/Tiếp tục khám phá/)
+   assert.doesNotMatch(nodes.sheet.innerHTML,/Thở 30 giây/)
+ }
+ evaluate("readWisdom('saying-attention')")
+ assert.match(nodes.sheet.innerHTML,/Thở 30 giây/)
+ for(const size of [22,24,17,18,20]){
+   evaluate('readerSize()')
+   assert.equal(evaluate('loadState(JSON.stringify(d)).size'),size)
+ }
 })
 test('journal, selected passages, garden and settings survive backup round trip',async()=>{
   const {evaluate}=run()
-  evaluate('read(3);mark();highlight(0);doneReading();plantSlot(1);record(28);addNote("Lắng nghe");d.dark=true')
+  evaluate('d.mark=[3];d.highlights=["3-0-0"];d.read=[3];d.planted={1:["2026-1-1"]};record(28);addNote("Lắng nghe");d.dark=true')
   const before=evaluate('backupText()')
   await evaluate('const saved=backupText();d=loadState(null);restoreBackup({text:async()=>saved})')
   assert.equal(evaluate('backupText()'),before)
@@ -113,4 +113,477 @@ test('daily plan advances only once and does not suggest tomorrow as today',()=>
   evaluate('record(0);record(0);plan()')
   assert.match(ctx.app.innerHTML,/Ngày 1 · 2 phút · Đã tập/)
   assert.doesNotMatch(ctx.app.innerHTML,/Hôm nay/)
+})
+test('old marked passages still open without the retired course',()=>{
+ const {evaluate,nodes}=run()
+ evaluate('d.mark=[3];d.highlights=["1-0-0"];notebook()')
+ assert.ok(evaluate('app.innerHTML.includes("l1-0")&&app.innerHTML.includes("l3-0")'))
+ evaluate('openSaved("l3-0")')
+ assert.match(nodes.sheet.innerHTML,/Tiếp tục khám phá/)
+ assert.doesNotMatch(nodes.sheet.innerHTML,/Mở cả chương/)
+})
+test('service worker and offline assets are built',()=>{
+  new Function(fs.readFileSync('dist/sw.js','utf8'))
+  for(const name of ['icon.svg','index.html','manifest.webmanifest'])assert.ok(fs.existsSync('dist/'+name))
+})
+test('45 specific goals, prompts and valid timed steps',()=>{
+  const {evaluate}=run()
+  assert.equal(evaluate('new Set(practices.map(p=>p.reflection)).size'),45)
+  assert.equal(evaluate('new Set(practices.map(p=>p.goal)).size'),45)
+  assert.ok(evaluate('practices.every(p=>p.steps.length>=3&&p.goal&&p.reflection&&stepTimes(p).length===p.steps.length+1&&p.steps.every((v,i)=>v&&stepTimes(p)[i]<stepTimes(p)[i+1]))'))
+  assert.ok(evaluate('moods.every(([,a,b])=>a!==b&&practices[a]&&practices[b])'))
+})
+test('distraction practice has repeatable help, preserves time and optional mood note',()=>{
+  const {evaluate,advance,nodes}=run()
+  evaluate('closeWelcome();play(6,0,0);begin()')
+  advance(32000);evaluate('tick()')
+  assert.match(nodes.layer.innerHTML,/món ăn/)
+  evaluate('focusHelp();focusHelp(1)')
+  advance(180000);evaluate('tick();leaveHelp()')
+  assert.ok(evaluate('session.running&&session.ms===32000&&session.i===1'))
+  evaluate('pauseSession();focusHelp();focusHelp(3);leaveHelp()')
+  assert.ok(evaluate('!session.running&&d.notes.length===0&&session.i===1'))
+  evaluate('pauseSession()');advance(280000);evaluate('tick()')
+  assert.ok(evaluate('session.finished&&d.done.length===1&&d.notes.length===0'))
+  evaluate('el("reflection").value="Gót chân";savePractice();savePractice()')
+  assert.ok(evaluate('d.notes.length===1&&d.notes[0].includes("Xao nhãng")&&d.notes[0].includes("Gót chân")'))
+})
+
+test('old quote bookmarks still have sources but no dedicated course',()=>{
+ const {evaluate,nodes}=run()
+ evaluate('openSaved("t0")')
+ assert.match(nodes.sheet.innerHTML,/href="https:/)
+ assert.match(nodes.sheet.innerHTML,/Tiếp tục khám phá/)
+})
+test('last article continues to a new batch in the same topic',()=>{
+ const {evaluate}=run()
+ for(const mode of ['saying','excerpt','essay','poem']){
+  evaluate('startTrail("'+mode+'")')
+  for(let i=0;i<6;i++){
+    const old=evaluate("place=trail.length-1;trail[place]")
+    evaluate("moreMoments()")
+    assert.notEqual(evaluate('trail[place]'),old)
+    assert.equal(evaluate('feedCards.get(trail[place]).kind'),mode)
+    assert.ok(evaluate('trail.length<=40'))
+  }
+ }
+})
+test('guest has no access to notebook, saved items, old notes, backup or practice credit',async()=>{
+  const {evaluate,nodes,ctx}=run(false)
+  evaluate('storage.anBook=JSON.stringify({notes:["do not upload"]});closeWelcome();go(4)')
+  assert.ok(nodes.login.open)
+  assert.doesNotMatch(ctx.app.innerHTML,/do not upload|id=note/)
+  for(const expr of ['go(4)','moodJournal(1)','savedTray()','keepMoment("w1","kept")']){
+    evaluate('dismissLogin();'+expr)
+    assert.ok(nodes.login.open)
+  }
+  evaluate('dismissLogin();record(1);addNote("secret");play(5,0);begin();finishPractice();savePractice()')
+  assert.doesNotMatch(nodes.layer.innerHTML,/id=reflection/)
+  assert.equal(evaluate('backupText()'),'')
+  assert.equal(evaluate('d.notes.length+d.done.length+d.days.length+d.read.length'),0)
+  evaluate('loginAfterPractice();firebaseClient={signIn:async()=>({uid:"a",email:"a@sample.test",raw:null,write:async()=>{}})}')
+  await evaluate('loginGoogle()')
+  assert.equal(evaluate('d.done.length'),1)
+  assert.match(nodes.layer.innerHTML,/id=reflection/)
+  assert.equal(evaluate('d.notes.length'),0)
+  assert.equal(evaluate('JSON.parse(storage.anBook).notes[0]'),'do not upload')
+})
+test('private writes never enter browser preferences, and logout clears the current view',async()=>{
+  const {evaluate,ctx}=run(false)
+  evaluate('let sent; useAccount({uid:"a",email:"A",raw:null,write:async payload=>sent=payload});addNote("my secret");go(4)')
+  await new Promise(setImmediate)
+  assert.match(evaluate('sent'),/my secret/)
+  assert.doesNotMatch(evaluate('JSON.stringify(storage)'),/secret|notes|days|done/)
+  assert.match(ctx.app.innerHTML,/my secret/)
+  evaluate('logout();useAccount({uid:"b",email:"B",raw:null,write:async()=>{}});go(4)')
+  assert.equal(evaluate('d.notes.length'),0)
+  assert.doesNotMatch(ctx.app.innerHTML,/my secret/)
+})
+test('failed sync retains changes and offers retry without claiming they were saved',async()=>{
+  const {evaluate}=run(false)
+  evaluate('useAccount({uid:"a",email:"A",raw:null,write:async()=>{throw Error("network")}});addNote("hello")')
+  await new Promise(setImmediate)
+  assert.match(evaluate('syncText(account)'),/Chưa đồng bộ/)
+  evaluate('account.write=async()=>{};retrySync()')
+  await new Promise(setImmediate)
+  assert.match(evaluate('syncText(account)'),/^Đã đồng bộ$/)
+  assert.match(evaluate('account.saved'),/hello/)
+})
+test('cloud transaction handles Unicode across chunks, stale devices and account separation',async()=>{
+  const {evaluate,ctx}=run(false)
+  const data=new Map()
+  ctx.api={
+    doc:(...parts)=>parts.join('/'),Bytes:{fromUint8Array:v=>({toUint8Array:()=>v})},
+    runTransaction:(_,fn)=>fn({
+      get:async ref=>({exists:()=>data.has(ref),data:()=>data.get(ref)}),
+      set:(ref,val)=>data.set(ref,val),delete:ref=>data.delete(ref)
+    })
+  }
+  const first=await evaluate('openVault(api,"db","first")')
+  const stale=await evaluate('openVault(api,"db","first")')
+  const large=JSON.stringify({notes:['🌿'.repeat(160000)],done:[3]})
+  await first.write(large)
+  assert.equal((await evaluate('openVault(api,"db","first")')).raw,large)
+  assert.equal((await evaluate('openVault(api,"db","other")')).raw,null)
+  await assert.rejects(stale.write(large),/conflict/)
+  await first.write('{"notes":[],"done":[]}')
+  assert.equal(data.size,2)
+})
+
+test('legacy transfer requires confirmation and never reopens for another account',async()=>{
+  const {evaluate}=run(false)
+  evaluate('storage.anBook=JSON.stringify({notes:["legacy"],days:["2026-1-1"],done:[2,2]}); let copies=[];useAccount({uid:"u1",email:"first",raw:null,write:async p=>copies.push(p)})')
+  evaluate('confirm=()=>false;importLegacy()')
+  assert.equal(evaluate('copies.length+d.notes.length'),0)
+  evaluate('confirm=()=>true;importLegacy()')
+  await new Promise(setImmediate)
+  assert.equal(evaluate('copies.length'),1)
+  assert.equal(evaluate('d.notes[0]'),"legacy")
+  assert.equal(evaluate('d.done.length'),2)
+  assert.equal(evaluate('storage.anImported'),"1")
+  evaluate('logout();useAccount({uid:"u2",email:"second",raw:null,write:async p=>copies.push(p)});importLegacy()')
+  assert.equal(evaluate('copies.length'),1)
+  assert.equal(evaluate('d.notes.length'),0)
+})
+
+test('personal suggestions fit every budget and link to an existing reading',()=>{
+  const {evaluate}=run()
+  assert.ok(evaluate(`goals.every((goal,g)=>[3,5,10,15].every(budget=>Array.from({length:85},(_,n)=>{
+    const {p,chapter,part}=nextPractice({...d,goal:g,budget,days:Array(n).fill("day")})
+    return p.min<=budget&&lessons[chapter][part][1].length>5
+  }).every(Boolean)))`))
+})
+test('summary uses local Monday through Sunday, saved moods only, and supports older history',()=>{
+  const {evaluate}=run()
+  assert.equal(evaluate('weekOf(0,new Date(2027,0,1)).map(x=>dayKey(x)).join()'),'2026-12-28,2026-12-29,2026-12-30,2026-12-31,2027-1-1,2027-1-2,2027-1-3')
+  evaluate('d=loadState(JSON.stringify({notes:["legacy"],days:[dayKey()],done:[1]}));record(6,73);record(5,20);addNote("hello",0,0)')
+  assert.ok(evaluate('let w=summaryFor(d,weekOf(0)); w.days===1&&w.events.length===2&&w.seconds===93&&w.before[0]===1&&w.after[0]===1'))
+  evaluate('deleteNote(0)')
+  assert.ok(evaluate('d.feelings.length===1&&!summaryFor(d,weekOf(0)).before.some(Boolean)'))
+  assert.equal(evaluate('loadState(backupText()).events.length'),0)
+  assert.equal(evaluate('loadState(JSON.stringify(JSON.parse(backupText()).an)).events.length'),2)
+})
+test('practice clock excludes time paused and does not credit skipped steps as elapsed minutes',()=>{
+  const {evaluate,advance}=run()
+  evaluate('play(6,2);begin()')
+  advance(4200);evaluate('pauseSession()');advance(120000);evaluate('pauseSession();jump(1)')
+  advance(2700);evaluate('finishPractice();finishPractice()')
+  assert.equal(evaluate('d.events.length'),1)
+  assert.equal(evaluate('d.events[0].seconds'),7)
+  assert.equal(evaluate('d.feelings.length'),0)
+})
+test('PIN verifier is bound to the browser and never exported',async()=>{
+  const {evaluate,ctx}=run()
+  ctx.crypto=require('node:crypto').webcrypto
+  const proof=await evaluate('pinDigest("240583",[1,2,3,4])')
+  assert.equal(proof.length,32)
+  assert.notDeepEqual(proof,await evaluate('pinDigest("240584",[1,2,3,4])'))
+  evaluate('storage[pinKey()]="verifier"')
+  assert.doesNotMatch(evaluate('backupText()+privateData(d)'),/verifier/)
+  assert.ok(evaluate('logout();useAccount({uid:"other",email:"b",raw:null});!pinSetup()'))
+})
+test('two-device refresh preserves draft, rejects stale reads, stops on logout',async()=>{
+  const {evaluate,nodes}=run(false)
+  evaluate(`let stopped=false,head,rev=2;useAccount({uid:'member',email:'a',raw:null,revision:()=>1,
+    refresh:async()=>({revision:()=>2,raw:JSON.stringify({notes:["remote"],done:[2]})}),
+    watch(cb){head=cb;return ()=>stopped=true}});go(4);el("note").value="draft";head(2)`)
+  await new Promise(setImmediate)
+  assert.equal(evaluate('d.notes[0]'),'remote')
+  assert.equal(nodes.note.value,'draft')
+  evaluate('logout();head(3)')
+  assert.ok(evaluate('stopped&&!account&&!d.notes.length'))
+})
+test('dense prose preserves dialogue and escapes text safely',()=>{
+ const {evaluate,ctx}=run()
+ ctx.line='Một buổi chiều tôi đi ra bờ sông. '.repeat(16)+'“Có ai ở đó không?” Ông lão đáp lời.'
+ assert.ok(evaluate('paragraphParts(line).length>=3&&paragraphParts(line).join(" ")===line'))
+ assert.doesNotMatch(evaluate('paragraphs("<i>Chữ</i>")'),/<i>/)
+ assert.ok(evaluate('lowMotion()'))
+})
+test('browser-only settings and mood records survive validation without persisting user text on device',()=>{
+  const {evaluate}=run()
+  evaluate('d.volume=0;d.sky=3;d.rate=.72;d.ambience=2;d.budget=10;d.goal=3;addNote("my journal",2,1)')
+  assert.ok(evaluate('const restored=loadState(privateData(d));restored.budget===10&&restored.goal===3&&restored.feelings[0].after===1'))
+  assert.ok(evaluate('const prefs=guestState();prefs.volume===0&&prefs.ambience===2&&prefs.rate===.72&&!prefs.notes.length&&!prefs.goal'))
+  assert.doesNotMatch(evaluate('storage.anPreferences'),/journal|feelings|events/)
+})
+
+test('real Web Crypto PIN setup, failed unlock, successful unlock, removal',async()=>{
+  const {evaluate,ctx}=run()
+  ctx.crypto=require('node:crypto').webcrypto
+  evaluate('memoryOnly=false;pinDialog(1);el("pinInput").value=el("pinRepeat").value="159723"')
+  await evaluate('submitPin(1)')
+  assert.ok(evaluate('pinSetup()&&!el("privacy").open'))
+  evaluate('lockNow();el("pinInput").value="000000"')
+  await evaluate('submitPin(0)')
+  assert.ok(evaluate('el("privacy").open&&!el("pinInput").value'))
+  evaluate('el("pinInput").value="159723"')
+  await evaluate('submitPin(0)')
+  assert.ok(evaluate('!el("privacy").open&&pinSetup()'))
+  evaluate('pinDialog(2)')
+  await evaluate('submitPin(2)')
+  assert.ok(evaluate('!el("privacy").open&&!pinSetup()'))
+})
+
+test('readings and questions, unique pages and mood-specific themes',()=>{
+ const {evaluate}=run()
+ assert.ok(evaluate(`Object.keys(modes).filter(key=>key!=='tales').every(mode=>Array.from({length:31},(_,i)=>[-1,0,1,2,3,4,5].every(m=>{
+    const ids=orderMoments(0,mode,m,i)
+    return ids.length>1&&new Set(ids).size===ids.length&&ids.every(id=>feedCards.has(id)&&['essay','saying','excerpt','poem','write','story','folk'].includes(feedCards.get(id).kind))&&
+      (mode!=='all'||m<0||ids.every(id=>(wisdomIndex.get(id)?.mood??feedCards.get(id).mood??feedCards.get(id).n)===m))
+  })).every(Boolean))`))
+})
+test('feed saves ids to the account only and drops invalid ids on import and logout',()=>{
+ const {evaluate}=run()
+ evaluate('startTrail("all",4);keepMoment("s4","kept");keepMoment("s4","hearts")')
+ assert.ok(evaluate('loadState(privateData(d)).kept[0]==="s4"&&!guestState().hearts.length'))
+ assert.equal(evaluate('loadState(JSON.stringify({hearts:["bad","pause","q3","q3"]})).hearts.join()'),'q3')
+ evaluate('logout()')
+ assert.ok(evaluate('feeling===-1&&!d.kept.length&&!d.hearts.length'))
+})
+test('poetry requests include only public title and MediaWiki parameters',()=>{
+ const {evaluate}=run()
+ evaluate('startTrail("all",3);addNote("private words")')
+ const url=new URL(evaluate('poemURL(poetry[0][0])'))
+ assert.equal(url.hostname,'vi.wikisource.org')
+ assert.equal(url.searchParams.get('page'),'Nhàn')
+ assert.deepEqual([...url.searchParams.keys()],['action','prop','format','formatversion','origin','page'])
+})
+
+test('wisdom entries have stable ids, explicit sources and separate commentary',()=>{
+  const {evaluate}=run()
+  assert.equal(evaluate('wisdomIndex.size'),58)
+  assert.equal(evaluate('sayings.length+excerpts.length+essays.length'),56)
+  const data=JSON.parse(evaluate('JSON.stringify([...wisdomIndex.values()])'))
+  for(const c of data){
+    assert.ok(c.comment&&c.passage&&c.question.endsWith('?'))
+    assert.match(c.id,/^(essay|saying|excerpt)-[a-z]+$/)
+    if(c.kind==='essay')assert.ok(!c.url&&c.author==='An')
+    else{
+      assert.ok(c.book&&c.author&&c.part&&c.credit)
+      assert.equal(new URL(c.url).protocol,'https:')
+    }
+  }
+})
+test('each mood receives a relevant saying, reading and original reflection, also available separately',()=>{
+  const {evaluate}=run()
+  assert.ok(evaluate(`moods.every((_,m)=>Object.keys(wisdomKinds).every(kind=>{
+    const picked=orderMoments(0,'all',m,1).map(id=>wisdomIndex.get(id)).find(c=>c?.kind===kind)
+    const group=orderMoments(0,kind,-1,1)
+    return picked?.mood===m&&group.length===10&&group.slice(0,10).every(id=>wisdomIndex.get(id)?.kind===kind)
+  }))`))
+})
+test('favorite and saved entries survive reload while old bookmarks still resolve',()=>{
+  const {evaluate}=run()
+  evaluate('keepMoment("saying-tam","hearts");keepMoment("essay-map","kept");keepMoment("excerpt-page","kept");keepMoment("t0","kept")')
+  assert.ok(evaluate('const copy=loadState(privateData(d));copy.kept.length===3&&copy.hearts[0]==="saying-tam"&&copy.kept.every(id=>feedCards.has(id))'))
+  assert.doesNotMatch(evaluate('storage.anPreferences'),/essay-map|saying-tam|excerpt-page/)
+})
+
+const publicLine='Một giây đủ để nhận ra mình vừa đi xa.'
+function mockWiki(text){
+ return {query:{pages:[{pageid:1,title:'Hạnh phúc',revisions:[{revid:7,slots:{main:{content:text}}}]}]}}
+}
+test('remote text is limited to plain lines, deduplicated, and attributed to a revision',()=>{
+ const {evaluate,ctx}=run(false)
+ ctx.pages=mockWiki('* '+publicLine+'\n** Người được gán tên\n* '+publicLine+'\n* <a>Liên kết không đáng tin cậy</a>\n* https://example.net/khong-doc\n== Xem thêm ==\n* Một trang khác có thể được liên kết.').query.pages
+ assert.equal(evaluate("wikiWords(pages).length"),1)
+ assert.equal(evaluate("openCard('words',wikiWords(pages)[0]).rev"),7)
+ assert.equal(evaluate("openCard('tales',{title:'<img src=x>',page:12})"),undefined)
+ assert.ok(evaluate("!openID('ws1\\'')&&!openID('wq1-1<p>')&&!openID('ws-1')"))
+})
+test('one request per public API per day, independent of journal and mood, with offline fallback',async()=>{
+ const {evaluate,ctx}=run()
+ const calls=[]
+ Object.assign(ctx,{AbortController,clearTimeout,fetch:async(url,options)=>{
+   calls.push({url,options})
+   const query={categorymembers:[{ns:0,title:'Câu chuyện nhỏ',pageid:4}]}
+   return {ok:true,json:async()=>url.includes('wikiquote')?mockWiki('* '+publicLine):{query}}
+ }})
+ evaluate('feeling=3;addNote("personal")')
+ await evaluate('Promise.all([checkOpen(),checkOpen()])')
+ await evaluate('checkOpen()')
+ assert.equal(calls.length,2)
+ for(const {url,options} of calls){
+   assert.equal(options.credentials,'omit')
+   assert.equal(options.referrerPolicy,'no-referrer')
+   assert.doesNotMatch(decodeURIComponent(url),/personal|Bực bội|example.test/)
+   assert.ok(['vi.wikiquote.org','vi.wikisource.org'].includes(new URL(url).hostname))
+ }
+ assert.ok(evaluate("openPools.words.length===1&&openPools.tales[0]==='ws4'"))
+ assert.ok(evaluate("!JSON.stringify(privateData(d)).includes('Câu chuyện nhỏ')"))
+ ctx.fetch=async()=>{throw Error('network')}
+ await evaluate("openTimes.words-=openDay;openAttempts.words-=openDay;checkOpen()")
+ assert.ok(evaluate("openErrors.words&&!openErrors.tales&&openPools.words.length===1"))
+ assert.ok(evaluate("openPools.words=[];restoreOpen();openPools.words.length===1"))
+})
+test('new catalog updates without code changes and does not erase saved IDs when offline',()=>{
+ const {evaluate}=run()
+ assert.equal(evaluate("loadState(JSON.stringify({kept:['ws4','wq1-4p','ws-1']})).kept.join()"),'ws4,wq1-4p')
+ evaluate("installOpen('tales',Array.from({length:24},(_,i)=>({title:'Truyện số '+i,page:i+1})),Date.now())")
+ assert.equal(evaluate("new Set([...openBatch('tales',0),...openBatch('tales',1)]).size"),20)
+ assert.ok(evaluate("orderMoments(0,'all',-1).every(id=>!openID(id)&&!retired.has(id)&&!storyIndex.has(id))"))
+ assert.ok(evaluate("orderMoments(0,'saying',-1).every(id=>!openID(id))"))
+ assert.ok(evaluate("installOpen('tales',[{title:'Truyện mới',page:123}],Date.now());openBatch('tales',0).join()==='ws123'"))
+})
+
+test('reflections rotate across batches, respect themes and leave genre filters alone',()=>{
+ const {evaluate}=run()
+ assert.ok(evaluate(`
+   reflections.length===24 && sparks.every((s,i)=>feedCards.get('q'+i).title===s[2]) &&
+   new Set(reflections.map(r=>r[1])).size===24 &&
+   themes.every((_,m)=>reflections.filter(r=>r[0]===m).length===4&&orderMoments(0,'all',m)[2].startsWith('q')) &&
+   [0,11,24,301].every(seed=>{
+     const ids=Array.from({length:24},(_,r)=>orderMoments(r,'all',-1,seed)).flat()
+     const only=Array.from({length:3},(_,r)=>orderMoments(r,'write',-1,seed)).flat()
+     return ids.every((id,i)=>(feedCards.get(id).kind==='write')===((i+seed)%10===7)) &&
+       new Set(ids.filter(id=>id.startsWith('q'))).size===24 &&
+       only.every(id=>feedCards.get(id).kind==='write')&&new Set(only.slice(0,24)).size===24 &&
+       ['poem','folk','story','saying','excerpt','essay'].every(kind=>orderMoments(1,kind,-1,seed).every(id=>feedCards.get(id).kind===kind))
+   })
+ `))
+})
+
+test('each exercise has an explicit illustrated cue per step',()=>{
+ const {evaluate}=run()
+ for(const [id,n] of JSON.parse(evaluate("JSON.stringify(practices.map(p=>[p.id,p.steps.length]))"))){
+   assert.equal(evaluate('cueMap['+id+'].length'),n,'map '+id)
+   for(let i=0;i<n;i++){
+     const svg=evaluate('guideArt('+id+','+i+')')
+     assert.match(svg,/class="guideArt"/)
+     assert.doesNotMatch(svg,/undefined|NaN/)
+     assert.ok(evaluate('cueTitle('+id+','+i+')'))
+   }
+ }
+ assert.ok(evaluate("featured.every(id=>new Set(cueMap[id]).size===practices[id].steps.length)"))
+})
+test('stories are readable offline with sources and save as stable bookmarks',()=>{
+ const {evaluate,nodes}=run()
+ const ids=JSON.parse(evaluate("JSON.stringify([...storyIndex.keys(),...trueIndex.keys()])"))
+ assert.equal(new Set(ids).size,18)
+ for(const id of ids){
+   evaluate("enterMoment('"+id+"')")
+   assert.match(nodes.sheet.innerHTML,/An kể lại/)
+   assert.match(nodes.sheet.innerHTML,/href="https:/)
+   assert.match(nodes.sheet.innerHTML,/Tiếp tục khám phá/)
+   assert.ok(!nodes.sheet.innerHTML.includes('thoughtBtn'))
+   evaluate("closeSheet();keepMoment('"+id+"','kept')")
+ }
+ assert.equal(evaluate('loadState(privateData(d)).kept.length'),18)
+ assert.equal(evaluate("orderMoments(0,'poem').length"),3)
+ assert.ok(evaluate("feedCards.has('w5')&&feedCards.has('saying-peace')"))
+})
+
+test('every rolling set of 60 mixed cards is unique, with a balanced selection in 20 swipes',()=>{
+ const {evaluate}=run()
+ assert.ok(evaluate(`
+   Array.from({length:135},(_,seed)=>{
+     const ids=Array.from({length:6},(_,r)=>orderMoments(r,'all',-1,seed)).flat()
+     const kinds=ids.slice(0,20).map(id=>feedCards.get(id).kind)
+     return new Set(ids).size===60&&ids.every(id=>!retired.has(id)&&!storyIndex.has(id)&&!openID(id))&&
+       Object.entries({folk:5,saying:5,story:4,essay:3,write:2,poem:1}).every(([k,n])=>kinds.filter(t=>t===k).length===n)
+   }).every(Boolean)
+ `))
+ assert.equal(evaluate("orderMoments(0,'all',-1,0).slice(0,3).join()"),'true-point,folk-rim,saying-voice')
+ assert.ok(evaluate("storage.anMixPosition='61';mixOffset=nextMixOffset();orderMoments()[0]===mixedCard(61)"))
+ assert.equal(evaluate("storage.anMixPosition='Infinity';nextMixOffset()"),0)
+})
+test('new readings open offline with attribution, reflection, navigation and stable ids',()=>{
+ const {evaluate,nodes}=run()
+ const ids=JSON.parse(evaluate("JSON.stringify([...folkIndex.keys(),...trueIndex.keys(),...selectedPoems,'saying-voice','saying-pen'])"))
+ assert.equal(ids.length,32)
+ for(const id of ids){
+   evaluate("enterMoment('"+id+"')")
+   assert.match(nodes.sheet.innerHTML,/href="https:/)
+   assert.match(nodes.sheet.innerHTML,/class=prompt/)
+   assert.match(nodes.sheet.innerHTML,/Tiếp tục khám phá/)
+   assert.doesNotMatch(nodes.sheet.innerHTML,/undefined|Đang mở/)
+   evaluate("closeSheet();keepMoment('"+id+"','kept')")
+ }
+ assert.deepEqual(JSON.parse(evaluate("JSON.stringify(loadState(privateData(d)).kept)")),ids.reverse())
+})
+
+test('the discovery profile accepts only bounded public IDs, survives reload and stays out of sync',()=>{
+ const {evaluate}=run()
+ evaluate(`
+   d.notes=['private text'];d.kept=['folk-leaf']
+   storage[discoveryKey]=JSON.stringify({votes:[['true-point',1],['notes',1],['folk-ant',5],['q0',-1]],
+     recent:['true-seat','bad','true-seat'],fresh:['garbage']})
+   restoreDiscovery();storeDiscovery();restoreDiscovery()
+ `)
+ assert.ok(evaluate("discovery.votes.size===2&&discovery.votes.get('q0')===-1&&discovery.recent.join()==='true-seat'"))
+ assert.doesNotMatch(evaluate('storage[discoveryKey]'),/private text|notes|hearts|kept|email|uid|true-seat.*bad/)
+ assert.doesNotMatch(evaluate('privateData(d)'),/true-point|true-seat|anDiscoveryV1|recent|votes/)
+ assert.ok(evaluate("storage[discoveryKey]='broken';restoreDiscovery().votes.size===0"))
+ assert.ok(evaluate("Object.defineProperty(storage,discoveryKey,{get(){throw Error()},set(){throw Error()}});restoreDiscovery();seenMoment('q1');discovery.recent[0]==='q1'"))
+})
+test('likes and fewer requests affect both theme and category without editing saved items',()=>{
+ const {evaluate}=run(false)
+ const totals=evaluate(`[1,0,-1].map(v=>{
+   discovery.votes.clear()
+   if(v)discovery.votes.set('true-point',v)
+   return suggestPage(1,10,['true-point']).filter(id=>trueIndex.has(id)).length
+ })`)
+ assert.ok(totals[0]>totals[1]&&totals[1]>totals[2],String(totals))
+ assert.ok(evaluate("preferenceScores()('folk-rim')<preferenceScores()('folk-river')&&d.kept.length===0"))
+})
+test('changed and newly published readings lead on the next day and lose priority once seen',()=>{
+ const {evaluate}=run(false)
+ evaluate(`
+   const previousCatalog={...catalogMarks,'folk-leaf':'earlier'}
+   delete previousCatalog['true-seat']
+   storage[discoveryKey]=JSON.stringify({catalog:previousCatalog,day:'2001-1-1',recent:['true-seat','true-point','folk-leaf']})
+   restoreDiscovery()
+ `)
+ assert.ok(evaluate("discovery.dayChanged&&discovery.fresh.size===2&&discovery.recent.join()==='true-point'"))
+ assert.ok(evaluate("suggestPage(0,2).every(id=>discovery.fresh.has(id))"))
+ assert.ok(evaluate("seenMoment('folk-leaf');restoreDiscovery();!discovery.dayChanged&&!discovery.fresh.has('folk-leaf')&&suggestPage(0,1)[0]==='true-seat'"))
+})
+test('personalized shuffle retains 60 distinct readings in any uninterrupted 60 forward swipes',()=>{
+ const {evaluate}=run(false)
+ assert.ok(evaluate(`(()=>{
+   shuffling=true
+   discovery.votes.set('true-point',1);discovery.votes.set('q8',-1)
+   const viewed=[]
+   for(let i=0;i<17;i++){
+     const page=suggestPage(i*10,10,viewed.slice(-40))
+     if(page.length!==10)return false
+     for(const id of page){
+       if(viewed.slice(-59).includes(id)||!catalogIds.includes(id))return false
+       viewed.push(id);seenMoment(id)
+     }
+   }
+   return true
+ })()`))
+})
+test('shuffle and surprise preserve filters, saved entries and current path',()=>{
+ const {evaluate}=run()
+ assert.ok(evaluate(`(()=>{
+   d.kept=['true-point','w0']
+   for(const [mode,m] of [...Object.keys(shelves).map(k=>[k,-1]),...themes.map((_,i)=>['all',i])]){
+     startTrail(mode,m)
+     const old=trail[0]
+     seenMoment(old)
+     shuffleTrail()
+     if(trail[0]===old||new Set(trail).size!==trail.length)return false
+     const first=trail[0]
+     surpriseMe()
+     if(place!==1||first!==trail[0]||first===trail[1])return false
+     if(trail.some(id=>m<0?feedCards.get(id).kind!==mode:cardTheme(id)!==m))return false
+   }
+   return d.kept.join()==='true-point,w0'
+ })()`))
+})
+test('a one-entry open shelf is safe, new material stays in that shelf',()=>{
+ const {evaluate}=run(false)
+ assert.ok(evaluate(`(()=>{
+   const old={page:11,title:'Bài đọc một'}
+   installOpen('tales',[old],Date.now());startTrail('tales')
+   shuffleTrail();surpriseMe()
+   if(trail.join()!=='ws11')return false
+   installOpen('tales',[old,{page:12,title:'Bài đọc hai'}],Date.now())
+   if(suggestPage(0,1)[0]!=='ws12')return false
+   startTrail()
+   return trail.every(id=>!openID(id))
+ })()`))
 })

@@ -1,11 +1,17 @@
 const fs=require('node:fs')
 const get=file=>fs.readFileSync('src/'+file,'utf8')
-const code=['growth.js','book.js','practices.js','art.js','session.js','app.js']
-  .map(get).join('\n').replace('__BREATH__',()=>Buffer.from(get('breath.html')).toString('base64'))
+const config=process.env.AN_FIREBASE_WEB?JSON.parse(process.env.AN_FIREBASE_WEB):null
+if(config){
+  const keys=['apiKey','authDomain','projectId','appId']
+  if(Object.keys(config).some(k=>!keys.includes(k))||keys.some(k=>!config[k]||!/^[\w.:-]+$/.test(config[k]))
+    ||config.authDomain!==config.projectId+'.firebaseapp.com')throw Error('Invalid Firebase web identifiers')
+}
+const code=['growth.js','book.js','practices.js','guide.js','session.js','quotes.js','checkin.js','account.js','privacy.js','sounds.js','journey.js','wisdom.js','discovery.js','open.js','feed.js','preferences.js','reader.js','app.js']
+  .map(get).join('\n').replace('__FIREBASE_WEB__',()=>JSON.stringify(config)).replace('__BREATH__',()=>Buffer.from(get('breath.html').replace('</style>',()=>get('guide.css')+'</style>')).toString('base64'))
 new Function(code)
 fs.mkdirSync('dist',{recursive:true})
-const standalone=get('shell.html').replace('</style>',()=>get('theme.css')+'</style>')
-  .replace('</nav>','</nav><dialog id="layer" aria-label="Bài thực hành"></dialog>')
+const standalone=get('shell.html').replace('</style>',()=>get('theme.css')+get('guide.css')+get('feed.css').replace('__COVERS__',get('covers.webp.b64').replace(/\s/g,'')).replace('__LAKE__',get('lake.webp.b64').replace(/\s/g,''))+'</style>')
+  .replace('</nav>','</nav><dialog id="privacy" aria-labelledby="pinTitle"></dialog><dialog id="sheet" aria-labelledby="sheetTitle"></dialog><dialog id="login" aria-labelledby="loginTitle"></dialog><dialog id="welcome" aria-labelledby="welcomeTitle"></dialog><dialog id="layer" aria-label="Bài thực hành"></dialog>')
   .replace('__APP__',()=>code)
 const html=standalone.replace('<title>', '<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#286348"><title>')
  .replace('</script>','\nif(location.protocol==="https:"||location.hostname==="localhost")navigator.serviceWorker?.register("./sw.js")\n</script>')

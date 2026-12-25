@@ -1,0 +1,39 @@
+.guideArt{display:block;width:100%;height:clamp(138px,24dvh,218px);border-radius:20px;background:linear-gradient(#c4e6e2,#ffefc7 56%,#abd6c9 56%,#e6d7ab);overflow:hidden}
+.guideArt [class]{animation:glowCue 4.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.guideArt .liftThought{animation-name:liftCue}
+.guideArt .driftAway{animation-name:passCue}
+.guideArt .sendLove{animation-name:giveCue;animation-duration:6s}
+.guideArt .comeHome{animation-name:homeCue}
+.guideArt .weightL,.guideArt .weightR{animation-name:shiftCue}
+.guideArt .weightR{animation-delay:-2.3s}
+.guideArt .lowerShoulder,.guideArt .pressDown{animation-name:lowerCue}
+.guideArt .pressDown{animation-direction:reverse}
+.guideArt .downLeg{animation-name:legCue}
+.guideArt .armL,.guideArt .armR{animation-name:armCue;--side:1}
+.guideArt .armL{--side:-1}
+@keyframes armCue{0%,100%{opacity:0}12%{transform:translate(0,0);opacity:1}44%{transform:translate(calc(8px * var(--side)),16px)}74%,86%{transform:translate(calc(-4px * var(--side)),32px);opacity:1}92%{opacity:0}}
+.guideArt .walking{animation:walkCue 4.75s ease-in-out infinite;opacity:.3}
+.guideArt .sendWords,.guideArt .receiveWords{animation-name:talkCue}
+.guideArt .receiveWords{animation-direction:reverse}
+.guideArt .backForth{animation-name:turnCue}
+.guideArt .traceLine{animation-name:writeCue}
+.guideArt .putDown{animation-name:restCue}
+.guideArt .flowIn,.guideArt .flowOut{animation-name:windCue}
+.guideArt .flowOut{animation-direction:reverse}
+@keyframes glowCue{0%,100%{opacity:.63;transform:scale(.74)}50%{opacity:1;transform:scale(1.15)}}
+@keyframes liftCue{0%,100%{transform:translateY(6px)}50%{transform:translateY(-6px)}}
+@keyframes passCue{0%,100%{transform:translate(-12px,9px);opacity:0}20%,50%{opacity:1}85%{transform:translate(35px,-6px);opacity:0}}
+@keyframes giveCue{0%,100%{transform:translate(0,0) scale(.45);opacity:0}20%{opacity:1}50%{transform:translate(50px,-24px)}80%,93%{transform:translate(100px,0) scale(.7);opacity:1}95%{opacity:0}}
+@keyframes homeCue{0%,100%{opacity:0}10%{opacity:1;transform:translate(95px,-77px)}60%,88%{transform:translate(0,0);opacity:1}92%{opacity:0}}
+@keyframes shiftCue{0%,100%{opacity:.1;transform:scale(.55)}40%,60%{opacity:1;transform:scale(1.45)}}
+@keyframes lowerCue{0%,100%{transform:translateY(-7px)}40%,78%{transform:translateY(4px)}}
+@keyframes legCue{0%,100%{transform:translateY(-18px);opacity:0}20%,65%{opacity:1}80%{transform:translateY(22px)}90%{opacity:0}}
+@keyframes walkCue{0%,100%{opacity:.26}10%,24%{opacity:1}52%{opacity:.26}}
+@keyframes talkCue{0%,100%{opacity:0}10%{transform:translateX(-20px);opacity:1}75%{transform:translateX(20px);opacity:1}88%{opacity:0}}
+@keyframes turnCue{0%,100%{transform:translateX(-9px)}50%{transform:translateX(9px)}}
+@keyframes writeCue{0%,100%{transform:translate(-24px,-24px)}32%{transform:translate(20px,-24px)}47%{transform:translate(-24px,-8px)}79%{transform:translate(12px,-8px)}90%{opacity:0}}
+@keyframes restCue{0%,100%{transform:translateY(0) rotate(6deg)}40%,85%{transform:translateY(23px) rotate(0)}}
+@keyframes windCue{0%,100%{opacity:0;transform:translateX(26px)}35%{opacity:1}82%{transform:translateX(-17px) scale(.7);opacity:0}}
+.paused .guideArt [class]{animation-play-state:paused}
+.still .guideArt [class]{animation:none;opacity:1}
+@media(prefers-reduced-motion:reduce){.guideArt [class]{animation:none;opacity:1}}
