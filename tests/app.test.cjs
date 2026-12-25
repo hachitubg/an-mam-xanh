@@ -329,7 +329,7 @@ test('readings and questions, unique pages and mood-specific themes',()=>{
  const {evaluate}=run()
  assert.ok(evaluate(`Object.keys(modes).filter(key=>key!=='tales').every(mode=>Array.from({length:31},(_,i)=>[-1,0,1,2,3,4,5].every(m=>{
     const ids=orderMoments(0,mode,m,i)
-    return ids.length>1&&new Set(ids).size===ids.length&&ids.every(id=>feedCards.has(id)&&['essay','saying','excerpt','poem','write','story'].includes(feedCards.get(id).kind))&&
+    return ids.length>1&&new Set(ids).size===ids.length&&ids.every(id=>feedCards.has(id)&&['essay','saying','excerpt','poem','write','story','folk'].includes(feedCards.get(id).kind))&&
       (mode!=='all'||m<0||ids.every(id=>(wisdomIndex.get(id)?.mood??feedCards.get(id).mood??feedCards.get(id).n)===m))
   })).every(Boolean))`))
 })
@@ -352,7 +352,7 @@ test('poetry requests include only public title and MediaWiki parameters',()=>{
 
 test('wisdom entries have stable ids, explicit sources and separate commentary',()=>{
   const {evaluate}=run()
-  assert.equal(evaluate('wisdomIndex.size'),56)
+  assert.equal(evaluate('wisdomIndex.size'),58)
   assert.equal(evaluate('sayings.length+excerpts.length+essays.length'),56)
   const data=JSON.parse(evaluate('JSON.stringify([...wisdomIndex.values()])'))
   for(const c of data){
@@ -422,7 +422,7 @@ test('new catalog updates without code changes and does not erase saved IDs when
  assert.equal(evaluate("loadState(JSON.stringify({kept:['ws4','wq1-4p','ws-1']})).kept.join()"),'ws4,wq1-4p')
  evaluate("installOpen('tales',Array.from({length:24},(_,i)=>({title:'Truyện số '+i,page:i+1})),Date.now())")
  assert.equal(evaluate("new Set([...openBatch('tales',0),...openBatch('tales',1)]).size"),20)
- assert.ok(evaluate("orderMoments(0,'all',-1).every(id=>!openID(id)&&!retired.has(id)&&feedCards.get(id).kind!=='poem')"))
+ assert.ok(evaluate("orderMoments(0,'all',-1).every(id=>!openID(id)&&!retired.has(id)&&!storyIndex.has(id))"))
  assert.ok(evaluate("orderMoments(0,'saying',-1).every(id=>!openID(id))"))
  assert.ok(evaluate("installOpen('tales',[{title:'Truyện mới',page:123}],Date.now());openBatch('tales',0).join()==='ws123'"))
 })
@@ -434,12 +434,12 @@ test('reflections rotate across batches, respect themes and leave genre filters 
    new Set(reflections.map(r=>r[1])).size===24 &&
    themes.every((_,m)=>reflections.filter(r=>r[0]===m).length===4&&orderMoments(0,'all',m)[2].startsWith('q')) &&
    [0,11,24,301].every(seed=>{
-     const ids=Array.from({length:12},(_,r)=>orderMoments(r,'all',-1,seed)).flat()
+     const ids=Array.from({length:24},(_,r)=>orderMoments(r,'all',-1,seed)).flat()
      const only=Array.from({length:3},(_,r)=>orderMoments(r,'write',-1,seed)).flat()
-     return ids.every((id,i)=>(feedCards.get(id).kind==='write')===(i%5===2)) &&
+     return ids.every((id,i)=>(feedCards.get(id).kind==='write')===((i+seed)%10===7)) &&
        new Set(ids.filter(id=>id.startsWith('q'))).size===24 &&
        only.every(id=>feedCards.get(id).kind==='write')&&new Set(only.slice(0,24)).size===24 &&
-       ['poem','saying','excerpt','essay'].every(kind=>orderMoments(1,kind,-1,seed).every(id=>feedCards.get(id).kind===kind))
+       ['poem','folk','story','saying','excerpt','essay'].every(kind=>orderMoments(1,kind,-1,seed).every(id=>feedCards.get(id).kind===kind))
    })
  `))
 })
@@ -459,17 +459,46 @@ test('each exercise has an explicit illustrated cue per step',()=>{
 })
 test('stories are readable offline with sources and save as stable bookmarks',()=>{
  const {evaluate,nodes}=run()
- const ids=JSON.parse(evaluate("JSON.stringify(orderMoments(0,'story',-1))"))
- assert.equal(new Set(ids).size,6)
+ const ids=JSON.parse(evaluate("JSON.stringify([...storyIndex.keys(),...trueIndex.keys()])"))
+ assert.equal(new Set(ids).size,18)
  for(const id of ids){
    evaluate("enterMoment('"+id+"')")
-   assert.match(nodes.sheet.innerHTML,/An kể lại theo/)
+   assert.match(nodes.sheet.innerHTML,/An kể lại/)
    assert.match(nodes.sheet.innerHTML,/href="https:/)
    assert.match(nodes.sheet.innerHTML,/Tiếp tục khám phá/)
    assert.ok(!nodes.sheet.innerHTML.includes('thoughtBtn'))
    evaluate("closeSheet();keepMoment('"+id+"','kept')")
  }
- assert.equal(evaluate('loadState(privateData(d)).kept.length'),6)
+ assert.equal(evaluate('loadState(privateData(d)).kept.length'),18)
  assert.equal(evaluate("orderMoments(0,'poem').length"),3)
  assert.ok(evaluate("feedCards.has('w5')&&feedCards.has('saying-peace')"))
+})
+
+test('every rolling set of 60 mixed cards is unique, with a balanced selection in 20 swipes',()=>{
+ const {evaluate}=run()
+ assert.ok(evaluate(`
+   Array.from({length:135},(_,seed)=>{
+     const ids=Array.from({length:6},(_,r)=>orderMoments(r,'all',-1,seed)).flat()
+     const kinds=ids.slice(0,20).map(id=>feedCards.get(id).kind)
+     return new Set(ids).size===60&&ids.every(id=>!retired.has(id)&&!storyIndex.has(id)&&!openID(id))&&
+       Object.entries({folk:5,saying:5,story:4,essay:3,write:2,poem:1}).every(([k,n])=>kinds.filter(t=>t===k).length===n)
+   }).every(Boolean)
+ `))
+ assert.equal(evaluate("orderMoments(0,'all',-1,0).slice(0,3).join()"),'true-point,folk-rim,saying-voice')
+ assert.ok(evaluate("storage.anMixPosition='61';mixOffset=nextMixOffset();orderMoments()[0]===mixedCard(61)"))
+ assert.equal(evaluate("storage.anMixPosition='Infinity';nextMixOffset()"),0)
+})
+test('new readings open offline with attribution, reflection, navigation and stable ids',()=>{
+ const {evaluate,nodes}=run()
+ const ids=JSON.parse(evaluate("JSON.stringify([...folkIndex.keys(),...trueIndex.keys(),...selectedPoems,'saying-voice','saying-pen'])"))
+ assert.equal(ids.length,32)
+ for(const id of ids){
+   evaluate("enterMoment('"+id+"')")
+   assert.match(nodes.sheet.innerHTML,/href="https:/)
+   assert.match(nodes.sheet.innerHTML,/class=prompt/)
+   assert.match(nodes.sheet.innerHTML,/Tiếp tục khám phá/)
+   assert.doesNotMatch(nodes.sheet.innerHTML,/undefined|Đang mở/)
+   evaluate("closeSheet();keepMoment('"+id+"','kept')")
+ }
+ assert.deepEqual(JSON.parse(evaluate("JSON.stringify(loadState(privateData(d)).kept)")),ids.reverse())
 })

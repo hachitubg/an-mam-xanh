@@ -1,5 +1,15 @@
 // Stable ids only. The mood and the current position live in this tab.
 let trail=[],place=0,feeling=-1,batch=0,feedMode='all'
+// Only a numeric offset for the public mix is remembered on this device.
+// Never store a selected mood, bookmark or private journal data here.
+function nextMixOffset(){
+  try{
+    const n=Number(storage.anMixPosition)
+    if(Number.isInteger(n)&&n>=0&&n<1000000)return n
+  }catch{}
+  return 0
+}
+let mixOffset=0,bookmarkTrail=false
 const trailSeed=Math.floor(Math.random()*10000)
 const storeKeys=['hearts','kept']
 const sparks=[
@@ -79,37 +89,44 @@ function momentCards(){
   return new Map(cards.map(([id,label,title,body,cta,kind,n,k])=>[id,{id,label,title,body,cta,kind,n,k}]))
 }
 const feedCards=momentCards()
-for(const [key,story] of storyIndex)feedCards.set(key,story)
+for(const collection of [storyIndex,trueIndex,folkIndex]){
+  for(const [key,entry] of collection)feedCards.set(key,entry)
+}
+poemPicks.forEach(([lines],i)=>Object.assign(feedCards.get('w'+i),{body:lines,cta:'Đọc và cảm nhận'}))
 // Unlisted items can still be opened from an existing bookmark.
 const selectedPoems=['w0','w1','w2']
 const retired=new Set(['saying-peace','saying-lens','saying-trust','saying-examined','saying-past','saying-study','excerpt-seasons','excerpt-cloak'])
-const modes={all:'Dành cho bạn',excerpt:'Trích sách',saying:'Danh ngôn',essay:'Triết lý',poem:'Thơ Việt',story:'Chuyện nhỏ',write:'Câu hỏi'}
+const modes={all:'Dành cho bạn',folk:'Lời ông bà',saying:'Danh ngôn',story:'Chuyện thật',essay:'Triết lý',poem:'Thơ Việt',excerpt:'Trích sách',write:'Câu hỏi'}
 const themes=['Tập trung','An tâm','Nghỉ ngơi','Bình tĩnh','An ủi','Biết ơn']
-function orderMoments(round=0,mode=feedMode,m=feeling,seed=trailSeed){
+const selectedWisdom=[...wisdomIndex.values()].filter(c=>!retired.has(c.id))
+const keysOf=kind=>selectedWisdom.filter(c=>c.kind===kind).map(c=>c.id)
+const shelves={
+  folk:[...folkIndex.keys()], story:[...trueIndex.keys()], poem:selectedPoems,
+  saying:['saying-voice',...keysOf('saying').filter(id=>id!=='saying-voice')],
+  essay:keysOf('essay'), excerpt:keysOf('excerpt'), write:reflections.map((_,i)=>'q'+i)
+}
+// One editorial cycle. Each shelf advances independently across page boundaries.
+const mix=[
+  'story','folk','saying','essay','folk','story','saying','write','folk','saying',
+  'essay','story','saying','folk','poem','story','essay','write','saying','folk'
+]
+function mixedCard(index){
+  const pos=index%mix.length,kind=mix[pos]
+  const count=list=>list.filter(k=>k===kind).length
+  const n=Math.floor(index/mix.length)*count(mix)+count(mix.slice(0,pos))
+  return shelves[kind][n%shelves[kind].length]
+}
+function orderMoments(round=0,mode=feedMode,m=feeling,seed=mode==='all'&&m<0?mixOffset:trailSeed){
   if(openNames[mode])return openBatch(mode,round)
-  const questions=reflections.flatMap(([theme],i)=>mode==='write'||m<0||theme===m?['q'+i]:[])
-  const questionAt=index=>questions[(seed+index)%questions.length]
-  if(mode==='write')return Array.from({length:10},(_,i)=>questionAt(round*10+i))
-  const selected=[...wisdomIndex.values()].filter(c=>!retired.has(c.id))
-  const byKind=kind=>selected.filter(c=>c.kind===kind).map(c=>c.id)
   const rotate=(list,count=Math.min(10,list.length))=>Array.from({length:count},(_,i)=>list[(seed+round*count+i)%list.length])
-  if(mode==='poem')return rotate(selectedPoems)
-  if(mode==='story')return rotate([...storyIndex.keys()])
-  if(mode!=='all')return rotate(byKind(mode))
-  if(m<0){
-    const lines=rotate(byKind('saying'),3), passages=rotate(byKind('excerpt'),2)
-    const stories=rotate([...storyIndex.keys()],2)
-    return [lines[0],stories[0],questionAt(round*2),lines[1],passages[0],
-      rotate(byKind('essay'),1)[0],stories[1],questionAt(round*2+1),lines[2],passages[1]]
-  }
-  const pool=selected.filter(c=>c.mood===m).map(c=>c.id)
-  const story=[...storyIndex.values()].find(c=>c.mood===m)
-  const ids=rotate(pool,Math.min(7,pool.length))
-  if(story)ids.splice(1,0,story.id)
-  const count=ids.length>=7?2:1
-  ids.splice(2,0,questionAt(round*count))
-  if(count===2)ids.splice(7,0,questionAt(round*count+1))
-  return ids
+  if(mode!=='all')return rotate(shelves[mode])
+  if(m<0)return Array.from({length:10},(_,i)=>mixedCard(seed+round*10+i))
+  const forMood=kind=>shelves[kind].filter(id=>{
+    const c=wisdomIndex.get(id)||feedCards.get(id)
+    return (c.mood??c.n)===m
+  })
+  const one=kind=>rotate(forMood(kind),1)[0]
+  return [one('folk'),one('story'),one('write'),one('saying'),one('essay'),one('excerpt')]
 }
 function startTrail(mode='all',m=-1,id){
   if(!leaveNote())return
@@ -117,12 +134,14 @@ function startTrail(mode='all',m=-1,id){
   closeSheet()
   if(openNames[mode])checkOpen()
   batch=0;place=0;feeling=m;feedMode=mode
+  bookmarkTrail=!!id
+  mixOffset=nextMixOffset()
   trail=orderMoments()
   if(id&&feedCards.has(id))trail=[id,...trail.filter(x=>x!==id)].slice(0,10)
   show(homePage(),0)
 }
 function resetTrail(){
-  place=batch=0;feeling=-1;feedMode='all';trail=[]
+  place=batch=0;feeling=-1;feedMode='all';trail=[];bookmarkTrail=false
 }
 function moreMoments(){
   if(place<trail.length-1){stepFeed(1);return}
@@ -146,9 +165,9 @@ function saveButton(id){
 }
 function feedEntry(id,i){
   const c=feedCards.get(id),extra=wisdomIndex.get(id)
-  const type=c.kind==='story'?'excerpt story':c.kind==='write'?'reflection':c.kind==='words'?'saying openWords':c.kind==='tales'?'excerpt openTales':extra?c.kind:''
+  const type=c.kind==='folk'?'folk':c.kind==='poem'?'versePick':c.kind==='story'?'excerpt story':c.kind==='write'?'reflection':c.kind==='words'?'saying openWords':c.kind==='tales'?'excerpt openTales':extra?c.kind:''
   const badge=c.kind==='excerpt'?'Trích sách':c.kind==='essay'?'Triết lý':c.label
-  const byline=c.kind==='story'?c.author+' · An kể lại':c.kind==='excerpt'?extra.author+' · '+extra.book:c.kind==='tales'?'La Fontaine · Wikisource':''
+  const byline=trueIndex.has(id)?c.work.split(' · ')[0]:c.kind==='story'?c.author+' · An kể lại':c.kind==='excerpt'?extra.author+' · '+extra.book:c.kind==='tales'?'La Fontaine · Wikisource':''
   return `<article class="moment ${type}" aria-label="${esc(c.title)}" data-moment="${id}" ${i!==place?'inert':''}>
     <div class=verse>
       <div class=kind>${ic(({saying:17,words:17,essay:11,write:4})[c.kind]??1)} ${esc(badge)}</div>
@@ -162,7 +181,7 @@ function feedEntry(id,i){
     </div></article>`
 }
 function homePage(){
-  if(!trail.length)trail=orderMoments()
+  if(!trail.length){mixOffset=nextMixOffset();trail=orderMoments()}
   return `<div class=land aria-hidden=true></div>
   <div class=skyGlow aria-hidden=true></div>
   <button class=topic onclick="feedChooser()">${themes[feeling]||modes[feedMode]||openNames[feedMode]} ${ic(7)}</button>
@@ -173,7 +192,7 @@ function homePage(){
 function mountTrail(){
   const root=el('stream')
   if(!root?.isConnected)return
-  let lastOpenCheck=0
+  let lastOpenCheck=0,lastSeen=-1
   const align=()=>{root.scrollTop=root.children[place].offsetTop}
   align()
   function update(){
@@ -182,6 +201,13 @@ function mountTrail(){
     let i=0
     for(const child of root.children)if(child.offsetTop<=root.scrollTop+root.clientHeight*.5)i++;else break
     place=Math.max(0,i-1)
+    if(feedMode==='all'&&feeling<0&&!bookmarkTrail){
+      const offset=mixOffset+(batch+1)*10-trail.length+place
+      if(offset!==lastSeen){
+        lastSeen=offset
+        try{storage.anMixPosition=String((offset+1)%1000000)}catch{}
+      }
+    }
     if(place>0&&['words','tales'].includes(feedMode)&&Date.now()-lastOpenCheck>60000){
       lastOpenCheck=Date.now()
       checkOpen()
@@ -238,6 +264,12 @@ function keepMoment(id,key){
 }
 function enterMoment(id){
   const c=feedCards.get(id)
+  if(c?.kind==='folk')return reader(id,c.label,c.title,'Dân gian Việt Nam',
+    '<h3>Góc nhìn của An</h3>'+paragraphs(c.body+'\n'+c.comment),
+    sourceInfo('Đối chiếu · '+c.work,c.url,!c.url.startsWith('https://cadao.me/'))+'<p class=prompt>'+esc(c.question)+'</p>')
+  if(trueIndex.has(id))return reader(id,c.label,c.title,c.author+' · An kể lại',
+    c.parts.map(part=>'<p>'+esc(part)+'</p>').join(''),
+    sourceInfo(c.work,c.url)+'<p class=prompt>'+esc(c.question)+'</p>')
   if(c?.kind==='story')return reader(id,c.label,c.title,'An kể lại theo '+c.author,
     c.parts.map(part=>'<p>'+esc(part)+'</p>').join(''),
     sourceInfo(c.work,c.url)+'<p class=prompt>'+esc(c.question)+'</p>')
@@ -249,6 +281,13 @@ function enterMoment(id){
   if(c.kind==='rest')return breathe(0,0,feeling,60)
   if(c.kind==='sound')return soundSheet()
   if(c.kind==='write')return moodJournal(-1,c.title,true)
+  if(c.kind==='poem'&&poemPicks[c.n]){
+    const [name,author,hint]=poetry[c.n]
+    return reader(id,'Thơ Việt',name,author,
+      '<blockquote>'+esc(c.body)+'</blockquote><h3>Góc nhìn của An</h3>'+paragraphs(poemPicks[c.n][1]),
+      sourceInfo('Wikisource tiếng Việt','https://vi.wikisource.org/wiki/'+encodeURIComponent(name),true)+'<p class=prompt>'+esc(hint)+'</p>',
+      '<button class=thoughtBtn onclick="openPoem('+c.n+')">Đọc toàn bài</button>')
+  }
   if(c.kind==='poem')return openPoem(c.n)
   const [title,...ps]=lessons[c.n][c.k]
   reader(id,'Bài đọc',title,'An',paragraphs(ps.join('\n\n')))

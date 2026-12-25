@@ -12,6 +12,7 @@ window.addEventListener('error',e=>report.error=e.message+' at '+e.lineno)
   window.confirm=()=>true
   const welcome=el('welcome')
   window.fetch=async()=>{throw Error('offline')}
+  storage.anMixPosition='0';startTrail()
   const stream=el('stream')
   check(stream&&!welcome.open&&stream.children.length===10,'start directly in feed')
   check(stream.scrollWidth<=innerWidth+1&&stream.firstElementChild.offsetHeight===innerHeight,'feed size')
@@ -21,13 +22,13 @@ window.addEventListener('error',e=>report.error=e.message+' at '+e.lineno)
   check(place===1&&!stream.children[1].inert&&stream.children[0].inert,'next moment')
   stepFeed(-1);stream.onscroll()
   check(place===0,'previous moment')
-  stepFeed(1);stream.onscroll();stepFeed(1);stream.onscroll()
-  check(place===2&&stream.children[2].classList.contains('reflection')&&!document.querySelector('dialog[open]'),'guest can reflect')
-  stream.children[2].querySelector('.begin').click()
+  for(let i=0;i<7;i++){stepFeed(1);stream.onscroll()}
+  check(place===7&&stream.children[7].classList.contains('reflection')&&!document.querySelector('dialog[open]'),'guest can reflect')
+  stream.children[7].querySelector('.begin').click()
   check(el('login').open&&!el('thought'),'guest writing gated')
   dismissLogin()
   stepFeed(1);stream.onscroll()
-  check(place===3&&!el('login').open,'skip reflection')
+  check(place===8&&!el('login').open,'skip reflection')
   app.querySelector('.moodEntry').click()
   check(welcome.open,'missing check-in')
   const gate=el('login')
@@ -145,15 +146,35 @@ window.addEventListener('error',e=>report.error=e.message+' at '+e.lineno)
     }
   }
   startTrail('story')
-  for(const id of trail){
+  for(const id of [...trueIndex.keys(),...folkIndex.keys(),...selectedPoems]){
+
     const current=el('stream').firstElementChild
     current.outerHTML=feedEntry(id,0)
     const card=el('stream').firstElementChild
     check(card.scrollWidth<=innerWidth+1&&card.querySelector('.responses').getBoundingClientRect().bottom<innerHeight-106,'story layout '+id)
     card.querySelector('.begin').click()
-    check(drawer.open&&drawer.querySelectorAll('.prose p').length>=4&&drawer.querySelector('a[href]'),'story source')
+    check(drawer.open&&drawer.querySelectorAll('.prose p').length>=(trueIndex.has(id)?4:1)&&drawer.querySelector('a[href]'),'story source')
     closeSheet()
   }
+  storage.anMixPosition='0'
+  startTrail()
+  for(let j=0;j<64;j++){
+    check(trail[place]===mixedCard(j),'mixed card '+j)
+    check(Number(storage.anMixPosition)===j+1,'remember position '+j)
+    const active=el('stream').children[place]
+    check(!active.inert&&active.querySelector('.responses').getBoundingClientRect().bottom<innerHeight-106,'mixed layout '+trail[place])
+    if(feedCards.get(trail[place]).kind==='write'){
+      stepFeed(1)
+      el('stream').onscroll()
+    }else{
+      enterMoment(trail[place])
+      drawer.querySelector('.continue').click()
+    }
+  }
+  startTrail('folk')
+  check(trail.every(id=>folkIndex.has(id)),'folk shelf')
+  startTrail()
+  check(trail[0]===mixedCard(65),'resume public feed')
   startTrail('write')
   const question=feedCards.get(trail[0]).title
   el('stream').firstElementChild.querySelector('.begin').click()
