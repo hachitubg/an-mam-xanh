@@ -4,7 +4,7 @@
 
 Địa chỉ chia sẻ với bạn bè là **https://an-mam-xanh.t-h-ch-1372.chatgpt.site/**
 
-Bản đối chiếu ngày **22/12/2026** · An **2.0** · ChatGPT Sites **v11** · Truy cập công khai · Firebase **Spark**.
+Bản đối chiếu ngày **25/12/2026** · An **2.1** · ChatGPT Sites **v12** · Truy cập công khai · Firebase **Spark**.
 
 Khách có thể đọc sách và thiền ngay. An yêu cầu đăng nhập Google khi mở Sổ tay, đánh dấu bài hoặc lưu tiến độ cá nhân. Chia sẻ đường dẫn website không chia sẻ phiên đăng nhập hay nhật ký.
 
@@ -31,13 +31,14 @@ Khách có thể đọc sách và thiền ngay. An yêu cầu đăng nhập Goog
 - **Firebase Authentication** xác thực Google và cấp một UID cho mỗi tài khoản. **Cloud Firestore Standard** lưu dữ liệu cá nhân trong cơ sở dữ liệu `(default)`, vùng `asia-southeast1` (Singapore). Ứng dụng gọi Firebase trực tiếp từ trình duyệt.
 - **Trình duyệt** lưu cỡ chữ, giao diện sáng tối, âm thanh, vị trí đọc và tùy chọn lời hỏi thăm. [Service worker](src/sw.js) lưu bản sao các tệp tĩnh để đọc và tập ngoại tuyến sau lần tải thành công. Đăng nhập và đồng bộ cần mạng.
 
-### Mốc đối chiếu khi cần tìm lại bản 2.0
+### Mốc đối chiếu khi cần tìm lại bản 2.1
 
 | Thành phần | Định danh |
 | --- | --- |
 | Dự án ChatGPT Sites | `appgprj_6b29db27fec88191b324d19f2977c78e` |
-| Bản phát hành Sites | v11 · commit trong kho nguồn riêng của Sites `0434e4fb55abd0227f0a81537edbaff97d256323` |
-| Mã ứng dụng trên GitHub | [a328e86](https://github.com/hachitubg/an-mam-xanh/commit/a328e8667e0a0f9751071f89c97d6757764e1c04) · [Kiểm thử sau khi tách dữ liệu mẫu của từng bài kiểm thử](https://github.com/hachitubg/an-mam-xanh/actions/workflows/an.yml?query=branch%3Afeature%2Finitial-mvp) |
+| Bản phát hành Sites | v12 · commit trong kho nguồn riêng của Sites `c4ec82440a24eef3e6370953a2e41eea128c70ef` |
+| Mã ứng dụng trên GitHub | [21a1748](https://github.com/hachitubg/an-mam-xanh/commit/21a1748d4bfe2752adfc15b3ea4af18a2891b211) · [Kết quả kiểm thử](https://github.com/hachitubg/an-mam-xanh/actions/runs/51709575525) |
+| Mốc trước khi tuyển chọn nội dung | Sites v11 (`0434e4fb55abd0227f0a81537edbaff97d256323`) · [An 2.0 có câu hỏi](https://github.com/hachitubg/an-mam-xanh/commit/00e8763b9c868c6b12dbcb5ad40cdbb8fa905bc9) |
 | Mốc An 2.0 trước khi thêm câu hỏi | Sites v10 (`b238fa2d33af2c2f58b7197e74dee84dc9be0cf3`) · [17183e1](https://github.com/hachitubg/an-mam-xanh/commit/17183e16e15e8312dd3f1d573887bee1055d68e0) · [Kết quả kiểm thử](https://github.com/hachitubg/an-mam-xanh/actions/runs/51034204198) |
 | Firebase | Dự án `an-mam-xanh` · ứng dụng web **An – Mầm Xanh Web** · đăng nhập Google |
 
@@ -55,20 +56,23 @@ Mở **Khám phá → Dành cho bạn → Kho mở** để xem số mục và gi
 
 - [Wikiquote](https://vi.wikiquote.org/) trả các phiên bản mới nhất theo danh sách 50 chủ đề, tác giả và bộ tục ngữ trong [src/open.js](src/open.js). An lọc dòng ngắn, loại trùng, bỏ mã đánh dấu, gắn liên kết tới phiên bản nguồn. Tên chủ đề không xác thực tác giả. Nội dung cộng đồng có thể có sai sót.
 - [Wikisource](https://vi.wikisource.org/) trả tối đa 500 mục trong thể loại **Truyện ngụ ngôn La Fontaine**. Khi người đọc mở một truyện, An tải văn bản theo mã trang, lọc định dạng và giữ trong bộ nhớ của phiên. Có thể xem nguyên bản nếu cấu trúc trang không phù hợp.
-- Sau 24 giờ kể từ lần tải thành công, An kiểm tra từng nguồn khi vuốt luồng chung, mở danh ngôn hoặc vào Kho mở. Không có tác vụ chạy khi đóng ứng dụng. Dùng **Kiểm tra lại** để làm mới sớm, tối thiểu 30 giây giữa các lần gọi thủ công. Thay đổi trên các trang hoặc trong thể loại sẽ được lấy theo chu kỳ. Thêm chủ đề mới ngoài phạm vi này cần sửa mã rồi phát hành lại.
+- Sau 24 giờ kể từ lần tải thành công, An kiểm tra từng nguồn khi vào Kho mở hoặc duyệt nội dung trong kho. Luồng chính dùng bản tuyển chọn có sẵn, không chèn bài tự động từ API. Không có tác vụ chạy khi đóng ứng dụng. Dùng **Kiểm tra lại** để làm mới sớm, tối thiểu 30 giây giữa các lần gọi thủ công. Thay đổi trên các trang hoặc trong thể loại sẽ được lấy theo chu kỳ. Thêm chủ đề mới ngoài phạm vi này cần sửa mã rồi phát hành lại.
 - Trình duyệt lưu riêng hai bản công khai `anOpenV1words` và `anOpenV1tales` nếu được phép. Khi nguồn lỗi hoặc dữ liệu rỗng, An giữ bộ gần nhất, vẫn có thể đọc các bài 1.6. Nếu bài đã lưu biến mất ở nguồn, định danh vẫn còn trong hồ sơ để người dùng tự bỏ. Không lưu văn bản của kho mở vào Firestore khi yêu thích hoặc đánh dấu.
 
-### Nội dung đọc từ An 1.6
+### Nội dung và minh họa từ An 2.1
 
-- [src/wisdom.js](src/wisdom.js) chứa 20 danh ngôn, 12 trích đoạn và 18 bài triết lý. Các thẻ được đóng gói cùng trang. Mở **Xem nguồn** mới đi tới trang của bên thứ ba. Không cần dịch vụ mới, khóa API hay thay đổi Firestore.
+- [src/wisdom.js](src/wisdom.js) chứa 26 danh ngôn, 12 trích đoạn, 18 bài triết lý và 6 truyện kể lại có nguồn. Bộ lọc trong [src/feed.js](src/feed.js) giới thiệu 20 danh ngôn, 10 trích đoạn, 18 bài triết lý và 6 truyện. Mục Thơ Việt giữ ba bài. Các mã cũ vẫn mở được từ Sổ tay. Không cần dịch vụ mới, khóa API hay thay đổi Firestore.
 - Khi biên tập, giữ nguyên mã định danh để các bài đã lưu vẫn mở đúng. Đối chiếu từng câu với tác phẩm, ghi rõ vị trí, nguồn và người dịch. Tách lời bình khỏi câu trích. Chạy lại kiểm thử và thử các bộ lọc trong **Dành cho bạn**, bao gồm **Đọc tiếp**, **Suy ngẫm**, **Viết suy nghĩ** và **Thở 30 giây**.
 
-### Kiểm tra giao diện An 2.0 sau phát hành
+- [src/guide.js](src/guide.js) ghép từng bước với một minh họa theo mã bài. Thêm bước cần cập nhật cả `cueMap` và tiêu đề tương ứng. [src/guide.css](src/guide.css) quản lý chuyển động, tạm dừng và chế độ tĩnh. `src/covers.webp.b64` là một bộ sáu tranh tạo cho An, nhúng khi dựng. Không cần tải ảnh hay dùng API tạo hình khi chạy.
+- Các thay đổi trong bản này giữ nguyên Firebase, quy tắc Firestore và định dạng sao lưu.
+
+### Kiểm tra giao diện An 2.1 sau phát hành
 
 1. Tải lại trang khi có mạng. Nếu còn giao diện cũ, lưu bản nháp trước khi đóng thẻ và mở lại. Không cần xóa dữ liệu trang.
-2. Mở **Khám phá → Dành cho bạn → Ngụ ngôn**. Kiểm tra cách chia đoạn, đổi cỡ chữ bằng **Aa**, chạm **×** để ở lại bài. Mở lại và chọn **Tiếp tục khám phá** để sang đúng một bài kế tiếp.
+2. Mở **Khám phá → Dành cho bạn → Chuyện nhỏ**. Kiểm tra cách chia đoạn, đổi cỡ chữ bằng **Aa**, chạm **×** để ở lại bài. Mở lại và chọn **Tiếp tục khám phá** để sang đúng một bài kế tiếp.
 3. Trong **Thơ Việt**, thử lưu cả bài bằng dấu trang. Chọn vài dòng trong bài và nhấn **Lưu đoạn**. Kiểm tra cả bài ở **Sổ tay → Đã lưu** và phần đã chọn trong nhật ký. Đoạn người dùng chọn lưu vào nhật ký được đồng bộ cùng ghi chú.
-4. Vào **Thiền → Thở 30 giây**, thử tạm dừng và quay lại. Tìm một bài theo thời lượng. Bật âm thanh bằng nút sóng âm nếu muốn. Giọng đọc phụ thuộc vào thiết bị.
+4. Vào **Thiền → Thở 30 giây**, thử tạm dừng và quay lại. Thử **Tập trung → Xem trước 6 bước**, chọn bước 5, bắt đầu rồi dừng và tiếp tục. Thử cả chế độ giảm chuyển động. Dùng **Tìm thêm bài tập** để lọc theo thời lượng. Bật âm thanh bằng nút sóng âm nếu muốn. Giọng đọc phụ thuộc vào thiết bị.
 5. Kiểm tra **Sổ tay → Hoạt động thiền** và **Tài khoản và sao lưu**. Không dùng nhật ký thật trong kiểm thử.
 6. Trong **Dành cho bạn**, vuốt hai lần đến câu hỏi. Kiểm tra khách có thể vuốt tiếp. Dùng tài khoản thử để chọn **Viết vài dòng**, lưu câu trả lời, kiểm tra vị trí đọc được giữ nguyên và nhật ký có cả câu hỏi lẫn câu trả lời. Các câu hỏi nằm trong `src/feed.js`. Giữ nguyên thứ tự mã `q0` đến `q23` để dấu trang cũ luôn đúng.
 

@@ -1,4 +1,4 @@
-# An · Mầm Xanh 2.0
+# An · Mầm Xanh 2.1
 
 [Mở An](https://an-mam-xanh.t-h-ch-1372.chatgpt.site/) · [Triển khai, quản trị và sao lưu](DEPLOYMENT.md)
 
@@ -8,9 +8,17 @@ Mở An để đọc vài dòng, lấy lại sự tập trung hoặc ghi lại �
 - **Thiền** có bài thở 30 giây và 45 bài thực hành có hướng dẫn, do An biên soạn dựa trên các chủ đề trong *Search Inside Yourself* của Chade-Meng Tan. Có thể tìm theo tên, chủ đề hoặc thời lượng. Giọng đọc tiếng Việt tùy thiết bị.
 - **Sổ tay** dành cho nhật ký và các bài đã lưu. Trong Khám phá, chạm dấu trang để lưu cả bài. Để lưu vài dòng vào nhật ký, chọn văn bản trong bài rồi nhấn **Lưu đoạn**. An kèm tên bài và tác giả nếu có.
 
+## Chọn đọc và thực hành
+
+**Dành cho bạn** đan xen danh ngôn, Chuyện nhỏ, trích sách, triết lý và câu hỏi. Chuyện nhỏ gồm sáu bản kể lại bằng tiếng Việt. Mỗi truyện ghi tác giả, dẫn về bản gốc và kết thúc bằng một câu hỏi. Chọn **Thơ Việt** để đọc ba bài thơ đã chọn. **Kho mở** dành cho người muốn tìm thêm từ Wikiquote và Wikisource. Các mục lưu từ phiên bản trước vẫn giữ mã cũ.
+
+**Thiền** có sáu bài chính, từ thở tự nhiên, nhận ra xao nhãng, quét cơ thể đến xử lý cơn giận, tâm từ và thiền đi bộ. Chạm vào tranh để xem mục tiêu, mở **Xem trước** và chạm số bước để xem minh họa. Khi bắt đầu, hình và lời dẫn đổi cùng bước. Bài tự chuyển có thể tạm dừng. Bài thủ công chờ bạn bấm **Tiếp**. Khi đi bộ, xem trước ở nơi an toàn, cất điện thoại rồi mới đi.
+
+Chọn **Thở 30 giây** nếu muốn bắt đầu ngay. Chọn **Tìm thêm bài tập** để tra toàn bộ 45 bài. Thiết bị bật giảm chuyển động sẽ thấy hình tĩnh theo bước.
+
 ## Câu hỏi trong Khám phá
 
-Thẻ thứ ba trong **Dành cho bạn** là một câu hỏi ngắn. Sau đó, cứ năm thẻ lại có một câu. Chọn **Dành cho bạn → Câu hỏi** để xem riêng 24 câu hoặc chọn một tâm trạng để gặp câu hỏi phù hợp. Các mục riêng như **Thơ Việt** và **Ngụ ngôn** chỉ hiện đúng thể loại đã chọn.
+Thẻ thứ ba trong **Dành cho bạn** là một câu hỏi ngắn. Sau đó, cứ năm thẻ lại có một câu. Chọn **Dành cho bạn → Câu hỏi** để xem riêng 24 câu hoặc chọn một tâm trạng để gặp câu hỏi phù hợp. Các mục riêng như **Thơ Việt** và **Chuyện nhỏ** chỉ hiện đúng thể loại đã chọn.
 
 Bạn có thể nghĩ thầm rồi vuốt tiếp. Chạm dấu trang để giữ câu hỏi, hoặc chọn **Viết vài dòng** để trả lời. Sau khi bạn nhấn **Lưu vào sổ tay**, An ghi câu hỏi cùng câu trả lời vào nhật ký và giữ nguyên vị trí đang đọc.
 
@@ -59,4 +67,4 @@ Bước cuối cần Google Chrome, có thể đặt biến môi trường CHROM
 
 ## Mã nguồn
 
-Trong `src/`, `feed.js`, `reader.js`, `wisdom.js` và `open.js` phụ trách trải nghiệm đọc và nguồn mở. `practices.js`, `session.js`, `breath.html` và `sounds.js` điều khiển bài thiền. `app.js` quản lý điều hướng và sổ tay. `account.js` và `privacy.js` quản lý đồng bộ và khóa giao diện. `shell.html`, `theme.css` và `feed.css` định hình giao diện. Khi chỉnh sửa, thay đổi mã nguồn rồi dựng lại bản trong `dist/`.
+Trong `src/`, `feed.js`, `reader.js`, `wisdom.js` và `open.js` phụ trách trải nghiệm đọc và nguồn mở. `practices.js`, `guide.js`, `guide.css`, `session.js`, `breath.html` và `sounds.js` điều khiển bài thiền. `app.js` quản lý điều hướng và sổ tay. `account.js` và `privacy.js` quản lý đồng bộ và khóa giao diện. `shell.html`, `theme.css` và `feed.css` định hình giao diện. Khi chỉnh sửa, thay đổi mã nguồn rồi dựng lại bản trong `dist/`.
