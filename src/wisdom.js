@@ -1,6 +1,8 @@
 // Slugs are stored in the same two private lists as earlier cards. Keep them
 // stable across corrections and reordering. Only the passage is attributed.
 const texts={
+  emma:['Jane Austen','Emma','https://www.gutenberg.org/files/158/158-h/158-h.htm'],
+  marcus6:['Marcus Aurelius','Suy tưởng','https://classics.mit.edu/Antoninus/meditations.6.six.html'],
   ep:['Epictetus','Cẩm nang','https://classics.mit.edu/Epictetus/epicench.html'],
   sen13:['Seneca','Thư gửi Lucilius','https://en.wikisource.org/wiki/Moral_letters_to_Lucilius/Letter_13'],
   sen1:['Seneca','Thư gửi Lucilius','https://en.wikisource.org/wiki/Moral_letters_to_Lucilius/Letter_1'],
@@ -30,6 +32,12 @@ const texts={
 }
 // mood indices follow checkin.js. Source locator, translation, commentary, question.
 const sayings=[
+ ['dawn',0,'walden','Where I Lived, and What I Lived For','Buổi sáng là khi tôi tỉnh thức và trong tôi có một bình minh.','Có hôm đến tận bốn giờ chiều, lúc ngẩng lên khỏi màn hình và nghe tiếng mưa, ta mới thật sự có mặt trong ngày của mình.','Hôm nay, khoảnh khắc nào khiến bạn bỗng tỉnh người?'],
+ ['small',1,'dhamma','Phẩm Ác · kệ 122','Từng giọt nước rơi cũng làm đầy chiếc bình.','Lời kệ nói về những việc thiện rất nhỏ. Một lời hỏi thăm đúng lúc có thể chỉ mất vài giây để gửi, nhưng ở lại với người nhận rất lâu.','Bạn đang để dành việc tốt nhỏ nào vì nghĩ nó chẳng đáng là bao?'],
+ ['detail',2,'walden','Where I Lived, and What I Lived For','Đời ta hao đi vì những chuyện vụn vặt.','Bạn mở máy để xem giờ. Lúc đặt máy xuống, bạn biết tin của mười người, chỉ có giờ là vẫn chưa biết.','Lúc cầm điện thoại lên, bạn định làm gì?'],
+ ['reply',3,'marcus6','Quyển VI · 6','Cách trả đũa tốt nhất là đừng trở nên giống người đã làm điều sai trái.','Có những câu mình biết sẽ khiến người kia đau vì chính mình từng nghe chúng. Nhận ra câu ấy trước khi nói là một cách giữ quyền lựa chọn.','Bạn có thể nói rõ giới hạn của mình bằng câu nào?'],
+ ['tender',4,'emma','Lời Emma nghĩ về Harriet','Chẳng có nét duyên nào sánh được với một tấm lòng dịu dàng.','Emma vẫn nghĩ mình có nhiều điều để dạy Harriet. Rồi trong một phút xúc động, cô nhận ra chính bạn mình giỏi hơn hẳn ở điều cô quý nhất.','Bạn từng học được điều gì từ một người mình hay chỉ bảo?'],
+ ['business',5,'dickens','Khổ thứ nhất · lời Marley','Việc của tôi, lẽ ra, là lo cho con người.','Scrooge khen người cộng sự quá cố giỏi làm ăn. Marley nghe chữ “việc” và nghĩ tới những người mình đã đi ngang qua mà chẳng một lần ngẩng mặt.','Phía sau công việc hôm nay của bạn là gương mặt của ai?'],
  ['attention',0,'james','Chương XI · Sự chú ý','Trải nghiệm của tôi là những gì tôi chọn chú tâm đến.','Một ngày có rất nhiều tiếng động. Tiếng báo tin nhắn thường lấn át tiếng mưa ngay ngoài hiên. Thử đổi thứ tự ấy trong một phút.','Bạn muốn dành sự chú ý của mình cho điều gì?'],
  ['suffer',1,'sen13','Thư 13 · đoạn 4','Ta thường khổ trong tưởng tượng nhiều hơn trong thực tế.','Một cuộc gặp chưa diễn ra có thể được ta sống đi sống lại cả chục lần. Thử viết riêng điều đã biết và điều mình đang đoán.','Phần nào của nỗi lo này vẫn chỉ là một dự đoán?'],
  ['water',2,'lao','Chương 8','Điều thiện cao nhất giống như nước.','Nước có ích cho cây ngay cả khi nằm lặng dưới đất. Có những việc tử tế cũng âm thầm như vậy, kể cả việc để cho mình nghỉ.','Hôm nay bạn có thể bớt gắng sức ở đâu?'],
@@ -96,14 +104,59 @@ function registerWisdom(kind,key,mood,source,part,title,passage,comment,question
   const [author,book,url,credit='An dịch']=texts[source]||['An','Mầm Xanh','','An viết']
   const byline=author+' · '+credit
   const preview=passage.length>106?passage.slice(0,101).replace(/\s+\S*$/u,'')+'…':passage
-  const body=kind==='saying'?byline:kind==='excerpt'?'“'+preview+'”':passage
+  const body=kind==='saying'?byline:kind==='excerpt'?(/^[“‘]/.test(preview)?preview:'“'+preview+'”'):passage
   wisdomIndex.set(id,{id,kind,mood,author,book,url,credit,part,passage,comment,question,
     title:kind==='saying'?'“'+passage+'”':title,body,byline})
 }
 for(const [key,m,src,part,text,note,q] of sayings)registerWisdom('saying',key,m,src,part,'',text,note,q)
 for(const values of excerpts)registerWisdom('excerpt',...values)
 for(const [key,m,title,text,note,q] of essays)registerWisdom('essay',key,m,null,'',title,text,note,q)
-function pickWisdom(kind,seed,round,m){
-  const options=[...wisdomIndex.values()].filter(c=>c.kind===kind&&(m<0||c.mood===m))
-  return options[(seed+round)%options.length].id
-}
+// Original Vietnamese retellings, with a link to the source and a separate question.
+const stories=[
+ ['spade',0,'Chiếc xẻng của nhà vua','Lev Tolstoy','Ba câu hỏi','https://www.gutenberg.org/cache/epub/6157/pg6157-images.html',
+  'Nhà vua lên núi để hỏi lúc nào là lúc quan trọng nhất. Vị ẩn sĩ cứ thế đào đất.',
+  ['Vua muốn biết nên làm việc gì, vào lúc nào, và ai là người quan trọng nhất. Ông lão vẫn cúi xuống luống đất. Mỗi lần cắm xẻng, ông lại phải dừng để lấy hơi.',
+   'Chờ mãi, vua đỡ lấy cán xẻng. Đào xong một luống, ông nhắc lại câu hỏi. Ông lão chìa tay xin lại xẻng. Vua nhìn đôi tay run run ấy rồi cúi xuống đào tiếp.',
+   'Chiều muộn, một người bị thương chạy ra từ rừng. Vua băng bó và đưa nước cho anh. Sáng hôm sau, người lạ thú nhận mình đã mai phục để giết vua. Vì chờ quá lâu, anh ra khỏi chỗ nấp và gặp lính hộ vệ.',
+   'Trước khi về, vua vẫn muốn nghe câu trả lời. Ông lão chỉ những luống đất. Lúc đào đất, người cần vua nhất là ông. Đến chiều, người ấy là kẻ thù của vua. Cả hai lần, vua đều đã biết nên làm gì.'],
+  'Ngay lúc này, ai đang cần bạn đặt chiếc điện thoại xuống?'],
+ ['comb',5,'Hai món quà phải cất đi','O. Henry','The Gift of the Magi','https://www.gutenberg.org/files/7256/7256-h/7256-h.htm',
+  'Đêm Giáng sinh, Della vừa mở gói quà đã bật khóc. Đó chính là thứ cô hằng ao ước.',
+  ['Jim có chiếc đồng hồ vàng truyền lại từ cha và ông nội. Della có mái tóc dài quá gối. Trong căn hộ nhỏ, đó là hai thứ khiến họ hãnh diện nhất.',
+   'Chiều hôm ấy, Della bán tóc để mua một sợi dây xứng với chiếc đồng hồ. Lúc Jim về, cô hồi hộp nhìn anh. Anh cứ đứng yên ở cửa.',
+   'Rồi anh đưa cô một gói giấy. Bên trong là bộ lược cô vẫn ngắm mỗi lần qua cửa hiệu. Della ôm lược vào ngực. Tóc em mọc nhanh lắm, cô bảo. Rồi cô mở lòng bàn tay, giục anh lấy đồng hồ ra thử dây.',
+   'Jim ngồi xuống, mỉm cười. Anh đã bán đồng hồ để mua lược. Anh đề nghị cất hai món quà đi một thời gian, rồi cùng nhau ăn tối.'],
+  'Có món quà nào bạn nhớ mãi vì người tặng đã để ý đến một điều rất nhỏ?'],
+ ['reed',2,'Bên bờ nước sau cơn gió','Aesop','Cây sồi và những cây sậy','https://read.gov/aesop/011.html',
+  'Cây sồi thường ái ngại nhìn đám sậy. Gió mới làm mặt nước lăn tăn, chúng đã cúi rạp.',
+  ['Từ trên cao, sồi nhìn xuống những thân sậy mảnh mai. Nó kể rằng mình đã qua bao trận gió mà chưa từng phải cúi đầu.',
+   'Đám sậy đáp rằng gió qua rồi chúng lại đứng lên. Chúng lo cho sồi hơn. Một hôm nào đó, gió có thể mạnh hơn cả nó.',
+   'Đêm ấy bão đến. Sồi chống chọi rất lâu. Mỗi đợt gió qua, những ngọn sậy lại quét sát mặt nước.',
+   'Sáng ra, sậy ngẩng đầu. Giữa những thân cây còn đẫm nước là tán sồi lớn. Lần đầu tiên, chúng nhìn thấy cả bộ rễ của nó.'],
+  'Hôm nay, chỗ nào bạn có thể bớt gồng mà vẫn giữ được điều quan trọng?'],
+ ['silver',3,'Còn hai chân nến','Victor Hugo','Những người khốn khổ · Phần I, quyển II','https://www.gutenberg.org/files/135/135-h/135-h.htm',
+  'Lính áp giải người khách trở lại với túi bạc đã lấy trộm. Vị giám mục hỏi sao ông còn bỏ quên hai chân nến.',
+  ['Sau nhiều năm trong tù, Jean Valjean đi hết nơi này đến nơi khác tìm chỗ ngủ. Vị giám mục mời ông ăn tối, gọi ông bằng một tiếng “ông” lịch sự mà đã lâu ông không được nghe.',
+   'Đêm đến, Valjean lấy bộ đồ ăn bằng bạc rồi trốn đi. Sáng ra, lính đưa ông trở lại. Họ kể rằng người này dám nhận chính giám mục đã cho mình số bạc ấy.',
+   'Giám mục xác nhận lời khai. Ông còn nhắc người khách đã quên lấy cả đôi chân nến.',
+   'Khi lính buông tay, Valjean vẫn đứng sững. Vị giám mục đến lò sưởi, nhấc hai chân nến bạc xuống và đặt vào đôi tay đang run của ông.'],
+  'Có lần nào ai đó nhìn thấy một phần tốt đẹp trong bạn ngay khi bạn vừa làm sai?'],
+ ['swallow',4,'Một đêm ở lại','Oscar Wilde','Hoàng tử hạnh phúc · một đoạn truyện','https://www.gutenberg.org/files/30120/30120-h/30120-h.htm',
+  'Chim én đã trễ hẹn với đàn. Thế mà đêm ấy, nó vẫn nhận lời làm một chuyến bay ngắn qua thành phố.',
+  ['Trên cao, tượng hoàng tử nhìn qua ô cửa một căn gác. Một người mẹ ngồi thêu áo cho buổi dạ hội. Đứa con sốt nằm sau lưng bà, cứ đòi một quả cam. Bà chỉ có nước cho con uống.',
+   'Hoàng tử nhờ én mang viên hồng ngọc trên chuôi kiếm đến cho bà. Én định bụng đêm nay phải bay về phương nam. Nhưng rồi nó nhận ở lại thêm một đêm.',
+   'Lúc én đến, người mẹ đã ngủ gục. Nó đặt viên ngọc bên chiếc đê khâu, rồi bay quanh giường, dùng đôi cánh quạt mát trán cậu bé. Cậu thôi trằn trọc và thiếp đi.',
+   'Trở về đậu bên tượng, én thấy lạ. Trời đã lạnh hơn mà nó lại thấy ấm.'],
+  'Ngoài viên ngọc, bạn còn nhớ món quà nào én để lại trong căn phòng?'],
+ ['rope',1,'Tiếng gầm quen thuộc','Aesop','Sư tử và chuột','https://read.gov/aesop/007.html',
+  'Chuột hứa sẽ có ngày đền ơn. Sư tử bật cười, nhấc chân lên cho nó chạy.',
+  ['Trong lúc hoảng hốt, một con chuột chạy ngang mũi sư tử đang ngủ. Một bàn chân to tướng lập tức giữ nó lại. Chuột xin tha và hứa một ngày sẽ giúp lại sư tử.',
+   'Lời hứa nghe thật khó tin. Sư tử cười, rồi mở bàn chân.',
+   'Ít hôm sau, khắp rừng vang lên tiếng gầm. Chuột nhận ra giọng ấy. Nó tìm thấy sư tử mắc trong lưới, càng vùng vẫy dây càng siết chặt.',
+   'Chuột chọn lấy một sợi dây. Nó cứ thế gặm cho đến khi sợi dây đứt. Chỉ cần một khoảng hở ấy, sư tử đã có thể chui ra.'],
+  'Nếu chỉ cần gỡ một nút nhỏ trong chuyện đang làm bạn lo, bạn sẽ bắt đầu từ đâu?']
+]
+const storyIndex=new Map(stories.map(([key,mood,title,author,work,url,body,parts,question])=>{
+  const id='story-'+key
+  return [id,{id,kind:'story',label:'Chuyện nhỏ',title,author,work,url,body,parts,question,mood,cta:'Đọc chuyện'}]
+}))

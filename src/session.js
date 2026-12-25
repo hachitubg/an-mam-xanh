@@ -36,28 +36,11 @@ function bell(){
     }
   }catch{notify('Không phát được chuông trên thiết bị này.')}
 }
-function illustration(kind,i,n){
-  let pic=''
-  const face='<path d="M102 75q4 5 8 0m20 0q4 5 8 0m-22 5q4 4 8 0" fill="none" stroke="#674635" stroke-width="2.8" stroke-linecap="round"/>'
-  if(kind==='body'){
-    pic='<g stroke="#527c62" stroke-width="19" stroke-linecap="round" fill="none"><path d="M113 88l-8 45M127 88l8 45M107 45L88 82M133 45L152 82"/><path stroke-width="37" d="M120 52v30"/></g><circle cx="120" cy="20" r="14" fill="#527c62"/>'
-    let y=[20,55,79,119,74][i]
-    pic+='<ellipse class="pulse" cx="120" cy="'+y+'" rx="'+[20,48,27,34,50][i]+'" ry="'+[19,14,19,23,70][i]+'" fill="#ffdf78aa" stroke="#eda849" stroke-width="2"/>'
-  }else if(kind==='walk'){
-    for(let j=0;j<6;j++)pic+='<g class="step" style="animation-delay:'+j*.6+'s" transform="translate('+(30+j*36)+' '+(j%2?97:53)+') rotate(75)"><ellipse cy="-6" rx="9" ry="13"/><circle cy="12" r="7"/></g>'
-  }else if(kind==='pair'){
-    pic=[0,1].map(j=>'<g transform="translate('+(j*108-54)+' 0)" opacity="'+((j+i)%2?'.57':'1')+'"><path d="M80 43q0 -15 16 -15h48q16 0 16 15v44q0 15 -16 15h-32l-24 16 5 -16q-13 0 -13 -15Z" fill="'+(j?'#ffb990':'#b3dbad')+'" stroke="#644837" stroke-width="3"/>'+face+'</g>').join('')
-  }else if(kind==='heart'){
-    pic='<g class="pulse"><path d="M120 127C-10 54 82 -11 120 39C158 -11 250 54 120 127Z" fill="#ff9395" stroke="#653f36" stroke-width="3"/>'+face+'</g>'
-  }else if(kind==='cloud'){
-    pic='<g class="float"><path d="M74 103C29 103 31 57 69 58C79 4 146 5 155 49C200 38 213 103 170 103Z" fill="white" stroke="#43725b" stroke-width="3"/>'+face+'</g>'
-  }else if(kind==='write'){
-    pic='<rect x="66" y="10" rx="10" width="108" height="130" fill="#fffdf1" stroke="#81543f" stroke-width="3"/><path stroke="#7eaf86" stroke-width="4" stroke-linecap="round" d="M85 39h65M85 59h56M85 79h43M85 99h27"/><path class="pencil" d="M120 111l4 -21 49 -60 16 13 -50 59Z" fill="#ffbf65" stroke="#784f36" stroke-width="3"/>'
-  }else if(kind==='steps'){
-    for(let j=0;j<n;j++)pic+='<circle cx="'+(120+92*Math.cos(Math.PI+j*Math.PI/(n-1)))+'" cy="'+(114-88*Math.sin(j*Math.PI/(n-1)))+'" r="14" fill="'+(j<=i?'#5a9c69':'#faf6e4')+'"/>'
-    pic+='<text x="120" y="102" text-anchor="middle" font-size="32" fill="#295942">'+(i+1)+' / '+n+'</text>'
-  }else pic='<circle class="pulse" cx="120" cy="75" r="63" fill="#8fcda8" opacity=".56"/><circle cx="120" cy="75" r="37" fill="#ffd481"/>'+face
-  return '<svg aria-hidden="true" class="scene" viewBox="0 0 240 150">'+pic+'</svg>'
+function previewStep(i){
+  const p=session.p
+  const preview=el('previewCue')
+  preview.innerHTML=guideArt(p.id,i)+`<b>${cueTitle(p.id,i)}</b><p>${p.steps[i]}</p>`
+  el('previewSteps').querySelectorAll('button').forEach((b,n)=>b.setAttribute('aria-pressed',n===i))
 }
 function showLayer(){
   const layer=el('layer')
@@ -71,12 +54,17 @@ function play(j,from,mood){
   const p=practices[j]
   const manual=['pair','write','steps'].includes(p.kind)
   session={p,from,mood,cuts:stepTimes(p),i:0,minutes:p.min,manual,answers:[],running:false,ms:0,finished:false}
-  showLayer().innerHTML=`<button class=back onclick="exitSession()">${ic(8)} Trở về</button>
+  const layer=showLayer()
+  layer.classList.toggle("paused",false)
+  layer.innerHTML=`<button class=back onclick="exitSession()">${ic(8)} Trở về</button>
   <div class=center><small class=eyebrow>${kinds[p.kind]}</small>
-  <h2>${p.title}</h2>${illustration(p.kind,0,p.steps.length)}</div>
+  <h2>${p.title}</h2>${guideArt(p.id,0)}</div>
   <aside class=hint><b>Bạn sẽ tập điều gì?</b><p>${p.goal}</p></aside>
   <p>${p.kind==='pair'?'Hai bạn có thể chọn một chủ đề nhẹ và hẹn nhau dừng khi cần. Nếu tập một mình, bạn có thể viết lần lượt từ hai góc nhìn.':p.kind==='walk'?'Chọn lối đi an toàn, mở mắt và nhìn đường. Bạn có thể bật lời dẫn trước khi đi và chỉ chạm màn hình khi đã đứng yên.':'Tìm một chỗ thoải mái. Bạn cứ mở mắt nếu thích, bỏ qua bước nào thấy khó hoặc dừng khi cần.'}</p>
-  <details ${p.kind==='walk'?'open':''}><summary>Xem trước ${p.steps.length} bước</summary><ol>${p.steps.map(x=>'<li>'+x+'</li>').join('')}</ol></details>
+  <details ${p.kind==='walk'?'open':''}><summary>Xem trước ${p.steps.length} bước</summary>
+    <div id=previewSteps>${p.steps.map((_,i)=>`<button class=chip aria-label="Xem bước ${i+1}" aria-pressed="${i===0}" onclick="previewStep(${i})">${i+1}</button>`).join('')}</div>
+    <div id=previewCue aria-live=polite>${guideArt(p.id,0)}<b>${cueTitle(p.id,0)}</b><p>${p.steps[0]}</p></div>
+  </details>
   ${manual?`<p class=muted>Gợi ý khoảng ${p.min} phút. Bạn tự chuyển từng bước khi đã sẵn sàng.</p>`:
     `<h3>Thời lượng</h3><div class=flex>${[...new Set([2,5,p.min,10,15,30,60])].sort((a,b)=>a-b).map(n=>`<button class="chip duration ${p.min===n?'sel':''}" aria-pressed="${p.min===n}" onclick="chooseTime(this,${n})">${n}′</button>`).join('')}</div>`}
   <button class="outline wide" onclick="soundSheet()">${soundIcon()} Âm nền · <span data-sound-title>${habitats[d.ambience]}</span></button>
@@ -108,7 +96,7 @@ function stepView(){
   const last=i===p.steps.length-1
   el('layer').innerHTML=`<div class=row><button class=back onclick="exitSession()">${ic(8)} Rời bài</button>
   ${soundButton()}<button id=spokenBtn class=chip onclick="toggleVoice()">${d.voice?'Tắt lời dẫn':'Bật lời dẫn'}</button></div>
-  <div class=center><h2>${p.title}</h2>${illustration(p.kind,i,p.steps.length)}</div>
+  <div class="center liveCue"><small>${p.title}</small><h2>${cueTitle(p.id,i)}</h2>${guideArt(p.id,i)}</div>
   <div class=instruction>
     <div class=row><small class=eyebrow>Bước ${i+1} / ${p.steps.length}</small><small id=clock></small></div>
     <progress id=bar max="1"></progress>
@@ -181,7 +169,7 @@ function focusHelp(choice=-1){
   const anchor='Nhấn nhẹ gót chân xuống rồi thả. Trong một hơi thở, tìm lại cảm giác mặt sàn đỡ gót chân.'
   el('layer').innerHTML=`<small class=eyebrow>Đã tạm dừng · Bước ${s.i+1}</small>
     <h2>${guide?'Mình cùng trở về nhé':'Điều gì vừa kéo bạn đi?'}</h2>
-    ${illustration('cloud',0,1)}
+    ${guideArt(6,0,guide?'press':'thought')}
     ${guide?`<div class=instruction><p>${guide}</p><p>${anchor}</p></div>`:
       focusChoices.map(([label],i)=>`<button class="wide outline" onclick="focusHelp(${i})">${label}</button>`).join('')}
     <footer class=actions><button class="wide pill" onclick="leaveHelp()">${guide?'Trở lại bài tập':'Bỏ qua và quay lại'}</button></footer>`
@@ -200,7 +188,7 @@ function leaveHelp(){
 }
 function stepTimes(p){
   // Short opening and closing prompts leave space for the experience itself.
-  if(p.id===6)return [0,.10,.20,.31,.52,.90,1]
+  if(p.id===6)return [0,.10,.22,.36,.56,.88,1]
   if(p.kind==='free')return [0,.12,.90,1]
   return Array.from({length:p.steps.length+1},(_,i)=>i/p.steps.length)
 }

@@ -35,12 +35,18 @@ main.quiet:focus-within header:focus-within,main.quiet:focus-within footer:focus
 @media(prefers-reduced-motion:reduce){header,footer{transition:none}}
 #cue{font-size:1rem;line-height:1.5;margin:8px auto 0;max-width:35ch}
 #cue:empty{display:none}
+#cuePair{display:flex;align-items:center;gap:10px;max-width:480px;margin:8px auto 0}
+#cuePair:has(#cue:empty){display:none}
+#cuePair #cue{margin:0;text-align:left;flex:1;line-height:1.38}
+#cueArt{width:35%;max-width:156px}
+#cueArt svg{height:auto;aspect-ratio:1.65;border-radius:14px}
+@media(max-height:700px){#desc{font-size:.88rem;margin-bottom:4px}#cuePair{gap:6px}#clock{margin:4px 0}}
 </style>
 <main id=scene>
 <canvas id=art></canvas>
 <header><button aria-label="Trở về" onclick="parent.postMessage('back','*')" style="width:92px">‹ Trở về</button><div><button id=mix aria-label="Âm thanh thiền" onclick="parent.soundSheet()">♫</button><button id=sound aria-label="Âm thanh"></button><button id=full aria-label="Toàn màn hình"><svg viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width="1.7"><path d="M4 10V4H10M14 4H20V10M20 14V20H14M10 20H4V14"/></svg></button></div></header>
 <div id=notice role=status></div>
-<section><small id=tag>THIỀN HƠI THỞ</small><h1 id=titleText>Bướm nhỏ<br>và Mầm Xanh</h1><p id=cue aria-live=polite></p></section>
+<section><small id=tag>THIỀN HƠI THỞ</small><h1 id=titleText>Bướm nhỏ<br>và Mầm Xanh</h1><div id=cuePair><div id=cueArt></div><p id=cue aria-live=polite></p></div></section>
 <div id=status></div>
 <footer id=setup>
 <p>Thả lỏng vai, để hơi thở thật nhẹ.<br>Ngắm đôi cánh mở ra rồi khép lại.</p>
@@ -107,7 +113,7 @@ function resize(){w=cv.clientWidth;h=cv.clientHeight;let r=Math.min(window.devic
 window.addEventListener('resize',resize);resize()
 new ResizeObserver(resize).observe(cv)
 let reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
-window.addEventListener('message',e=>{if(e.source===parent&&e.data==='reduce-motion')reduced=true})
+window.addEventListener('message',e=>{if(e.source===parent&&e.data==='reduce-motion'){reduced=true;document.body.classList.add('still')}})
 function paint(t,g){render(cc,w,h,reduced?2:t,g)}
 function audio(){if(audioOn){parent.startNature();parent.bell()}}
 function quickBreath(total){seconds=total;guideSteps=['Thả lỏng hai vai.','Cảm nhận một hơi thở tự nhiên.','Nhẹ nhàng đưa sự chú ý trở về.']}
@@ -126,25 +132,28 @@ $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exi
 async function awake(){try{lock=await navigator.wakeLock.request('screen')}catch{}}
 function reveal(){quietAt=performance.now()+4800;$('scene').classList.remove('quiet')}
 $('scene').onclick=e=>{if(active&&!e.target.closest('button'))reveal()}
-$('startBtn').onclick=()=>{active=true;paused=false;elapsed=0;phase='';last=performance.now();$('setup').hidden=true;$('control').hidden=false;$('tag').textContent=mode?'THỞ TỰ NHIÊN':'NHỊP 4 · 6';$('desc').textContent='Chạm vào khoảng trống để hiện các nút';$('pause').textContent='Tạm dừng';reveal();audio();awake()}
-$('pause').onclick=()=>{paused=!paused;reveal();$('pause').textContent=paused?'Tiếp tục':'Tạm dừng';if(paused){parent.stopNature();window.speechSynthesis?.cancel();lock?.release();$('titleText').textContent='Tạm dừng'}else{phase='';last=performance.now();if(audioOn)parent.startNature();awake()}}
+$('startBtn').onclick=()=>{active=true;paused=false;cueIndex=-1;document.body.classList.remove('paused');elapsed=0;phase='';last=performance.now();$('setup').hidden=true;$('control').hidden=false;$('tag').textContent=mode?'THỞ TỰ NHIÊN':'NHỊP 4 · 6';$('desc').textContent='Chạm vào khoảng trống để hiện các nút';$('pause').textContent='Tạm dừng';reveal();audio();awake()}
+$('pause').onclick=()=>{paused=!paused;document.body.classList.toggle('paused',paused);reveal();$('pause').textContent=paused?'Tiếp tục':'Tạm dừng';if(paused){parent.stopNature();window.speechSynthesis?.cancel();lock?.release();$('titleText').textContent='Tạm dừng'}else{phase='';last=performance.now();if(audioOn)parent.startNature();awake()}}
 function pauseForSettings(){if(active&&!paused)$('pause').click()}
 document.onvisibilitychange=()=>{if(document.hidden)pauseForSettings()}
 function finish(){if(!active)return;if(elapsed>=seconds)parent.postMessage("complete","*");active=false;$('cue').textContent='';reveal();lock?.release();window.speechSynthesis?.cancel();parent.stopNature();if(!paused&&audioOn)parent.bell();$('control').hidden=true;$('done').hidden=false;$('titleText').textContent=elapsed>=seconds?'Trọn vẹn một buổi thiền':'Một khoảng lặng';$('tag').textContent='AN';$('summary').textContent='Bạn đã dành '+Math.floor(elapsed/60)+' phút '+Math.floor(elapsed%60)+' giây cho mình.'}
 $('stopBtn').onclick=finish
 function home(){$('done').hidden=true;$('setup').hidden=false;$('titleText').innerHTML='Bướm nhỏ<br>và Mầm Xanh';$('tag').textContent='THIỀN HƠI THỞ'}
-let guideSteps=[],cueIndex=-1
+let guideSteps=[],cueIndex=-1,guideId=0
 window.addEventListener('message',e=>{
-  if(e.source===parent&&Array.isArray(e.data?.cues))guideSteps=e.data.cues
+  if(e.source===parent&&Array.isArray(e.data?.cues)){guideSteps=e.data.cues;guideId=e.data.id===1?1:0;cueIndex=-1;phase=''}
 })
 function promptAt(t){
   const i=Math.floor(t/seconds*guideSteps.length)
   if(i===cueIndex||!guideSteps[i])return
   cueIndex=i
   $('cue').textContent=guideSteps[i]
+  $('tag').textContent=(mode?'THỞ TỰ NHIÊN':'NHỊP 4 · 6')+' · '+(i+1)+' / '+guideSteps.length
+  const short=guideSteps.length===3
+  $('cueArt').innerHTML=parent.guideArt(guideId,i,short?['shoulder','belly','look'][i]:null)
   if(mode)speak(guideSteps[i])
 }
-const naturalCues=['Thả lỏng vai','Thở tự nhiên','Cảm nhận hơi thở','Ngắm cánh bướm','Nhẹ nhàng trở về','Lắng nghe cơ thể']
-function frame(n){if(active&&!paused){elapsed=Math.min(seconds,elapsed+(n-last)/1000);last=n;if(elapsed>=seconds)finish();else{promptAt(elapsed);let text=mode?naturalCues[Math.min(naturalCues.length-1,Math.floor(elapsed/seconds*naturalCues.length))]:elapsed%10<4?'Hít vào':'Thở ra';if(text!==phase){phase=text;$('titleText').textContent=text;if(!mode||!guideSteps.length)speak(text)}if(n>quietAt)$('scene').classList.add('quiet');let l=Math.ceil(seconds-elapsed);$('clock').textContent=Math.floor(l/60)+':'+String(l%60).padStart(2,'0');$('bar').style.width=elapsed/seconds*100+'%';}}paint(active?elapsed:n/1000,active&&!mode);requestAnimationFrame(frame)}requestAnimationFrame(frame)
+
+function frame(n){if(active&&!paused){elapsed=Math.min(seconds,elapsed+(n-last)/1000);last=n;if(elapsed>=seconds)finish();else{promptAt(elapsed);let text=mode?(guideSteps.length===3?['Thả lỏng vai','Thở tự nhiên','Nhẹ nhàng trở về'][cueIndex]:cueIndex>=0?parent.cueTitle(guideId,cueIndex):'Thở tự nhiên'):elapsed%10<4?'Hít vào':'Thở ra';if(text!==phase){phase=text;$('titleText').textContent=text;if(!mode)speak(text)}if(n>quietAt)$('scene').classList.add('quiet');let l=Math.ceil(seconds-elapsed);$('clock').textContent=Math.floor(l/60)+':'+String(l%60).padStart(2,'0');$('bar').style.width=elapsed/seconds*100+'%';}}paint(active?elapsed:n/1000,active&&!mode);requestAnimationFrame(frame)}requestAnimationFrame(frame)
 $('modes').children[0].click();$('dur').children[0].click()
 </script></html>

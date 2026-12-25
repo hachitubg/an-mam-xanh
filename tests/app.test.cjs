@@ -36,7 +36,7 @@ test('practice returns to meditation, ignores unrelated message and adds a day',
   assert.ok(evaluate('session.finished && session.p.id===0'))
   assert.equal(evaluate('d.done.length'),1)
   evaluate('exitSession()')
-  assert.match(ctx.app.innerHTML,/Chọn bài tập/)
+  assert.match(ctx.app.innerHTML,/Hôm nay bạn cần gì/)
 })
 test('all exercises have lesson and week links',()=>{
   const {evaluate}=run()
@@ -329,8 +329,8 @@ test('readings and questions, unique pages and mood-specific themes',()=>{
  const {evaluate}=run()
  assert.ok(evaluate(`Object.keys(modes).filter(key=>key!=='tales').every(mode=>Array.from({length:31},(_,i)=>[-1,0,1,2,3,4,5].every(m=>{
     const ids=orderMoments(0,mode,m,i)
-    return ids.length>1&&new Set(ids).size===ids.length&&ids.every(id=>feedCards.has(id)&&['essay','saying','excerpt','poem','write'].includes(feedCards.get(id).kind))&&
-      (mode!=='all'||m<0||ids.every(id=>(wisdomIndex.get(id)?.mood??feedCards.get(id).n)===m))
+    return ids.length>1&&new Set(ids).size===ids.length&&ids.every(id=>feedCards.has(id)&&['essay','saying','excerpt','poem','write','story'].includes(feedCards.get(id).kind))&&
+      (mode!=='all'||m<0||ids.every(id=>(wisdomIndex.get(id)?.mood??feedCards.get(id).mood??feedCards.get(id).n)===m))
   })).every(Boolean))`))
 })
 test('feed saves ids to the account only and drops invalid ids on import and logout',()=>{
@@ -352,8 +352,8 @@ test('poetry requests include only public title and MediaWiki parameters',()=>{
 
 test('wisdom entries have stable ids, explicit sources and separate commentary',()=>{
   const {evaluate}=run()
-  assert.equal(evaluate('wisdomIndex.size'),50)
-  assert.equal(evaluate('sayings.length+excerpts.length+essays.length'),50)
+  assert.equal(evaluate('wisdomIndex.size'),56)
+  assert.equal(evaluate('sayings.length+excerpts.length+essays.length'),56)
   const data=JSON.parse(evaluate('JSON.stringify([...wisdomIndex.values()])'))
   for(const c of data){
     assert.ok(c.comment&&c.passage&&c.question.endsWith('?'))
@@ -422,7 +422,8 @@ test('new catalog updates without code changes and does not erase saved IDs when
  assert.equal(evaluate("loadState(JSON.stringify({kept:['ws4','wq1-4p','ws-1']})).kept.join()"),'ws4,wq1-4p')
  evaluate("installOpen('tales',Array.from({length:24},(_,i)=>({title:'Truyện số '+i,page:i+1})),Date.now())")
  assert.equal(evaluate("new Set([...openBatch('tales',0),...openBatch('tales',1)]).size"),20)
- assert.ok(evaluate("orderMoments(0,'all',-1)[6].startsWith('ws')"))
+ assert.ok(evaluate("orderMoments(0,'all',-1).every(id=>!openID(id)&&!retired.has(id)&&feedCards.get(id).kind!=='poem')"))
+ assert.ok(evaluate("orderMoments(0,'saying',-1).every(id=>!openID(id))"))
  assert.ok(evaluate("installOpen('tales',[{title:'Truyện mới',page:123}],Date.now());openBatch('tales',0).join()==='ws123'"))
 })
 
@@ -441,4 +442,34 @@ test('reflections rotate across batches, respect themes and leave genre filters 
        ['poem','saying','excerpt','essay'].every(kind=>orderMoments(1,kind,-1,seed).every(id=>feedCards.get(id).kind===kind))
    })
  `))
+})
+
+test('each exercise has an explicit illustrated cue per step',()=>{
+ const {evaluate}=run()
+ for(const [id,n] of JSON.parse(evaluate("JSON.stringify(practices.map(p=>[p.id,p.steps.length]))"))){
+   assert.equal(evaluate('cueMap['+id+'].length'),n,'map '+id)
+   for(let i=0;i<n;i++){
+     const svg=evaluate('guideArt('+id+','+i+')')
+     assert.match(svg,/class="guideArt"/)
+     assert.doesNotMatch(svg,/undefined|NaN/)
+     assert.ok(evaluate('cueTitle('+id+','+i+')'))
+   }
+ }
+ assert.ok(evaluate("featured.every(id=>new Set(cueMap[id]).size===practices[id].steps.length)"))
+})
+test('stories are readable offline with sources and save as stable bookmarks',()=>{
+ const {evaluate,nodes}=run()
+ const ids=JSON.parse(evaluate("JSON.stringify(orderMoments(0,'story',-1))"))
+ assert.equal(new Set(ids).size,6)
+ for(const id of ids){
+   evaluate("enterMoment('"+id+"')")
+   assert.match(nodes.sheet.innerHTML,/An kể lại theo/)
+   assert.match(nodes.sheet.innerHTML,/href="https:/)
+   assert.match(nodes.sheet.innerHTML,/Tiếp tục khám phá/)
+   assert.ok(!nodes.sheet.innerHTML.includes('thoughtBtn'))
+   evaluate("closeSheet();keepMoment('"+id+"','kept')")
+ }
+ assert.equal(evaluate('loadState(privateData(d)).kept.length'),6)
+ assert.equal(evaluate("orderMoments(0,'poem').length"),3)
+ assert.ok(evaluate("feedCards.has('w5')&&feedCards.has('saying-peace')"))
 })

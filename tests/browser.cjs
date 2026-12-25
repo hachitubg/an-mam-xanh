@@ -102,7 +102,7 @@ window.addEventListener('error',e=>report.error=e.message+' at '+e.lineno)
   savePath()
   check(d.goal===2&&d.budget===3&&app.querySelector('.daily'),'path')
   startTrail('all',3)
-  check(trail.every(id=>(wisdomIndex.get(id)?.mood??feedCards.get(id).n)===3),'mood feed')
+  check(trail.every(id=>(wisdomIndex.get(id)?.mood??feedCards.get(id).mood??feedCards.get(id).n)===3),'mood feed')
   const clip=trail[0]
   enterMoment(clip)
   drawer.querySelector('.kept').click()
@@ -143,6 +143,16 @@ window.addEventListener('error',e=>report.error=e.message+' at '+e.lineno)
       check(Boolean(drawer.querySelector('a[href]'))===Boolean(c.url),'source '+c.id)
       closeSheet()
     }
+  }
+  startTrail('story')
+  for(const id of trail){
+    const current=el('stream').firstElementChild
+    current.outerHTML=feedEntry(id,0)
+    const card=el('stream').firstElementChild
+    check(card.scrollWidth<=innerWidth+1&&card.querySelector('.responses').getBoundingClientRect().bottom<innerHeight-106,'story layout '+id)
+    card.querySelector('.begin').click()
+    check(drawer.open&&drawer.querySelectorAll('.prose p').length>=4&&drawer.querySelector('a[href]'),'story source')
+    closeSheet()
   }
   startTrail('write')
   const question=feedCards.get(trail[0]).title
@@ -229,6 +239,8 @@ window.addEventListener('error',e=>report.error=e.message+' at '+e.lineno)
   deleteNote(0)
   for(const j of [0,4,2]){go(j);fit('tab '+j);check(nav.children.length===3,'tab count')}
   check(el('results').querySelectorAll('.practice').length===45,'all exercises')
+  check(document.querySelectorAll('.sessionCard').length===6&&!document.querySelector('.morePractice').open,'featured sessions')
+  document.querySelector('.morePractice summary').click()
   el('q').value='xao nhang';filter()
   check(el('results').textContent.includes('Nhận ra xao nhãng'),'search')
   plan();fit('plan')
@@ -238,7 +250,19 @@ window.addEventListener('error',e=>report.error=e.message+' at '+e.lineno)
     play(i,2)
     const layer=el('layer')
     check(layer.scrollWidth<=layer.clientWidth+1,'setup overflow '+i)
+    check(layer.querySelector('.guideArt').dataset.cue===cueMap[i][0],'intro art '+i)
+    layer.querySelector('#previewSteps button:last-child').click()
+    check(layer.querySelector('#previewCue .guideArt').dataset.cue===cueMap[i].at(-1),'preview cue '+i)
     begin();pauseSession()
+    check(layer.classList.contains('paused'),'pause guide')
+    if(featured.includes(i)){
+      for(let k=0;k<practices[i].steps.length;k++){
+        if(k)jump(1)
+        const art=layer.querySelector('.guideArt')
+        check(art.dataset.cue===cueMap[i][k]&&art.getAttribute('aria-label')===cueTitle(i,k),'cue '+i+'/'+k)
+        check(layer.querySelector('.guide').textContent===practices[i].steps[k],'text '+i+'/'+k)
+      }
+    }
     check(layer.scrollWidth<=layer.clientWidth+1,'practice overflow '+i)
     check(layer.querySelector('.instruction')&&!layer.querySelector('.instruction button'),'guide isolation')
     check(layer.querySelector('.controls').getBoundingClientRect().bottom<=innerHeight,'controls off screen')
@@ -271,6 +295,10 @@ window.addEventListener('error',e=>report.error=e.message+' at '+e.lineno)
   await new Promise(resolve=>setTimeout(resolve,1500))
   const f=panel.contentWindow
   check(f.eval('active'),'breath session did not start')
+  for(let k=0;k<6;k++){
+    f.eval('promptAt('+(k*20+1)+')')
+    check(f.document.querySelector('#cueArt svg')?.dataset.cue===cueMap[0][k],'breath illustration '+k)
+  }
   f.eval('elapsed=119.999;frame(last+5)')
   await new Promise(resolve=>setTimeout(resolve,300))
   check(d.done.length===2&&d.days.length===1,'breath completion')

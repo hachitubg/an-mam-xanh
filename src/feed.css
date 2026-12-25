@@ -312,3 +312,35 @@ nav button,nav .on{font-size:clamp(.78rem,3vw,.9rem);gap:4px}
  .reflection .verse h1.long{font-size:1.4rem}
  .reflection .verse p{font-size:1rem}
 }
+
+.featured{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:12px 0 20px}
+.sessionCard{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;border-radius:21px;background:var(--paper);border:1px solid var(--line);padding:0;overflow:hidden;text-align:left;color:var(--ink);box-shadow:var(--shadow)}
+.coverArt{display:block;aspect-ratio:1;width:100%;background-image:url(data:image/webp;base64,__COVERS__);background-size:301% 201%;background-repeat:no-repeat}
+.sessionCard .title{padding:12px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;flex:1}
+.sessionCard b{font:600 1.14rem/1.26 var(--display);color:var(--green);letter-spacing:-.02em}
+.sessionCard .title span{font:normal .91rem/1.4 var(--title);color:var(--sub)}
+.sessionCard small{margin-top:auto;padding-top:5px;font-size:.87rem;color:var(--green)}
+.morePractice summary{min-height:44px}
+@media(min-width:640px){.featured{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:360px){.featured{gap:9px}.sessionCard .title{padding:10px}.sessionCard b{font-size:1.02rem}}
+#previewSteps{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+#previewSteps button{min-width:38px;min-height:44px;padding:6px 12px}
+#previewSteps button[aria-pressed=true]{background:var(--action);color:var(--bg)}
+#layer .guideArt{margin:12px auto}
+#layer .liveCue{margin:3px auto 0}
+.liveCue h2{margin:4px 0 8px;font:normal 1.52rem/1.24 var(--display)}
+#layer .liveCue .guideArt{margin:8px auto 12px;height:clamp(132px,22dvh,218px)}
+#layer:has(.liveCue) .instruction{padding:14px;margin-bottom:8px}
+#layer:has(.liveCue) .actions{margin-top:10px;z-index:1}
+#layer:has(.liveCue) .muted{font-size:.91rem;line-height:1.4}
+#layer:has(.liveCue) .guide{line-height:1.47}
+#layer .liveCue small{font-size:.87rem}
+#layer:has(.liveCue) progress{margin:8px 0}
+#layer:has(.liveCue) #drift{margin:2px 0}
+@media(max-height:730px),(max-width:355px){
+ #layer .liveCue .guideArt{height:clamp(95px,18dvh,129px);margin:4px auto 9px}
+ #layer:has(.liveCue) .instruction{padding:10px 12px}
+ .liveCue h2{font-size:1.24rem}
+ #layer:has(.liveCue) .guide{font-size:1rem;line-height:1.43}
+ #layer:has(.liveCue) .actions{padding-top:8px;padding-bottom:9px}
+}

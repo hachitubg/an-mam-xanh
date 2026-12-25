@@ -1,6 +1,6 @@
 const breatheFile='__BREATH__'
 let panel,source,which,breathMood
-function breathe(j,from,mood,quick){if(d.ambience||d.bell)try{audioEngine()}catch{};breathMood=mood;source=from;which=j;panel=document.createElement('iframe');panel.title='Thở cùng Mầm Xanh';panel.allowFullscreen=true;panel.srcdoc=new TextDecoder().decode(Uint8Array.from(atob(breatheFile),v=>v.charCodeAt(0)));document.body.style.overflow='hidden';panel.onload=()=>{let q=panel.contentDocument;panel.contentWindow.postMessage({cues:quick?['Thả lỏng hai vai.','Cảm nhận một hơi thở tự nhiên.','Nhẹ nhàng đưa sự chú ý trở về.']:practices[j].steps},'*');if(d.still)panel.contentWindow.postMessage("reduce-motion","*");if(j===1)q.querySelector('#dur button:nth-child(2)').click();panel.contentWindow.configureSound?.(d.voice);if(j===0){q.getElementById('modes').children[1].click();if(quick)panel.contentWindow.quickBreath(quick);q.getElementById('startBtn').click()}};document.body.append(panel)}
+function breathe(j,from,mood,quick){if(d.ambience||d.bell)try{audioEngine()}catch{};breathMood=mood;source=from;which=j;panel=document.createElement('iframe');panel.title='Thở cùng Mầm Xanh';panel.allowFullscreen=true;panel.srcdoc=new TextDecoder().decode(Uint8Array.from(atob(breatheFile),v=>v.charCodeAt(0)));document.body.style.overflow='hidden';panel.onload=()=>{let q=panel.contentDocument;panel.contentWindow.postMessage({id:j,cues:quick?['Thả lỏng hai vai.','Cảm nhận một hơi thở tự nhiên.','Nhẹ nhàng đưa sự chú ý trở về.']:practices[j].steps},'*');if(d.still)panel.contentWindow.postMessage("reduce-motion","*");if(j===1)q.querySelector('#dur button:nth-child(2)').click();panel.contentWindow.configureSound?.(d.voice);if(j===0){q.getElementById('modes').children[1].click();if(quick)panel.contentWindow.quickBreath(quick);q.getElementById('startBtn').click()}};document.body.append(panel)}
 window.addEventListener('message',e=>{
   if(!panel||e.source!==panel.contentWindow||!['complete','back'].includes(e.data))return
   const seconds=panel.contentWindow?.breathDuration?.()||practices[which].min*60
@@ -84,12 +84,17 @@ function practiceRow(p,from=2){
 function library(){
   show(`<small class=eyebrow>Dành một chút thời gian</small><h1>Thiền</h1>
     <button class="cover row quickTile" onclick="breathe(0,2,-1,30)"><span class=play>${ic(9,true)}</span><span class=fill><b>Thở 30 giây</b><small>Thở tự nhiên</small></span></button>
-    <div class=focusChips>${[['Tập trung',6],['Bình tâm',0],['Thả lỏng',2],['Bớt giận',39]].map(([v,i])=>`<button class=chip onclick="play(${i},2)">${v}</button>`).join('')}</div>
-    <div class=heading><h2>Chọn bài tập</h2><button onclick="askMood()">Theo cảm xúc</button></div>
+    <div class=heading><h2>Hôm nay bạn cần gì?</h2><button onclick="askMood()">Theo cảm xúc</button></div>
+    <div class=featured>${featured.map((id,n)=>{
+      const p=practices[id]
+      return `<button class="sessionCard" onclick="play(${id},2)"><span class=coverArt style="background-position:${n%3*50}% ${n<3?0:100}%" aria-hidden=true></span>
+      <span class=title><b>${intentions[n]}</b><span>${p.title}</span><small>${p.min} phút</small></span></button>`
+    }).join('')}</div>
+    <details class=morePractice><summary>Tìm thêm bài tập</summary>
     <input type=search class=search id=q aria-label="Tìm bài tập" placeholder="Tìm bài tập…" oninput="filter()">
     <div class=filters><select aria-label="Chủ đề" id=kind onchange="filter()"><option value="">Mọi chủ đề</option>${Object.entries(kinds).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>
     <select id=lengthFilter aria-label="Thời lượng" onchange="filter()"><option value="60">Mọi thời lượng</option><option value="3">Tối đa 3 phút</option><option value="5">Tối đa 5 phút</option><option value="10">Tối đa 10 phút</option></select></div>
-    <div id=results></div>
+    <div id=results></div></details>
     <p class=muted>Các bài tập dựa trên chủ đề của <i>Search Inside Yourself</i>. Những bài có nhãn “Mở rộng” do An thiết kế thêm.</p>`,2)
   filter()
 }

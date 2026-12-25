@@ -79,39 +79,43 @@ function momentCards(){
   return new Map(cards.map(([id,label,title,body,cta,kind,n,k])=>[id,{id,label,title,body,cta,kind,n,k}]))
 }
 const feedCards=momentCards()
-const modes={all:'Dành cho bạn',excerpt:'Trích sách',saying:'Danh ngôn',essay:'Triết lý',poem:'Thơ Việt',tales:'Ngụ ngôn',write:'Câu hỏi'}
+for(const [key,story] of storyIndex)feedCards.set(key,story)
+// Unlisted items can still be opened from an existing bookmark.
+const selectedPoems=['w0','w1','w2']
+const retired=new Set(['saying-peace','saying-lens','saying-trust','saying-examined','saying-past','saying-study','excerpt-seasons','excerpt-cloak'])
+const modes={all:'Dành cho bạn',excerpt:'Trích sách',saying:'Danh ngôn',essay:'Triết lý',poem:'Thơ Việt',story:'Chuyện nhỏ',write:'Câu hỏi'}
 const themes=['Tập trung','An tâm','Nghỉ ngơi','Bình tĩnh','An ủi','Biết ơn']
 function orderMoments(round=0,mode=feedMode,m=feeling,seed=trailSeed){
   if(openNames[mode])return openBatch(mode,round)
   const questions=reflections.flatMap(([theme],i)=>mode==='write'||m<0||theme===m?['q'+i]:[])
   const questionAt=index=>questions[(seed+index)%questions.length]
   if(mode==='write')return Array.from({length:10},(_,i)=>questionAt(round*10+i))
-  const pool=mode==='poem'?poetry.map((_,i)=>'w'+i):[...wisdomIndex.values()].filter(c=>mode==='all'?(m<0||c.mood===m):c.kind===mode).map(c=>c.id)
-  if(mode==='all'&&m<0){
-    // Interleave shorter and longer pieces. The feed never requires a login.
-    const ids=[],counts={saying:0,excerpt:0,essay:0,write:0}
-    for(const kind of ['saying','excerpt','write','saying','poem','essay','excerpt','write','essay','saying']){
-      const slot=kind==='poem'?'w'+((seed+round)%poetry.length):
-        kind==='write'?questionAt(round*2+counts.write++):
-        pickWisdom(kind,seed,round*({saying:3,excerpt:2,essay:2}[kind])+counts[kind]++,-1)
-      ids.push(slot)
-    }
-    return mixedOpen(ids,mode,round,0,0,m)
+  const selected=[...wisdomIndex.values()].filter(c=>!retired.has(c.id))
+  const byKind=kind=>selected.filter(c=>c.kind===kind).map(c=>c.id)
+  const rotate=(list,count=Math.min(10,list.length))=>Array.from({length:count},(_,i)=>list[(seed+round*count+i)%list.length])
+  if(mode==='poem')return rotate(selectedPoems)
+  if(mode==='story')return rotate([...storyIndex.keys()])
+  if(mode!=='all')return rotate(byKind(mode))
+  if(m<0){
+    const lines=rotate(byKind('saying'),3), passages=rotate(byKind('excerpt'),2)
+    const stories=rotate([...storyIndex.keys()],2)
+    return [lines[0],stories[0],questionAt(round*2),lines[1],passages[0],
+      rotate(byKind('essay'),1)[0],stories[1],questionAt(round*2+1),lines[2],passages[1]]
   }
-  const page=Math.min(mode==='all'?8:10,pool.length)
-  const ids=Array.from({length:page},(_,i)=>pool[(seed+round*page+i)%pool.length])
-  if(mode==='all'){
-    const count=page>=7?2:1
-    ids.splice(2,0,questionAt(round*count))
-    if(count===2)ids.splice(7,0,questionAt(round*count+1))
-  }
-  return mixedOpen(ids,mode,round,0,0,m)
+  const pool=selected.filter(c=>c.mood===m).map(c=>c.id)
+  const story=[...storyIndex.values()].find(c=>c.mood===m)
+  const ids=rotate(pool,Math.min(7,pool.length))
+  if(story)ids.splice(1,0,story.id)
+  const count=ids.length>=7?2:1
+  ids.splice(2,0,questionAt(round*count))
+  if(count===2)ids.splice(7,0,questionAt(round*count+1))
+  return ids
 }
 function startTrail(mode='all',m=-1,id){
   if(!leaveNote())return
   if(openNames[mode]&&!openPools[mode].length)return openMenu(mode)
   closeSheet()
-  if(mode==='saying'||openNames[mode])checkOpen()
+  if(openNames[mode])checkOpen()
   batch=0;place=0;feeling=m;feedMode=mode
   trail=orderMoments()
   if(id&&feedCards.has(id))trail=[id,...trail.filter(x=>x!==id)].slice(0,10)
@@ -142,9 +146,9 @@ function saveButton(id){
 }
 function feedEntry(id,i){
   const c=feedCards.get(id),extra=wisdomIndex.get(id)
-  const type=c.kind==='write'?'reflection':c.kind==='words'?'saying openWords':c.kind==='tales'?'excerpt openTales':extra?c.kind:''
+  const type=c.kind==='story'?'excerpt story':c.kind==='write'?'reflection':c.kind==='words'?'saying openWords':c.kind==='tales'?'excerpt openTales':extra?c.kind:''
   const badge=c.kind==='excerpt'?'Trích sách':c.kind==='essay'?'Triết lý':c.label
-  const byline=c.kind==='excerpt'?extra.author+' · '+extra.book:c.kind==='tales'?'La Fontaine · Wikisource':''
+  const byline=c.kind==='story'?c.author+' · An kể lại':c.kind==='excerpt'?extra.author+' · '+extra.book:c.kind==='tales'?'La Fontaine · Wikisource':''
   return `<article class="moment ${type}" aria-label="${esc(c.title)}" data-moment="${id}" ${i!==place?'inert':''}>
     <div class=verse>
       <div class=kind>${ic(({saying:17,words:17,essay:11,write:4})[c.kind]??1)} ${esc(badge)}</div>
@@ -178,7 +182,7 @@ function mountTrail(){
     let i=0
     for(const child of root.children)if(child.offsetTop<=root.scrollTop+root.clientHeight*.5)i++;else break
     place=Math.max(0,i-1)
-    if(place>0&&['all','saying','words','tales'].includes(feedMode)&&Date.now()-lastOpenCheck>60000){
+    if(place>0&&['words','tales'].includes(feedMode)&&Date.now()-lastOpenCheck>60000){
       lastOpenCheck=Date.now()
       checkOpen()
     }
@@ -234,6 +238,9 @@ function keepMoment(id,key){
 }
 function enterMoment(id){
   const c=feedCards.get(id)
+  if(c?.kind==='story')return reader(id,c.label,c.title,'An kể lại theo '+c.author,
+    c.parts.map(part=>'<p>'+esc(part)+'</p>').join(''),
+    sourceInfo(c.work,c.url)+'<p class=prompt>'+esc(c.question)+'</p>')
   if(openID(id))return readOpen(id)
   if(/^t\d+$/.test(id))return reader(id,'Danh ngôn',c.title,c.body,'',sourceInfo('Xem nguồn',quotes[+id.slice(1)][1]))
   if(wisdomIndex.has(id))return readWisdom(id)

@@ -116,7 +116,7 @@ function refreshOpen(key,manual=false){
   }).catch(()=>{openErrors[key]=true}).finally(()=>{
     delete openFlights[key]
     updateOpenSheet()
-    mixAhead()
+
   })
 }
 function checkOpen(manual=false){
@@ -161,27 +161,6 @@ function openBatch(mode,round){
   if(!n)return []
   const ids=Array.from({length:Math.min(10,n)},(_,i)=>pool[(round*10+i)%n])
   return ids
-}
-// Fill only cards still ahead of the user. Keep the visible item, active sheet and scroll position.
-function mixedOpen(ids,mode,round,offset=0,from=0,mood=feeling){
-  const picks=mode==='all'&&mood<0?[[3,'words'],[6,'tales']]:mode==='saying'?[[1,'words'],[3,'words'],[5,'words'],[7,'words'],[9,'words']]:[]
-  for(const [j,key] of picks){
-    const i=offset+j,pool=openPools[key]
-    if(!pool.length||i<from||!ids[i]||ids[i]==='pause'||openID(ids[i]))continue
-    const id=pool[(mode==='saying'?round*5+(j-1)/2:round)%pool.length]
-    if(!ids.includes(id))ids[i]=id
-  }
-  return ids
-}
-function mixAhead(){
-  const root=el('stream')
-  if(!root?.isConnected||tab!==0||!['all','saying'].includes(feedMode))return
-  const next=mixedOpen([...trail],feedMode,batch,Math.max(0,trail.length-10),place+2,feeling)
-  next.forEach((id,i)=>{
-    if(id===trail[i])return
-    root.children[i].outerHTML=feedEntry(id,i)
-    trail[i]=id
-  })
 }
 const taleCache=new Map()
 function taleText(html){
