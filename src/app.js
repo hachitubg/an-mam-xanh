@@ -82,12 +82,12 @@ function practiceRow(p,from=2){
     <span class=time>${p.min} phút</span></button>`
 }
 function library(){
-  show(`<small class=eyebrow>Dành một chút thời gian</small><h1>Thiền</h1>
+  show(`<h1>Thiền</h1>
     <button class="cover row quickTile" onclick="breathe(0,2,-1,30)"><span class=play>${ic(9,true)}</span><span class=fill><b>Thở 30 giây</b><small>Thở tự nhiên</small></span></button>
-    <div class=heading><h2>Hôm nay bạn cần gì?</h2><button onclick="askMood()">Theo cảm xúc</button></div>
+    <div class=heading><h2>Chọn bài tập</h2><button onclick="askMood()">Theo cảm xúc</button></div>
     <div class=featured>${featured.map((id,n)=>{
       const p=practices[id]
-      return `<button class="sessionCard" onclick="play(${id},2)"><span class=coverArt style="background-position:${n%3*50}% ${n<3?0:100}%" aria-hidden=true></span>
+      return `<button class="sessionCard" onclick="play(${id},2,-1,true)"><span class=coverArt style="background-position:${n%3*50}% ${n<3?0:100}%" aria-hidden=true></span>
       <span class=title><b>${intentions[n]}</b><span>${p.title}</span><small>${p.min} phút</small></span></button>`
     }).join('')}</div>
     <details class=morePractice><summary>Tìm thêm bài tập</summary>

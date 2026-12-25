@@ -147,13 +147,14 @@ function promptAt(t){
   const i=Math.floor(t/seconds*guideSteps.length)
   if(i===cueIndex||!guideSteps[i])return
   cueIndex=i
-  $('cue').textContent=guideSteps[i]
+  const paced=['Để vai nghỉ. Bạn có thể thở tự nhiên nếu nhịp này chưa vừa.','Nhìn cành cây nâng lên rồi hạ xuống.','Cảm nhận luồng khí ở đầu mũi.','Để hơi thở nhẹ dần theo nhịp của mình.','Khi lạc ý, nhìn lại cánh bướm.','Cảm nhận cả cơ thể đang ngồi.']
+  $('cue').textContent=mode?guideSteps[i]:paced[i]
   $('tag').textContent=(mode?'THỞ TỰ NHIÊN':'NHỊP 4 · 6')+' · '+(i+1)+' / '+guideSteps.length
   const short=guideSteps.length===3
-  $('cueArt').innerHTML=parent.guideArt(guideId,i,short?['shoulder','belly','look'][i]:null)
+  $('cueArt').innerHTML=parent.guideArt(guideId,i,short?['shoulder','belly','look'][i]:!mode&&[2,3].includes(i)?'air':null)
   if(mode)speak(guideSteps[i])
 }
 
-function frame(n){if(active&&!paused){elapsed=Math.min(seconds,elapsed+(n-last)/1000);last=n;if(elapsed>=seconds)finish();else{promptAt(elapsed);let text=mode?(guideSteps.length===3?['Thả lỏng vai','Thở tự nhiên','Nhẹ nhàng trở về'][cueIndex]:cueIndex>=0?parent.cueTitle(guideId,cueIndex):'Thở tự nhiên'):elapsed%10<4?'Hít vào':'Thở ra';if(text!==phase){phase=text;$('titleText').textContent=text;if(!mode)speak(text)}if(n>quietAt)$('scene').classList.add('quiet');let l=Math.ceil(seconds-elapsed);$('clock').textContent=Math.floor(l/60)+':'+String(l%60).padStart(2,'0');$('bar').style.width=elapsed/seconds*100+'%';}}paint(active?elapsed:n/1000,active&&!mode);requestAnimationFrame(frame)}requestAnimationFrame(frame)
+function frame(n){if(active&&!paused){elapsed=Math.min(seconds,elapsed+(n-last)/1000);last=n;if(elapsed>=seconds)finish();else{promptAt(elapsed);let text=mode?(guideSteps.length===3?['Thả lỏng vai','Thở tự nhiên','Nhẹ nhàng trở về'][cueIndex]:cueIndex>=0?parent.cueTitle(guideId,cueIndex):'Thở tự nhiên'):elapsed%10<4?'Hít vào':'Thở ra';if(text!==phase){phase=text;$('titleText').textContent=text;if(!mode){if([2,3].includes(cueIndex))$('cueArt').innerHTML=parent.guideArt(1,cueIndex,text==='Hít vào'?'inhale':'exhale');speak(text)}}if(n>quietAt)$('scene').classList.add('quiet');let l=Math.ceil(seconds-elapsed);$('clock').textContent=Math.floor(l/60)+':'+String(l%60).padStart(2,'0');$('bar').style.width=elapsed/seconds*100+'%';}}paint(active?elapsed:n/1000,active&&!mode);requestAnimationFrame(frame)}requestAnimationFrame(frame)
 $('modes').children[0].click();$('dur').children[0].click()
 </script></html>

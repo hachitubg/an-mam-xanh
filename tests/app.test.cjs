@@ -36,7 +36,7 @@ test('practice returns to meditation, ignores unrelated message and adds a day',
   assert.ok(evaluate('session.finished && session.p.id===0'))
   assert.equal(evaluate('d.done.length'),1)
   evaluate('exitSession()')
-  assert.match(ctx.app.innerHTML,/Hôm nay bạn cần gì/)
+  assert.match(ctx.app.innerHTML,/Chọn bài tập/)
 })
 test('all exercises have lesson and week links',()=>{
   const {evaluate}=run()

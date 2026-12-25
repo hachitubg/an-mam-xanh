@@ -48,9 +48,9 @@ function showLayer(){
   layer.scrollTop=0
   return layer
 }
-function play(j,from,mood){
+function play(j,from,mood,preview=false){
   silence()
-  if(j<2)return breathe(j,from,mood)
+  if(j===1||j===0&&!preview)return breathe(j,from,mood)
   const p=practices[j]
   const manual=['pair','write','steps'].includes(p.kind)
   session={p,from,mood,cuts:stepTimes(p),i:0,minutes:p.min,manual,answers:[],running:false,ms:0,finished:false}
@@ -65,7 +65,7 @@ function play(j,from,mood){
     <div id=previewSteps>${p.steps.map((_,i)=>`<button class=chip aria-label="Xem bước ${i+1}" aria-pressed="${i===0}" onclick="previewStep(${i})">${i+1}</button>`).join('')}</div>
     <div id=previewCue aria-live=polite>${guideArt(p.id,0)}<b>${cueTitle(p.id,0)}</b><p>${p.steps[0]}</p></div>
   </details>
-  ${manual?`<p class=muted>Gợi ý khoảng ${p.min} phút. Bạn tự chuyển từng bước khi đã sẵn sàng.</p>`:
+  ${j===0?'<p class=muted>2 phút · Thở theo nhịp của bạn. Không cần cố theo chuyển động của hình.</p>':manual?`<p class=muted>Gợi ý khoảng ${p.min} phút. Bạn tự chuyển từng bước khi đã sẵn sàng.</p>`:
     `<h3>Thời lượng</h3><div class=flex>${[...new Set([2,5,p.min,10,15,30,60])].sort((a,b)=>a-b).map(n=>`<button class="chip duration ${p.min===n?'sel':''}" aria-pressed="${p.min===n}" onclick="chooseTime(this,${n})">${n}′</button>`).join('')}</div>`}
   <button class="outline wide" onclick="soundSheet()">${soundIcon()} Âm nền · <span data-sound-title>${habitats[d.ambience]}</span></button>
   <div class=settings>
@@ -88,6 +88,10 @@ async function awake(){
 }
 function begin(){
   const s=session
+  if(s.p.id===0){
+    el('layer').close();el('layer').innerHTML='';session=null
+    return breathe(0,s.from,s.mood)
+  }
   s.total=s.minutes*60000;s.running=true;s.start=performance.now()
   s.started=s.start;s.activeMs=0;startNature();bell();awake();stepView();tick();s.interval=setInterval(tick,250)
 }

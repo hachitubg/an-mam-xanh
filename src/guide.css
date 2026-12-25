@@ -9,6 +9,9 @@
 .guideArt .lowerShoulder,.guideArt .pressDown{animation-name:lowerCue}
 .guideArt .pressDown{animation-direction:reverse}
 .guideArt .downLeg{animation-name:legCue}
+.guideArt .armL,.guideArt .armR{animation-name:armCue;--side:1}
+.guideArt .armL{--side:-1}
+@keyframes armCue{0%,100%{opacity:0}12%{transform:translate(0,0);opacity:1}44%{transform:translate(calc(8px * var(--side)),16px)}74%,86%{transform:translate(calc(-4px * var(--side)),32px);opacity:1}92%{opacity:0}}
 .guideArt .walking{animation:walkCue 4.75s ease-in-out infinite;opacity:.3}
 .guideArt .sendWords,.guideArt .receiveWords{animation-name:talkCue}
 .guideArt .receiveWords{animation-direction:reverse}

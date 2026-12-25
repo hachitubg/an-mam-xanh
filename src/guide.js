@@ -1,6 +1,6 @@
 // One cue per step. Existing practice IDs also identify journal and history entries.
 const featured=[0,6,2,39,3,4]
-const intentions=['Thở một chút','Tìm lại tập trung','Thả lỏng','Trước khi trả lời','Gửi lời chúc','Chậm lại']
+const intentions=['Thở một chút','Tập trung','Thả lỏng','Trước khi trả lời','Gửi lời chúc','Chậm lại']
 const cueMap=[
  'shoulder belly inhale exhale air look',
  'feet air inhale exhale look whole',
@@ -83,14 +83,15 @@ function guideArt(id,i,override){
  const shore=oval(247,40,23,23,'#fff6c8')+
   path('M-80 75Q4 28 74 64T190 74T292 49T400 65V135H-80Z','#b3d4ba')+
   path('M-80 62Q12 38 85 82T241 77T400 54V135H-80Z','#8fbca5')+
-  path('M-80 93 Q112 84 400 95V180H-80Z','#b6dcd0')+
+  path('M-150 93 Q112 84 470 95V210H-150Z','#b6dcd0')+
   path('M219 99h40m-25 6h44m-52 8h26M49 102h45M29 109h28','none','#fff8d5',2)+
-  path('M-80 130Q21 109 105 126T248 119T400 124V180H-80Z','#87b597')+
-  oval(160,154,147,27,'#e9d9ac')+
+  path('M-120 130Q21 109 105 126T248 119T440 124V250H-120Z','#87b597')+
+  oval(160,183,150,57,'#e9d9ac')+
   [0,1].map(n=>`<g transform="translate(${n?320:0} 154) scale(${n?-1:1} 1)">${path('M-25 2Q-19 -61 9 -20Q7 -74 24 -55Q37 -45 27 -18Q53 -56 59 -33Q62 -15 43 2Z',sage)}${at(42,-6,leaf,1.4)}${oval(39,-32,4,4,cream)}${oval(60,-15,3,3,'#ffe695')}</g>`).join('')
  function person(coat,eyes=false){
    return oval(0,138,42,5,'#60473224')+
-    path('M-24 87L-17 135M24 87L17 135','none','#a9684c',5)+
+    path('M-32 90L-32 136M32 90L32 136M-32 90V52Q-32 43 -23 43H23Q32 43 32 52V90','none','#a9684c',5)+
+    path('M-34 91H34','none','#a9684c',5)+
     path('M-19 83Q-30 47 0 43Q30 48 19 83Z',coat)+
     path('M-13 83Q-25 80 -20 97L-16 127M13 83Q25 80 20 97L16 127','none',pine,17)+
     path('M-16 127L-20 134H-26M16 127L20 134H26','none',skin,9)+
@@ -138,7 +139,8 @@ function guideArt(id,i,override){
  }else{
    const marks={face:[[160,36,15]],shoulder:[[139,62,10],[181,62,10]],belly:[[160,80,14]],chest:[[160,65,13]],hands:[[144,93,9],[176,93,9]],heels:[[140,116,11],[180,116,11]],sit:[[160,98,12]],inhale:[[160,40,8]],exhale:[[160,40,8]],whole:[[160,78,47]],look:[[152,37,6],[168,37,6]],hear:[[142,37,8],[178,37,8]],air:[[160,72,16]]}
    art=body
-   if(k==='self')art+=at(160,72,group('radiate',heart))
+   if(k==='shoulder'&&id===2)art+=[-1,1].map(side=>at(160+side*20,61,group(side===1?'armR':'armL',light(0,0,8)))).join('')
+   else if(k==='self')art+=at(160,72,group('radiate',heart))
    else art+=marks[k].map(([x,y,r])=>light(x,y,r,k==='shoulder'?'lowerShoulder':k==='heels'?'downLeg':k==='look'?'backForth':'radiate')).join('')
    if(k==='hear'||k==='air'||k==='inhale'||k==='exhale')art+=[-1,1].map(side=>`<g transform="translate(160 42) scale(${side} 1)">`+group(k==='exhale'?'flowOut':'flowIn',path('M27 0Q52 -16 89 3M30 9Q54 -6 77 9','none',cream,4))+'</g>').join('')
  }
