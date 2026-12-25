@@ -55,13 +55,13 @@ function play(j,from,mood,preview=false){
   const manual=['pair','write','steps'].includes(p.kind)
   session={p,from,mood,cuts:stepTimes(p),i:0,minutes:p.min,manual,answers:[],running:false,ms:0,finished:false}
   const layer=showLayer()
-  layer.classList.toggle("paused",false)
+  layer.classList.toggle('paused',false)
   layer.innerHTML=`<button class=back onclick="exitSession()">${ic(8)} Trở về</button>
   <div class=center><small class=eyebrow>${kinds[p.kind]}</small>
   <h2>${p.title}</h2>${guideArt(p.id,0)}</div>
   <aside class=hint><b>Bạn sẽ tập điều gì?</b><p>${p.goal}</p></aside>
   <p>${p.kind==='pair'?'Hai bạn có thể chọn một chủ đề nhẹ và hẹn nhau dừng khi cần. Nếu tập một mình, bạn có thể viết lần lượt từ hai góc nhìn.':p.kind==='walk'?'Chọn lối đi an toàn, mở mắt và nhìn đường. Bạn có thể bật lời dẫn trước khi đi và chỉ chạm màn hình khi đã đứng yên.':'Tìm một chỗ thoải mái. Bạn cứ mở mắt nếu thích, bỏ qua bước nào thấy khó hoặc dừng khi cần.'}</p>
-  <details ${p.kind==='walk'?'open':''}><summary>Xem trước ${p.steps.length} bước</summary>
+  <details class=previewPanel ontoggle="if(this.open&&this.isConnected)this.scrollIntoView({block:'start',behavior:'instant'})"><summary>Xem trước ${p.steps.length} bước</summary>
     <div id=previewSteps>${p.steps.map((_,i)=>`<button class=chip aria-label="Xem bước ${i+1}" aria-pressed="${i===0}" onclick="previewStep(${i})">${i+1}</button>`).join('')}</div>
     <div id=previewCue aria-live=polite>${guideArt(p.id,0)}<b>${cueTitle(p.id,0)}</b><p>${p.steps[0]}</p></div>
   </details>
@@ -108,7 +108,7 @@ function stepView(){
   </div>
   ${p.id===6?'<button id=drift class="wide outline" onclick="focusHelp()">Mình vừa xao nhãng</button>':''}
   ${manual&&account?'<label for=answer>Ghi lại suy nghĩ của bạn</label><textarea id=answer maxlength=50000 placeholder="Bạn có thể bỏ qua phần này…" oninput="session.answers[session.i]=this.value"></textarea>':''}
-  <p class=muted>${manual?(account?'Khi kết thúc, bạn có thể chọn lưu phần viết vào sổ tay.':'Bạn có thể trả lời thầm. Đăng nhập ở Sổ tay để viết trong lúc tập.'):'Bài tập sẽ tự chuyển bước. Bạn có thể dừng lại bất cứ lúc nào.'}</p>
+  <p class=muted>${p.id===39?'Chạm “Tiếp” khi bạn thấy sẵn sàng.':manual?(account?'Khi kết thúc, bạn có thể chọn lưu phần viết vào sổ tay.':'Bạn có thể trả lời thầm. Đăng nhập ở Sổ tay để viết trong lúc tập.'):'Bài tập sẽ tự chuyển bước. Bạn có thể dừng lại bất cứ lúc nào.'}</p>
   <footer class="actions controls"><button class=outline onclick="jump(-1)" ${i?'':'disabled'}>Trước</button>
   <button class=outline id=hold onclick="pauseSession()">Dừng</button>
   <button class=pill onclick="jump(1)">${last?'Hoàn tất':'Tiếp'}</button></footer>`

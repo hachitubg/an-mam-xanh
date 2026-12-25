@@ -354,4 +354,11 @@ main:has(.featured) .quickTile{min-height:92px;margin:10px 0 2px}
   .featured{margin-top:4px}
   main:has(.featured)>h1{font-size:1.95rem}
 }
-#layer:has(#previewSteps)>.center:has(` details[open]) .guideArt{display:none}
+#layer:has(.previewPanel[open])>.center .guideArt{display:none}
+#layer .previewPanel{scroll-margin-top:8px}
+#previewSteps{display:grid;grid-template-columns:repeat(auto-fit,minmax(32px,1fr));gap:4px}
+#previewSteps button{min-width:0;padding:4px}
+#previewCue .guideArt{height:clamp(108px,19dvh,175px)}
+#previewCue p{margin:5px 0 0;line-height:1.48}
+#layer:has(.liveCue) .muted{margin:8px 0}
+#layer .liveCue .guideArt{max-height:218px}\n
