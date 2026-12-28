@@ -1,10 +1,11 @@
-/* Nuni is the embedded bold face. Use a regular system face for instructions. */
+/* Self-contained Vietnamese glyphs for reading, including offline and standalone builds. */
+@font-face{font-family:AnSerif;src:url(data:font/woff;base64,__SERIF_VI__) format("woff");font-weight:400;font-style:normal;font-display:swap}
 *{box-sizing:border-box}
 :root{
   --bg:#faf9f4;--paper:#fff;--ink:#1c382f;--text:#303f39;--sub:#566961;
   --line:#dee5dc;--tint:#e7f2e8;--action:#236147;--accent:#19553e;
   --sand:#fbefdd;--warm:#815328;--shadow:0 5px 18px #16362008;
-  --title:Nuni,system-ui,sans-serif;--prose:Georgia,"Noto Serif","Times New Roman",serif;
+  --title:Nuni,system-ui,sans-serif;--prose:AnSerif,"Noto Serif","Times New Roman",serif;
   color-scheme:light;-webkit-text-size-adjust:100%;scroll-padding-bottom:110px
 }
 body.dark{

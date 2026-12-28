@@ -791,3 +791,15 @@ test('all village images are delivered as distinct WebP files and embedded only 
   assert.equal(evaluate('villageArt.length'),matches.length)
   assert.ok(Array.from(evaluate('villageImages')).every(uri=>copies.has(uri.split(',')[1])))
 })
+
+test('web and offline copies use the same Vietnamese font for reading and sharing',()=>{
+  const face=fs.readFileSync('src/noto-serif-vi.woff.b64','utf8').replace(/\s/g,'')
+  assert.equal(Buffer.from(face,'base64').toString('ascii',0,4),'wOFF')
+  for(const file of ['index.html','An.html']){
+    const html=fs.readFileSync('dist/'+file,'utf8')
+    assert.ok(html.includes('font-family:AnSerif;src:url(data:font/woff;base64,'+face+')'))
+    assert.ok(html.includes('--prose:AnSerif,')&&html.includes('--display:var(--prose)'))
+    assert.ok(html.includes("getPropertyValue('--prose')"))
+    assert.ok(!html.includes('__SERIF_VI__')&&!html.includes('Georgia,serif'))
+  }
+})

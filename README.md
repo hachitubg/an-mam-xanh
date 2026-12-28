@@ -1,4 +1,4 @@
-# An · Mầm Xanh 3.6.2
+# An · Mầm Xanh 3.6.3
 
 [Mở An](https://an-mam-xanh.t-h-ch-1372.chatgpt.site/) · [Triển khai, quản trị và sao lưu](DEPLOYMENT.md)
 

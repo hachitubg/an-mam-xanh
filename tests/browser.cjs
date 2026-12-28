@@ -18,6 +18,28 @@ window.addEventListener('error',e=>report.error=e.message+' at '+e.lineno)
     startTrail()
   }
   resetSuggestions()
+  const viPrompt=[...feedCards.values()].find(c=>c.title.startsWith('Trong chuyện vừa rồi, điều gì'))
+  const sample=viPrompt.title+' '+viPrompt.body
+  const loaded=await document.fonts.load('58px AnSerif',sample)
+  check(loaded.some(face=>face.status==='loaded'),'bundled Vietnamese serif face')
+  if(innerWidth>=1024){
+    for(const phase of [1,3]){
+      d.lightMode=phase
+      startTrail('all',-1,viPrompt.id)
+      const row=el('stream').firstElementChild
+      const title=row.querySelector('h1'),hint=row.querySelector('p')
+      check(title.innerText===viPrompt.title&&hint.innerText===viPrompt.body,'desktop reflection text')
+      for(const node of [title,hint]){
+        const style=getComputedStyle(node)
+        check(style.fontFamily.startsWith('AnSerif'),'desktop Vietnamese serif priority')
+        check(node.scrollWidth<=node.clientWidth+1,'desktop text overflow')
+      }
+      check(title.getBoundingClientRect().bottom<=hint.getBoundingClientRect().top,'accent spacing')
+      check(row.querySelector('.responses').getBoundingClientRect().bottom<nav.getBoundingClientRect().top,'desktop buttons')
+    }
+    report.result='passed'
+    return
+  }
   const stream=el('stream')
   check(stream&&!welcome.open&&stream.children.length===10,'start directly in feed')
   check(stream.scrollWidth<=innerWidth+1&&stream.firstElementChild.offsetHeight===innerHeight,'feed size')
@@ -626,7 +648,7 @@ window.addEventListener('error',e=>report.error=e.message+' at '+e.lineno)
 const page=src.replace('</script>',()=>test+'</script>').replaceAll('&','&amp;').replaceAll('"','&quot;')
 const file='dist/check.html'
 try{
-  for(const [w,h] of [[320,640],[390,844],[430,932]]){
+  for(const [w,h] of [[320,640],[390,844],[430,932],[1366,768],[1871,1071]]){
     fs.writeFileSync(file,'<!doctype html><html><meta charset=utf-8><body style="margin:0"><iframe style="border:0" width="'+w+'" height="'+h+'" srcdoc="'+page+'"></iframe></body></html>')
     const result=execFileSync(process.env.CHROME||'google-chrome',['--headless','--disable-gpu','--window-size=550,1050','--virtual-time-budget=16000','--dump-dom','file://'+process.cwd()+'/'+file],{encoding:'utf8',maxBuffer:12000000,timeout:45000})
     const html=result.match(/<html[^>]*>/)[0]

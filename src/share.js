@@ -22,6 +22,7 @@ function shareLines(ctx,text,width){
 }
 function paintShare(canvas,copy){
   const ctx=canvas.getContext('2d')
+  const serif=getComputedStyle(document.documentElement).getPropertyValue('--prose').trim()
   const sky=ctx.createLinearGradient(0,0,0,1350)
   sky.addColorStop(0,'#dbeade');sky.addColorStop(.47,'#fffbec');sky.addColorStop(1,'#ffe0ae')
   ctx.fillStyle=sky;ctx.fillRect(0,0,1080,1350)
@@ -31,14 +32,14 @@ function paintShare(canvas,copy){
     ctx.bezierCurveTo(380,y-230,510,y+275,1080,y-93);ctx.lineTo(1080,1350);ctx.lineTo(0,1350);ctx.fill()
   }
   ctx.textAlign='center';ctx.fillStyle='#29584a'
-  ctx.font='bold 52px Georgia,serif';ctx.fillText('An',540,108)
+  ctx.font='bold 52px '+serif;ctx.fillText('An',540,108)
   ctx.font='bold 29px system-ui';ctx.fillText(copy.label.toLocaleUpperCase('vi'),540,196,895)
   let size=78,lines
-  do{ctx.font=size+'px Georgia,serif';lines=shareLines(ctx,copy.quote,900);if(lines.length*size*1.23<=440||size<=38)break;size-=2}while(true)
+  do{ctx.font=size+'px '+serif;lines=shareLines(ctx,copy.quote,900);if(lines.length*size*1.23<=440||size<=38)break;size-=2}while(true)
   const body=copy.caption
   ctx.font='36px system-ui'
   const cap=body?shareLines(ctx,body,850):[]
-  ctx.font=size+'px Georgia,serif'
+  ctx.font=size+'px '+serif
   let y=555-(lines.length-1)*size*.615-Math.min(105,cap.length*23)
   ctx.fillStyle='#163d36'
   for(const line of lines){ctx.fillText(line,540,y,920);y+=size*1.23}

@@ -10,7 +10,7 @@ const code=['growth.js','book.js','practices.js','guide.js','session.js','quotes
   .map(get).join('\n').replace('__DAILY_JSON__',()=>JSON.stringify(JSON.parse(get('daily.json'))).replaceAll('<','\\u003c')).replace('__FIREBASE_WEB__',()=>JSON.stringify(config)).replace('__BREATH__',()=>Buffer.from(get('breath.html').replace('</style>',()=>get('guide.css')+'</style>')).toString('base64'))
 new Function(code)
 fs.mkdirSync('dist',{recursive:true})
-const standalone=get('shell.html').replace('</style>',()=>get('theme.css')+get('guide.css')+get('feed.css').replace('__COVERS__',get('covers.webp.b64').replace(/\s/g,'')).replace('__LAKE__',get('lake.webp.b64').replace(/\s/g,''))+get('notebook.css').replace('__PAPER__',get('paper.webp.b64').trim())+get('daylight.css')+get('scenes.css')+get('reading.css')+get('village.css')+'</style>')
+const standalone=get('shell.html').replace('</style>',()=>get('theme.css').replace('__SERIF_VI__',get('noto-serif-vi.woff.b64').replace(/\s/g,''))+get('guide.css')+get('feed.css').replace('__COVERS__',get('covers.webp.b64').replace(/\s/g,'')).replace('__LAKE__',get('lake.webp.b64').replace(/\s/g,''))+get('notebook.css').replace('__PAPER__',get('paper.webp.b64').trim())+get('daylight.css')+get('scenes.css')+get('reading.css')+get('village.css')+'</style>')
   .replace('</nav>','</nav><dialog id="privacy" aria-labelledby="pinTitle"></dialog><dialog id="sheet" aria-labelledby="sheetTitle"></dialog><dialog id="login" aria-labelledby="loginTitle"></dialog><dialog id="welcome" aria-labelledby="welcomeTitle"></dialog><dialog id="layer" aria-label="Bài thực hành"></dialog>')
   .replace('__APP__',()=>code)
 // Standalone keeps all the art, while the hosted feed loads a single WebP at a time.

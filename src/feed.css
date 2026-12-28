@@ -1,5 +1,5 @@
 /* An 1.5 */
-:root{--lake:url(data:image/webp;base64,__LAKE__);--dock:calc(96px + env(safe-area-inset-bottom));--head:calc(94px + env(safe-area-inset-top));--display:Georgia,'Noto Serif','Times New Roman',serif;--green:#154e41;--bg:#fbfaf2;--sub:#52655d;--action:#155c4b;--line:#dce5dc;--tint:#e5f1e5}
+:root{--lake:url(data:image/webp;base64,__LAKE__);--dock:calc(96px + env(safe-area-inset-bottom));--head:calc(94px + env(safe-area-inset-top));--display:var(--prose);--green:#154e41;--bg:#fbfaf2;--sub:#52655d;--action:#155c4b;--line:#dce5dc;--tint:#e5f1e5}
 body.dark{--green:#ddf3db}
 header .brand{font:600 2.15rem/1 var(--display);letter-spacing:-.06em;gap:4px;color:var(--green)}
 header .brand span{background:none;width:35px;height:40px}
