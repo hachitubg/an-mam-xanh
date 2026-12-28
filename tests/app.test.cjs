@@ -50,7 +50,8 @@ test('three main destinations, no garden or book navigation',()=>{
    evaluate('go('+i+')')
    assert.equal((ctx.nav.innerHTML.match(/<button/g)||[]).length,3)
    assert.match(ctx.nav.innerHTML,/Khám phá.*Thiền.*Sổ tay/)
-   assert.doesNotMatch(ctx.app.innerHTML,/Khu vườn|Thư viện|Đọc tiếp chương/)
+   assert.doesNotMatch(ctx.nav.innerHTML,/Khu vườn|Thư viện|Đọc tiếp chương/)
+   assert.doesNotMatch(ctx.app.innerHTML,/Khu vườn|Thư viện(?! Quốc hội Hoa Kỳ)|Đọc tiếp chương/)
  }
 })
 test('43 sessions with manual and clock transitions, no double credit',()=>{
@@ -328,7 +329,7 @@ test('real Web Crypto PIN setup, failed unlock, successful unlock, removal',asyn
 test('readings and questions, unique pages and mood-specific themes',()=>{
  const {evaluate}=run()
  assert.ok(evaluate(`Object.keys(modes).filter(key=>key!=='tales').every(mode=>Array.from({length:31},(_,i)=>[-1,0,1,2,3,4,5].every(m=>{
-    const ids=orderMoments(0,mode,m,i)
+    feedMode=mode;feeling=mode==='all'?m:-1;const ids=suggestPage(pageSize())
     return ids.length>1&&new Set(ids).size===ids.length&&ids.every(id=>feedCards.has(id)&&['essay','saying','excerpt','poem','write','story','folk'].includes(feedCards.get(id).kind))&&
       (mode!=='all'||m<0||ids.every(id=>(wisdomIndex.get(id)?.mood??feedCards.get(id).mood??feedCards.get(id).n)===m))
   })).every(Boolean))`))
@@ -368,8 +369,8 @@ test('wisdom entries have stable ids, explicit sources and separate commentary',
 test('each mood receives a relevant saying, reading and original reflection, also available separately',()=>{
   const {evaluate}=run()
   assert.ok(evaluate(`moods.every((_,m)=>Object.keys(wisdomKinds).every(kind=>{
-    const picked=orderMoments(0,'all',m,1).map(id=>wisdomIndex.get(id)).find(c=>c?.kind===kind)
-    const group=orderMoments(0,kind,-1,1)
+    const picked=activePool('all',m).map(id=>wisdomIndex.get(id)).find(c=>c?.kind===kind)
+    feedMode=kind;feeling=-1;const group=suggestPage(10)
     return picked?.mood===m&&group.length===10&&group.slice(0,10).every(id=>wisdomIndex.get(id)?.kind===kind)
   }))`))
 })
@@ -421,26 +422,19 @@ test('new catalog updates without code changes and does not erase saved IDs when
  const {evaluate}=run()
  assert.equal(evaluate("loadState(JSON.stringify({kept:['ws4','wq1-4p','ws-1']})).kept.join()"),'ws4,wq1-4p')
  evaluate("installOpen('tales',Array.from({length:24},(_,i)=>({title:'Truyện số '+i,page:i+1})),Date.now())")
- assert.equal(evaluate("new Set([...openBatch('tales',0),...openBatch('tales',1)]).size"),20)
- assert.ok(evaluate("orderMoments(0,'all',-1).every(id=>!openID(id)&&!retired.has(id)&&!storyIndex.has(id))"))
- assert.ok(evaluate("orderMoments(0,'saying',-1).every(id=>!openID(id))"))
- assert.ok(evaluate("installOpen('tales',[{title:'Truyện mới',page:123}],Date.now());openBatch('tales',0).join()==='ws123'"))
+ assert.equal(evaluate("feedMode='tales';const group=suggestPage(10);new Set([...group,...suggestPage(10,group)]).size"),20)
+ assert.ok(evaluate("activePool('all',-1).every(id=>!openID(id)&&!retired.has(id)&&!storyIndex.has(id))"))
+ assert.ok(evaluate("activePool('saying',-1).every(id=>!openID(id))"))
+ assert.ok(evaluate("installOpen('tales',[{title:'Truyện mới',page:123}],Date.now());suggestPage(10).join()==='ws123'"))
 })
 
-test('reflections rotate across batches, respect themes and leave genre filters alone',()=>{
+test('reflections remain available by mood and in their own random shelf',()=>{
  const {evaluate}=run()
  assert.ok(evaluate(`
    reflections.length===24 && sparks.every((s,i)=>feedCards.get('q'+i).title===s[2]) &&
    new Set(reflections.map(r=>r[1])).size===24 &&
-   themes.every((_,m)=>reflections.filter(r=>r[0]===m).length===4&&orderMoments(0,'all',m)[2].startsWith('q')) &&
-   [0,11,24,301].every(seed=>{
-     const ids=Array.from({length:24},(_,r)=>orderMoments(r,'all',-1,seed)).flat()
-     const only=Array.from({length:3},(_,r)=>orderMoments(r,'write',-1,seed)).flat()
-     return ids.every((id,i)=>(feedCards.get(id).kind==='write')===((i+seed)%10===7)) &&
-       new Set(ids.filter(id=>id.startsWith('q'))).size===24 &&
-       only.every(id=>feedCards.get(id).kind==='write')&&new Set(only.slice(0,24)).size===24 &&
-       ['poem','folk','story','saying','excerpt','essay'].every(kind=>orderMoments(1,kind,-1,seed).every(id=>feedCards.get(id).kind===kind))
-   })
+   themes.every((_,m)=>activePool('all',m).filter(id=>id.startsWith('q')).length===4) &&
+   (feedMode='write',new Set(suggestPage(24)).size===24&&suggestPage(10).every(id=>feedCards.get(id).kind==='write'))
  `))
 })
 
@@ -470,23 +464,22 @@ test('stories are readable offline with sources and save as stable bookmarks',()
    evaluate("closeSheet();keepMoment('"+id+"','kept')")
  }
  assert.equal(evaluate('loadState(privateData(d)).kept.length'),18)
- assert.equal(evaluate("orderMoments(0,'poem').length"),3)
+ assert.equal(evaluate("activePool('poem').length"),3)
  assert.ok(evaluate("feedCards.has('w5')&&feedCards.has('saying-peace')"))
 })
 
-test('every rolling set of 60 mixed cards is unique, with a balanced selection in 20 swipes',()=>{
- const {evaluate}=run()
- assert.ok(evaluate(`
-   Array.from({length:135},(_,seed)=>{
-     const ids=Array.from({length:6},(_,r)=>orderMoments(r,'all',-1,seed)).flat()
-     const kinds=ids.slice(0,20).map(id=>feedCards.get(id).kind)
-     return new Set(ids).size===60&&ids.every(id=>!retired.has(id)&&!storyIndex.has(id)&&!openID(id))&&
-       Object.entries({folk:5,saying:5,story:4,essay:3,write:2,poem:1}).every(([k,n])=>kinds.filter(t=>t===k).length===n)
-   }).every(Boolean)
- `))
- assert.equal(evaluate("orderMoments(0,'all',-1,0).slice(0,3).join()"),'true-point,folk-rim,saying-voice')
- assert.ok(evaluate("storage.anMixPosition='61';mixOffset=nextMixOffset();orderMoments()[0]===mixedCard(61)"))
- assert.equal(evaluate("storage.anMixPosition='Infinity';nextMixOffset()"),0)
+test('cold starts and subsequent cards use fresh draws, ignoring the old fixed cursor',()=>{
+ const {evaluate}=run(false)
+ assert.ok(evaluate(`(()=>{
+   storage.anMixPosition='0'
+   const drawAt=n=>{let i=0;return ()=>i++===n?0:0.7}
+   const first=suggestPage(10,[],drawAt(4))
+   const other=suggestPage(10,[],drawAt(8))
+   if(first[0]!==catalogIds[4]||other[0]!==catalogIds[8])return false
+   if(suggestPage(10,first,drawAt(90))[0]===suggestPage(10,first,drawAt(95))[0])return false
+   const all=suggestPage(catalogIds.length)
+   return new Set(all).size===catalogIds.length&&all.every(id=>!retired.has(id)&&!openID(id)&&!storyIndex.has(id))
+ })()`))
 })
 test('new readings open offline with attribution, reflection, navigation and stable ids',()=>{
  const {evaluate,nodes}=run()
@@ -522,7 +515,10 @@ test('likes and fewer requests affect both theme and category without editing sa
  const totals=evaluate(`[1,0,-1].map(v=>{
    discovery.votes.clear()
    if(v)discovery.votes.set('true-point',v)
-   return suggestPage(1,10,['true-point']).filter(id=>trueIndex.has(id)).length
+   let seed=27,count=0
+   const draw=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
+   for(let i=0;i<100;i++)count+=suggestPage(10,['true-point'],draw).filter(id=>trueIndex.has(id)).length
+   return count
  })`)
  assert.ok(totals[0]>totals[1]&&totals[1]>totals[2],String(totals))
  assert.ok(evaluate("preferenceScores()('folk-rim')<preferenceScores()('folk-river')&&d.kept.length===0"))
@@ -536,17 +532,16 @@ test('changed and newly published readings lead on the next day and lose priorit
    restoreDiscovery()
  `)
  assert.ok(evaluate("discovery.dayChanged&&discovery.fresh.size===2&&discovery.recent.join()==='true-point'"))
- assert.ok(evaluate("suggestPage(0,2).every(id=>discovery.fresh.has(id))"))
- assert.ok(evaluate("seenMoment('folk-leaf');restoreDiscovery();!discovery.dayChanged&&!discovery.fresh.has('folk-leaf')&&suggestPage(0,1)[0]==='true-seat'"))
+ assert.ok(evaluate("suggestPage(2).every(id=>discovery.fresh.has(id))"))
+ assert.ok(evaluate("seenMoment('folk-leaf');restoreDiscovery();!discovery.dayChanged&&!discovery.fresh.has('folk-leaf')&&suggestPage(1)[0]==='true-seat'"))
 })
 test('personalized shuffle retains 60 distinct readings in any uninterrupted 60 forward swipes',()=>{
  const {evaluate}=run(false)
  assert.ok(evaluate(`(()=>{
-   shuffling=true
    discovery.votes.set('true-point',1);discovery.votes.set('q8',-1)
    const viewed=[]
    for(let i=0;i<17;i++){
-     const page=suggestPage(i*10,10,viewed.slice(-40))
+     const page=suggestPage(10,viewed.slice(-40))
      if(page.length!==10)return false
      for(const id of page){
        if(viewed.slice(-59).includes(id)||!catalogIds.includes(id))return false
@@ -556,7 +551,7 @@ test('personalized shuffle retains 60 distinct readings in any uninterrupted 60 
    return true
  })()`))
 })
-test('shuffle and surprise preserve filters, saved entries and current path',()=>{
+test('swipe draws stay in the filter, retain saved items and avoid the last card on reopening',()=>{
  const {evaluate}=run()
  assert.ok(evaluate(`(()=>{
    d.kept=['true-point','w0']
@@ -564,11 +559,12 @@ test('shuffle and surprise preserve filters, saved entries and current path',()=
      startTrail(mode,m)
      const old=trail[0]
      seenMoment(old)
-     shuffleTrail()
+     startTrail(mode,m)
      if(trail[0]===old||new Set(trail).size!==trail.length)return false
-     const first=trail[0]
-     surpriseMe()
-     if(place!==1||first!==trail[0]||first===trail[1])return false
+     const last=trail.at(-1)
+     place=trail.length-1
+     moreMoments()
+     if(trail[place]===last)return false
      if(trail.some(id=>m<0?feedCards.get(id).kind!==mode:cardTheme(id)!==m))return false
    }
    return d.kept.join()==='true-point,w0'
@@ -579,10 +575,10 @@ test('a one-entry open shelf is safe, new material stays in that shelf',()=>{
  assert.ok(evaluate(`(()=>{
    const old={page:11,title:'Bài đọc một'}
    installOpen('tales',[old],Date.now());startTrail('tales')
-   shuffleTrail();surpriseMe()
+   if(suggestPage(10).length!==1)return false
    if(trail.join()!=='ws11')return false
    installOpen('tales',[old,{page:12,title:'Bài đọc hai'}],Date.now())
-   if(suggestPage(0,1)[0]!=='ws12')return false
+   if(suggestPage(1)[0]!=='ws12')return false
    startTrail()
    return trail.every(id=>!openID(id))
  })()`))

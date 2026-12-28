@@ -84,12 +84,7 @@ function installOpen(key,rows,stamp){
     pool.add(c.id)
   }
   if(!pool.size)return false
-  // Shuffle within the session. Keep this order until new data arrives.
   const ids=[...pool]
-  for(let i=ids.length-1;i>0;i--){
-    const j=Math.floor(Math.random()*(i+1))
-    ;[ids[i],ids[j]]=[ids[j],ids[i]]
-  }
   recordOpenChanges(openPools[key],ids)
   openPools[key]=ids
   openTimes[key]=stamp
@@ -156,12 +151,6 @@ function updateOpenSheet(){
     button.disabled=!n
     button.innerHTML=`<span class=fill><b>${name}${n?' · '+n:''}</b><small>${site} · ${desc}</small></span>${ic(key==='words'?17:1)}`
   })
-}
-function openBatch(mode,round){
-  const pool=openPools[mode],n=pool.length
-  if(!n)return []
-  const ids=Array.from({length:Math.min(10,n)},(_,i)=>pool[(round*10+i)%n])
-  return ids
 }
 const taleCache=new Map()
 function taleText(html){

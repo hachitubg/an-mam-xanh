@@ -1,4 +1,4 @@
-# An · Mầm Xanh 2.3
+# An · Mầm Xanh 2.4
 
 [Mở An](https://an-mam-xanh.t-h-ch-1372.chatgpt.site/) · [Triển khai, quản trị và sao lưu](DEPLOYMENT.md)
 
@@ -10,10 +10,10 @@ Mở An để đọc vài dòng, lấy lại sự tập trung hoặc ghi lại �
 
 ## Chọn đọc và thực hành
 
-Trong **Dành cho bạn**, An ưu tiên bài mới hoặc vừa được sửa khi có bản cập nhật. Vào ngày mới theo giờ thiết bị hoặc khi tải lại trang, An đổi thứ tự đọc. Khi vuốt liên tục trong luồng chung, An tránh lặp lại 59 bài vừa xem.
+Mỗi lần mở An hoặc quay lại màn hình **Khám phá** từ ứng dụng khác, bạn sẽ gặp một bài ngẫu nhiên. Vuốt lên để gặp một bài khác, vuốt xuống để đọc lại bài trước. An giữ bộ lọc chủ đề hoặc tâm trạng khi bạn chuyển ứng dụng. Nếu bạn đang đọc chi tiết, viết hoặc thiền, An giữ nguyên màn hình đó.
 
-- **Kéo xuống** ở đầu danh sách rồi thả hoặc chạm tên chủ đề → **Xáo trộn danh sách**. An giữ bộ lọc đang chọn. Ở luồng chung, thao tác xáo trộn có thể đưa cả trích sách vào danh sách.
-- **Ngẫu nhiên** mở một bài khác trong phạm vi đang đọc. Vuốt xuống để trở về bài trước.
+Trong **Dành cho bạn**, An tránh lặp 59 bài vừa xem và ưu tiên bài mới thêm hoặc vừa cập nhật.
+
 - Chạm **👍** để gặp thêm bài cùng chủ đề hoặc thể loại, **👎** để giảm gợi ý tương tự. Chạm lại để bỏ chọn. Không cần đăng nhập để phản hồi.
 - **Dành cho bạn → Gợi ý trên thiết bị này → Đặt lại gợi ý** xóa phản hồi và lịch sử gợi ý cục bộ, giữ nguyên Sổ tay. Người dùng chung trình duyệt có cùng gợi ý.
 - **Lời ông bà** có 15 câu dân gian với lời bình của An và liên kết đối chiếu. **Chuyện thật** có 12 câu chuyện ngắn dựa trên bài phát biểu, phỏng vấn và tư liệu công khai.

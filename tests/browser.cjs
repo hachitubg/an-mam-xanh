@@ -14,7 +14,6 @@ window.addEventListener('error',e=>report.error=e.message+' at '+e.lineno)
   window.fetch=async()=>{throw Error('offline')}
   function resetSuggestions(){
     delete storage.anDiscoveryV1
-    storage.anMixPosition='0'
     restoreDiscovery()
     startTrail()
   }
@@ -28,13 +27,22 @@ window.addEventListener('error',e=>report.error=e.message+' at '+e.lineno)
   check(place===1&&!stream.children[1].inert&&stream.children[0].inert,'next moment')
   stepFeed(-1);stream.onscroll()
   check(place===0,'previous moment')
-  for(let i=0;i<7;i++){stepFeed(1);stream.onscroll()}
-  check(place===7&&stream.children[7].classList.contains('reflection')&&!document.querySelector('dialog[open]'),'guest can reflect')
-  stream.children[7].querySelector('.begin').click()
-  check(el('login').open&&!el('thought'),'guest writing gated')
+  check(!app.querySelector('.nextMoment,.surprise,.feedTools')&&!app.innerText.includes('Ngẫu nhiên'),'swipe only')
+  const beforeReturn=trail[place]
+  resumeFeed()
+  check(trail[place]!==beforeReturn,'random on return to feed')
+  startTrail('write')
+  const questionBeforeReturn=trail[place]
+  resumeFeed()
+  check(feedMode==='write'&&trail[place]!==questionBeforeReturn,'keep selected topic on return')
+  check(place===0&&el('stream').children[0].classList.contains('reflection')&&!document.querySelector('dialog[open]'),'guest can reflect')
+  el('stream').children[0].querySelector('.begin').click()
+  const behindLogin=trail[place]
+  resumeFeed()
+  check(behindLogin===trail[place]&&el('login').open&&!el('thought'),'guest writing gated')
   dismissLogin()
-  stepFeed(1);stream.onscroll()
-  check(place===8&&!el('login').open,'skip reflection')
+  stepFeed(1);el('stream').onscroll()
+  check(place===1&&!el('login').open,'skip reflection')
   app.querySelector('.moodEntry').click()
   check(welcome.open,'missing check-in')
   const gate=el('login')
@@ -110,6 +118,7 @@ window.addEventListener('error',e=>report.error=e.message+' at '+e.lineno)
   check(d.goal===2&&d.budget===3&&app.querySelector('.daily'),'path')
   startTrail('all',3)
   check(trail.every(id=>(wisdomIndex.get(id)?.mood??feedCards.get(id).mood??feedCards.get(id).n)===3),'mood feed')
+  startTrail('folk')
   const clip=trail[0]
   enterMoment(clip)
   drawer.querySelector('.kept').click()
@@ -163,9 +172,11 @@ window.addEventListener('error',e=>report.error=e.message+' at '+e.lineno)
     closeSheet()
   }
   resetSuggestions()
+  const readIds=[]
   for(let j=0;j<64;j++){
-    check(trail[place]===mixedCard(j),'mixed card '+j)
-    check(Number(storage.anMixPosition)===j+1,'remember position '+j)
+    check(!readIds.slice(-59).includes(trail[place]),'repeat at '+j)
+    readIds.push(trail[place])
+    check(discovery.recent[0]===trail[place],'remember seen card '+j)
     const active=el('stream').children[place]
     check(!active.inert&&active.querySelector('.responses').getBoundingClientRect().bottom<innerHeight-106,'mixed layout '+trail[place])
     if(feedCards.get(trail[place]).kind==='write'){
@@ -190,29 +201,20 @@ window.addEventListener('error',e=>report.error=e.message+' at '+e.lineno)
   vote(-1).click()
   check(!discovery.votes.size,'undo feedback')
   const base=trail[0]
-  app.querySelector('.surprise').click()
-  check(trail[place]!==base&&place===1&&trail[0]===base,'random and backward path')
-  stepFeed(-1);el('stream').onscroll()
-  const pull=el('stream')
-  function touch(kind,y){
-    const event=new Event('touch'+kind,{bubbles:true,cancelable:true})
-    Object.defineProperty(event,'touches',{value:kind==='end'?[]:[{clientY:y,clientX:100}]})
-    pull.dispatchEvent(event)
-  }
-  touch('start',100);touch('move',132);touch('end',132)
-  check(el('stream')===pull,'short gesture ignored')
-  touch('start',100);touch('move',190)
-  check(el('pullHint').textContent.includes('Thả'),'pull armed')
-  touch('end',190)
-  check(el('stream')!==pull&&place===0&&trail[0]!==base&&shuffling,'pull refresh')
-  startTrail('folk')
-  const firstFolk=trail[0]
+  const swipe=el('stream')
+  swipe.scrollTop=swipe.children[1].offsetTop
+  swipe.onscroll()
+  check(place===1&&trail[place]!==base,'swipe advances')
+  swipe.scrollTop=0;swipe.onscroll()
+  check(place===0&&trail[place]===base,'down returns to previous')
   feedChooser()
-  drawer.querySelector('.shuffleList').click()
-  check(!drawer.open&&trail[0]!==firstFolk&&trail.every(k=>folkIndex.has(k)),'filtered shuffle')
+  check(!drawer.querySelector('.shuffleList')&&!drawer.textContent.includes('Xáo trộn'),'no shuffle mode')
+  closeSheet()
+  startTrail('folk')
+  check(trail.every(k=>folkIndex.has(k)),'filtered random feed')
   const slot=el('stream').children[place]
   const row=slot.querySelector('.responses').getBoundingClientRect()
-  check(row.left>=0&&row.right<=innerWidth&&row.bottom<app.querySelector('.feedTools').getBoundingClientRect().top,'controls fit')
+  check(row.left>=0&&row.right<=innerWidth&&row.bottom<nav.getBoundingClientRect().top,'controls fit')
   vote(1).click()
   const kept=d.kept.join()
   feedChooser()

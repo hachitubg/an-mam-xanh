@@ -1,16 +1,6 @@
 // Stable ids only. The mood and the current position live in this tab.
 let trail=[],place=0,feeling=-1,feedMode='all'
-// The numeric editorial cursor is independent from local suggestions.
-// Never store a selected mood, bookmark or private journal data here.
-function nextMixOffset(){
-  try{
-    const n=Number(storage.anMixPosition)
-    if(Number.isInteger(n)&&n>=0&&n<1000000)return n
-  }catch{}
-  return 0
-}
-let mixOffset=0,bookmarkTrail=false
-const trailSeed=Math.floor(Math.random()*10000)
+let bookmarkTrail=false
 const storeKeys=['hearts','kept']
 const sparks=[
   ['Nơi bàn chân chạm đất','Tâm trí vừa đi xa một chút? Thử tìm một điểm dưới gót chân. Chạm nhẹ xuống sàn, rồi thả ra. Bạn đã trở về.','Điều gì vừa kéo sự chú ý của bạn đi?'],
@@ -105,44 +95,19 @@ const shelves={
   saying:['saying-voice',...keysOf('saying').filter(id=>id!=='saying-voice')],
   essay:keysOf('essay'), excerpt:keysOf('excerpt'), write:reflections.map((_,i)=>'q'+i)
 }
-// One editorial cycle. Each shelf advances independently across page boundaries.
-const mix=[
-  'story','folk','saying','essay','folk','story','saying','write','folk','saying',
-  'essay','story','saying','folk','poem','story','essay','write','saying','folk'
-]
-function mixedCard(index){
-  const pos=index%mix.length,kind=mix[pos]
-  const count=list=>list.filter(k=>k===kind).length
-  const n=Math.floor(index/mix.length)*count(mix)+count(mix.slice(0,pos))
-  return shelves[kind][n%shelves[kind].length]
-}
-function orderMoments(round=0,mode=feedMode,m=feeling,seed=mode==='all'&&m<0?mixOffset:trailSeed){
-  if(openNames[mode])return openBatch(mode,round)
-  const rotate=(list,count=Math.min(10,list.length))=>Array.from({length:count},(_,i)=>list[(seed+round*count+i)%list.length])
-  if(mode!=='all')return rotate(shelves[mode])
-  if(m<0)return Array.from({length:10},(_,i)=>mixedCard(seed+round*10+i))
-  const forMood=kind=>shelves[kind].filter(id=>{
-    const c=wisdomIndex.get(id)||feedCards.get(id)
-    return (c.mood??c.n)===m
-  })
-  const one=kind=>rotate(forMood(kind),1)[0]
-  return [one('folk'),one('story'),one('write'),one('saying'),one('essay'),one('excerpt')]
-}
-function startTrail(mode='all',m=-1,id,shuffle=false,exclude){
+function startTrail(mode='all',m=-1,id){
   if(!leaveNote())return
   if(openNames[mode]&&!openPools[mode].length)return openMenu(mode)
   closeSheet()
   if(openNames[mode])checkOpen()
-  trailBase=place=0;feeling=m;feedMode=mode
+  place=0;feeling=m;feedMode=mode
   bookmarkTrail=!!id
-  shuffling=shuffle
-  mixOffset=nextMixOffset()
-  trail=suggestPage(0,pageSize(),exclude?[exclude]:[])
+  trail=suggestPage(pageSize())
   if(id&&feedCards.has(id))trail=[id,...trail.filter(x=>x!==id)].slice(0,10)
   show(homePage(),0)
 }
 function resetTrail(){
-  place=trailBase=0;feeling=-1;feedMode='all';trail=[];bookmarkTrail=shuffling=false
+  place=0;feeling=-1;feedMode='all';trail=[];bookmarkTrail=false
 }
 function moreMoments(){
   if(place<trail.length-1){stepFeed(1);return}
@@ -154,13 +119,12 @@ function moreMoments(){
   go(0)
 }
 function feedChooser(){
-  sheet('Chọn chủ đề',`<button class="outline wide shuffleList" onclick="closeSheet();shuffleTrail()">${shuffleIcon} Xáo trộn danh sách</button>
-    <div class=choices>${Object.entries(modes).map(([key,label])=>`<button class=outline aria-pressed="${key===feedMode&&feeling<0}" onclick="startTrail('${key}')">${label}</button>`).join('')}</div>
+  sheet('Chọn chủ đề',`<div class=choices>${Object.entries(modes).map(([key,label])=>`<button class=outline aria-pressed="${key===feedMode&&feeling<0}" onclick="startTrail('${key}')">${label}</button>`).join('')}</div>
     <h3>Theo tâm trạng</h3>
     <div class=chips>${themes.map((v,i)=>`<button class=chip aria-pressed="${feeling===i}" onclick="startTrail('all',${i})">${v}</button>`).join('')}</div>
     <button class="outline wide" onclick="openMenu()">${ic(1)} Kho mở</button>
     <details class=personalInfo><summary>Gợi ý trên thiết bị này</summary>
-      <p>Kéo xuống ở bài đầu để xáo trộn. Chọn Ngẫu nhiên để đổi một bài trong danh sách hiện tại.</p>
+      <p>Mỗi lần vuốt lên, An chọn một bài ngẫu nhiên trong chủ đề bạn đang đọc.</p>
       <p>Chạm ngón tay hướng lên để xem thêm bài tương tự, hướng xuống để xem ít hơn. Chạm lại để bỏ chọn.</p>
       <p>Phản hồi và lịch sử đọc gần đây chỉ nằm trong trình duyệt này. Người dùng chung trình duyệt sẽ có cùng gợi ý.</p>
       <button class="outline wide" onclick="clearDiscovery()">Đặt lại gợi ý</button>
@@ -188,28 +152,19 @@ function feedEntry(id,i){
       </div>
     </div></article>`
 }
-const shuffleIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h2c6 0 8 12 14 12h2m-3-3 3 3-3 3M3 18h2q2 0 4-3m6-6q2-3 4-3h2m-3-3 3 3-3 3"/></svg>'
 function homePage(){
-  if(!trail.length){
-    mixOffset=nextMixOffset()
-    shuffling=discovery.dayChanged||performance.getEntriesByType?.('navigation')[0]?.type==='reload'
-    trail=nextPage()
-  }
+  if(!trail.length)trail=nextPage()
   return `<div class=land aria-hidden=true></div>
   <div class=skyGlow aria-hidden=true></div>
   <button class=topic onclick="feedChooser()">${themes[feeling]||modes[feedMode]||openNames[feedMode]} ${ic(7)}</button>
   <div class=stream id=stream aria-label="Khoảnh khắc của An">${trail.map(feedEntry).join('')}</div>
   <div class=rail><button class=round aria-label="Bài trước" onclick="stepFeed(-1)">${ic(8)}</button><div class=dots aria-hidden=true>${'<i></i>'.repeat(5)}</div><button class=round aria-label="Bài tiếp theo" onclick="stepFeed(1)">${ic(7)}</button></div>
-  <span id=pullHint hidden></span><span id=discoveryHint role=status></span>
-  <div class=feedTools>
-  <button class=nextMoment onclick="stepFeed(1)"><span></span>${ic(7)}</button>
-  <button class=surprise onclick="surpriseMe()" aria-label="Đọc một bài ngẫu nhiên">${shuffleIcon} Ngẫu nhiên</button></div>`
+  <span id=discoveryHint role=status></span>`
 }
 function mountTrail(){
   const root=el('stream')
   if(!root?.isConnected)return
-  bindPull(root)
-  let lastOpenCheck=0,lastSeen=-1
+  let lastOpenCheck=0
   const align=()=>{root.scrollTop=root.children[place].offsetTop}
   align()
   function update(){
@@ -218,14 +173,8 @@ function mountTrail(){
     let i=0
     for(const child of root.children)if(child.offsetTop<=root.scrollTop+root.clientHeight*.5)i++;else break
     place=Math.max(0,i-1)
+    if(place>0)bookmarkTrail=false
     if(!bookmarkTrail)seenMoment(trail[place])
-    if(feedMode==='all'&&feeling<0&&!bookmarkTrail){
-      const offset=mixOffset+trailBase+place
-      if(offset!==lastSeen){
-        lastSeen=offset
-        try{storage.anMixPosition=String((offset+1)%1000000)}catch{}
-      }
-    }
     if(place>0&&['words','tales'].includes(feedMode)&&Date.now()-lastOpenCheck>60000){
       lastOpenCheck=Date.now()
       checkOpen()
@@ -241,8 +190,6 @@ function mountTrail(){
     }
     Array.from(root.children).forEach((a,j)=>a.inert=j!==place)
     if(feedCards.get(trail[place])?.kind==='tales')previewTale(root.children[place],trail[place])
-    const next=app.querySelector('.nextMoment'),last=place===trail.length-1
-    next.querySelector('span').textContent=last?'Xem thêm':window.matchMedia('(max-width:760px),(max-aspect-ratio:1/1)').matches?'Vuốt lên':'Lướt để khám phá'
     const arrows=app.querySelectorAll('.rail button')
     arrows[0].disabled=place===0;arrows[1].disabled=false
     app.querySelectorAll('.dots i').forEach((dot,j)=>dot.classList.toggle('now',j===place%5))

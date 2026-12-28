@@ -58,14 +58,12 @@ nav .on svg{fill:#70ac8275}
 .responses .begin svg{width:20px;height:20px}
 .responses .hearts[aria-pressed=true]{color:#bf453d;background:#fff3ed}
 .responses .kept[aria-pressed=true]{color:#185a3d;background:#daefdc}
-.rail,.nextMoment,.topic{position:absolute;z-index:2}
+.rail,.topic{position:absolute;z-index:2}
 .rail{right:3.2vw;top:50%;translate:0 -50%;display:grid;gap:15px;justify-items:center}
-.rail .round svg,.nextMoment svg,.topic svg{transform:rotate(90deg)}
+.rail .round svg,.topic svg{transform:rotate(90deg)}
 .dots{display:grid;gap:8px;justify-items:center}
 .dots i{width:7px;height:7px;border-radius:8px;background:#ffffffe0;box-shadow:0 1px 4px #15453940}
 .dots .now{height:21px;background:#165844;border:1px solid #ffffffb0;width:8px}
-.nextMoment{bottom:calc(var(--dock) + 7px);left:50%;translate:-50% 0;gap:5px;white-space:nowrap;font-size:.88rem;border-radius:40px;padding:0 16px;background:#fffdf1d6;color:#214f40;backdrop-filter:blur(14px);box-shadow:0 2px 10px #223d3212}
-.nextMoment svg{width:17px}
 .topic{left:50%;translate:-50% 0;top:calc(50% - 23px);top:calc(var(--head)/2 - 23px + env(safe-area-inset-top));width:auto;gap:6px;padding-inline:17px;border-radius:50px;font-size:.98rem;z-index:4}
 .topic svg{width:17px}
 @media(hover:hover){.discover button:not(:disabled):hover,.tile:hover{box-shadow:0 5px 18px #153b303b;transform:translateY(-2px)}}
@@ -106,7 +104,6 @@ nav .on svg{fill:#70ac8275}
  .responses .pill{padding:8px 20px;font-size:1rem;gap:7px}
  .responses .round svg{width:21px;height:21px}
  .rail{display:none}
- .nextMoment{bottom:calc(var(--dock) + 9px);min-height:35px;font-size:.79rem;padding-inline:12px}
  nav{bottom:calc(8px + env(safe-area-inset-bottom));padding:5px;border-radius:30px;max-width:560px}
  nav button,nav .on{font-size:clamp(.65rem,2.93vw,.8rem);line-height:1.27;border-radius:26px;min-height:54px}
  nav button svg{width:22px;height:22px}
@@ -125,7 +122,7 @@ nav .on svg{fill:#70ac8275}
 }
 @media(max-height:540px){
  :root{--head:56px;--dock:59px}
- .topic{top:8px}.nextMoment{bottom:64px;min-height:32px}
+ .topic{top:8px}
  .moment{justify-content:flex-start;text-align:left;padding:64px 5% 110px}
  .verse{max-width:65%;text-align:left}.verse h1{font-size:1.7rem}.verse .kind,.responses{justify-content:flex-start}
  .verse p{margin-left:0;line-height:1.28}.first br{display:none}.first em:before{content:' '}
@@ -151,8 +148,6 @@ body:not(.discover) .accountBar{border-radius:20px}
 @media(max-width:760px),(max-aspect-ratio:1/1){
  .land{bottom:calc(35px + env(safe-area-inset-bottom));height:57%;background-position:82% 58%;mask-image:linear-gradient(transparent,#000 30%)}
  .discover main{background:linear-gradient(transparent 80%,#325f41 91%)}
- .nextMoment{left:5%;translate:0;bottom:calc(var(--dock) + 15px);padding:0 12px;font-size:.84rem}
- .nextMoment svg{transform:rotate(-90deg)}
  .discover header .brand{gap:0}
  .verse .kind{font-size:.73rem}
  .dark .skyGlow{background:linear-gradient(#142e29 19%,#102822 40%,#112821dd 50%,transparent 66%)}
@@ -381,7 +376,7 @@ main:has(.featured) .quickTile{min-height:92px;margin:10px 0 2px}
 }
 
 /* Keep a single action row, with suggestions separate from the private bookmark. */
-.responses .rate svg,.surprise svg,.shuffleList svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.responses .rate svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .responses .rate[data-vote="-1"] svg{transform:rotate(180deg)}
 .responses .rate[aria-pressed=true]{background:#195c4c;color:white;border-color:#195c4c}
 .responses .rate[data-vote="-1"][aria-pressed=true]{background:#914e38;border-color:#914e38}
@@ -391,35 +386,20 @@ main:has(.featured) .quickTile{min-height:92px;margin:10px 0 2px}
 .personalInfo summary:after{content:'＋';margin-left:8px}
 .personalInfo[open] summary:after{content:'−'}
 .personalInfo p{font:1rem/1.5 system-ui,sans-serif;color:var(--ink)}
-.feedTools{position:absolute;z-index:2;left:50%;bottom:calc(var(--dock) + 9px);translate:-50% 0;display:flex;align-items:center;gap:9px}
-.feedTools .nextMoment,.surprise{position:static;translate:none;display:flex;align-items:center;white-space:nowrap;border-radius:40px;min-height:44px;background:#fffdf1ed;color:#214f40;box-shadow:0 2px 10px #223d3221;font-size:.88rem;gap:6px;padding:0 14px}
-.surprise svg,.shuffleList svg{width:19px;height:19px}
-.dark .feedTools button{background:#12342ee8;color:#effae7}
-#pullHint,#discoveryHint:not(:empty){position:absolute;pointer-events:none;z-index:6;left:50%;translate:-50% 0;max-width:90%;width:max-content;text-align:center;font: .9rem/1.4 var(--title);border-radius:22px;box-shadow:0 4px 18px #102d2224;padding:10px 16px}
-#pullHint{top:calc(var(--head) + env(safe-area-inset-top));background:#fffaec;color:#195c4c}
-#pullHint.ready,#discoveryHint:not(:empty){background:#154e41;color:white}
+#discoveryHint:not(:empty){position:absolute;pointer-events:none;z-index:6;left:50%;translate:-50% 0;max-width:90%;width:max-content;text-align:center;font: .9rem/1.4 var(--title);border-radius:22px;box-shadow:0 4px 18px #102d2224;padding:10px 16px}
+#discoveryHint:not(:empty){background:#154e41;color:white}
 #discoveryHint{bottom:calc(var(--dock) + 70px)}
 @media(max-width:960px),(max-aspect-ratio:1/1){
  .responses{gap:7px}
  .responses .pill{padding-inline:14px;font-size:.95rem;gap:6px}
  .responses .round{width:44px;height:44px;min-height:44px}
  .responses .begin{min-height:44px;height:auto;line-height:1.28}
- .feedTools{left:5%;translate:none;gap:7px;bottom:calc(var(--dock) + 12px)}
- .feedTools .nextMoment,.surprise{font-size:.83rem;padding:0 12px}
 }
 @media(max-width:374px){
  .responses{gap:5px}
  .responses .pill{font-size:.88rem;padding-inline:10px}
  .responses .begin svg{display:none}
- .feedTools .nextMoment,.surprise{padding:0 10px;font-size:.79rem}
-}
-@media(max-height:540px){
- .feedTools{bottom:calc(var(--dock) + 4px)}
- .feedTools .nextMoment,.surprise{min-height:36px}
 }
 @media(max-width:374px){
- .feedTools{gap:5px;left:4%}
- .feedTools .surprise svg{display:none}
- .feedTools .nextMoment,.feedTools .surprise{padding-inline:8px;gap:3px}
  .folk .verse h1{font-size:clamp(1.05rem,5.24vw,1.2rem)}
 }
