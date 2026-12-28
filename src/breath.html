@@ -140,9 +140,12 @@ function finish(){if(!active)return;if(elapsed>=seconds)parent.postMessage("comp
 $('stopBtn').onclick=finish
 function home(){$('done').hidden=true;$('setup').hidden=false;$('titleText').innerHTML='Bướm nhỏ<br>và Mầm Xanh';$('tag').textContent='THIỀN HƠI THỞ'}
 let guideSteps=[],cueIndex=-1,guideId=0
-window.addEventListener('message',e=>{
-  if(e.source===parent&&Array.isArray(e.data?.cues)){guideSteps=e.data.cues;guideId=e.data.id===1?1:0;cueIndex=-1;phase=''}
-})
+// The srcdoc frame receives its cues before its first animation frame.
+function setBreathGuide(id,cues){
+  guideSteps=cues.slice()
+  guideId=id===1?1:0
+  cueIndex=-1;phase=''
+}
 function promptAt(t){
   const i=Math.floor(t/seconds*guideSteps.length)
   if(i===cueIndex||!guideSteps[i])return
