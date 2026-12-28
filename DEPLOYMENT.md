@@ -4,7 +4,7 @@
 
 Địa chỉ chia sẻ với bạn bè là **https://an-mam-xanh.t-h-ch-1372.chatgpt.site/**
 
-Bản đối chiếu ngày **28/12/2026** · An **3.6.3** · ChatGPT Sites **v22** · Truy cập công khai · Firebase **Spark**.
+Bản đối chiếu ngày **28/12/2026** · An **3.6.4** · ChatGPT Sites **v23** · Truy cập công khai · Firebase **Spark**.
 
 Khách có thể đọc sách và thiền ngay. An yêu cầu đăng nhập Google khi mở Sổ tay, đánh dấu bài hoặc lưu tiến độ cá nhân. Chia sẻ đường dẫn website không chia sẻ phiên đăng nhập hay nhật ký.
 
@@ -31,12 +31,14 @@ Khách có thể đọc sách và thiền ngay. An yêu cầu đăng nhập Goog
 - **Firebase Authentication** xác thực Google và cấp một UID cho mỗi tài khoản. **Cloud Firestore Standard** lưu dữ liệu cá nhân trong cơ sở dữ liệu `(default)`, vùng `asia-southeast1` (Singapore). Ứng dụng gọi Firebase trực tiếp từ trình duyệt.
 - **Trình duyệt** lưu cỡ chữ, giao diện sáng tối, âm thanh, vị trí đọc và tùy chọn lời hỏi thăm. [Service worker](src/sw.js) lưu bản sao các tệp tĩnh để đọc và tập ngoại tuyến sau lần tải thành công. Đăng nhập và đồng bộ cần mạng.
 
-### Mốc đối chiếu khi cần tìm lại bản 3.6.3
+### Mốc đối chiếu khi cần tìm lại bản 3.6.4
 
 | Thành phần | Định danh |
 | --- | --- |
 | Dự án ChatGPT Sites | `appgprj_6b29db27fec88191b324d19f2977c78e` |
-| Bản phát hành Sites | v22 · `672654397b71f3eda1c916902c71f165ea9e3eca` |
+| Bản phát hành Sites | v23 · `697001cf7f7768eeb2d843aedd1e0e8b88c84caf` |
+| Mã ứng dụng 3.6.4 | [49a8921](https://github.com/hachitubg/an-mam-xanh/commit/49a8921cde5e0969546f15d15d15080343130164) · [Kiểm thử GitHub Actions](https://github.com/hachitubg/an-mam-xanh/actions/runs/52314327104) |
+| Bản 3.6.3 trước đó | v22 · `672654397b71f3eda1c916902c71f165ea9e3eca` |
 | Mã ứng dụng 3.6.3 | [04e3551](https://github.com/hachitubg/an-mam-xanh/commit/04e3551bfb580d22e95e6c4e577b57d384a93394) · [Kiểm thử GitHub Actions](https://github.com/hachitubg/an-mam-xanh/actions/runs/52310383458) |
 | Bản 3.6.2 trước đó | v21 · `e99249068bf3718c8081e7306a344a8fb784b954` |
 | Mã ứng dụng 3.6.2 | [75f7c61](https://github.com/hachitubg/an-mam-xanh/commit/75f7c61d07fd03a23e53817523a5a39f6b28b09a) · [Kiểm thử GitHub Actions](https://github.com/hachitubg/an-mam-xanh/actions/runs/52275130199) |
@@ -110,6 +112,19 @@ Mở **Khám phá → Dành cho bạn → Kho mở** để xem số mục và gi
 - [src/notebook.js](src/notebook.js) giữ định dạng ghi chú cũ và bổ sung `pinned`, danh sách vị trí ghi chú đã ghim trong dữ liệu riêng của tài khoản và tệp sao lưu. Tệp cũ không có trường này vẫn mở được. Việc ghim không cần đổi quy tắc Firestore. Cập nhật ứng dụng trên các thiết bị trước khi chỉnh sửa vì phiên bản cũ có thể làm mất trạng thái ghim khi đồng bộ.
 - Tìm kiếm và lọc ngay trong trình duyệt. Bản nháp giữ trong bộ nhớ của thẻ hiện tại, có thể mất khi trình duyệt đóng hoặc tải lại thẻ. Tìm kiếm, bộ lọc và bản nháp không ghi vào Firestore hay tệp sao lưu.
 - Khi mở ghi chú đang sửa, An giữ một bản đối chiếu trong phiên. Nếu đã nhận dữ liệu mới làm thay đổi vị trí hoặc nội dung, An đề nghị lưu thành ghi chú khác. Nếu máy chủ từ chối do xung đột phiên bản, hãy xử lý theo hướng dẫn đồng bộ bên dưới.
+
+### Lời dẫn tiếng Việt 3.6.4
+
+Vào **Thiền → Âm thanh thiền → Nghe thử lời dẫn** để kiểm tra loa. Bật **Lời dẫn tiếng Việt** rồi chọn **Xong** để nghe hướng dẫn trong bài. Thử **Thở 30 giây** và bài thở nhịp 4–6. Khi tạm dừng, câu đang đọc phải dừng theo.
+
+An tải từng tệp MP3 từ chính website khi cần. Lần đầu nghe mỗi câu cần có mạng. Trình duyệt có thể giữ các câu đã nghe trong bộ nhớ đệm. Nếu không tải được tệp, An thử giọng Việt của thiết bị. Bản HTML mở trực tiếp và tính năng **Nghe cùng An** ở Khám phá vẫn cần giọng Việt trên máy. Chỉ các câu thiền công khai trong [danh sách lời dẫn](src/cues.js) được tạo thành âm thanh. Quy trình này không đọc sổ tay hay dữ liệu Firebase.
+
+**Dựng lại âm thanh**
+
+- Khi chỉ thay giao diện, giữ nguyên thư mục `dist/guidance/` từ bản Sites trước. GitHub lưu mã tạo giọng. Lệnh `node build.cjs` không tạo MP3.
+- Khi thay lời dẫn, chạy theo [quy trình tạo giọng](.github/workflows/guidance.yml) với Python 3.11, Piper 1.3.0 và FFmpeg. Sau khi tải và kiểm tra mô hình theo quy trình, chạy `node scripts/cues.cjs | python scripts/render-vi.py`, rồi `node scripts/prepare-guidance.cjs guidance`. Cũng có thể giải nén gói `an-vi` từ [lần tạo giọng](https://github.com/hachitubg/an-mam-xanh/actions/runs/52313017052) vào `guidance/` và chỉ chạy lệnh cuối. Gói trên Actions tồn tại 3 ngày. Bản đã xử lý được lưu lâu dài cùng mã nguồn Sites v23.
+- Đối chiếu các tên tệp với kết quả `node scripts/cues.cjs` và cập nhật số lượng trong kiểm thử nếu thêm hoặc bớt câu. Bản 3.6.4 có 221 tệp. Trước khi phát hành, thử nghe trên web với thiết bị không cài sẵn giọng Việt.
+- Âm thanh tổng hợp bằng [Piper vi_VN-vais1000-medium](https://huggingface.co/rhasspy/piper-voices/blob/v1.0.0/vi/vi_VN/vais1000/medium/MODEL_CARD), bộ dữ liệu VAIS1000 theo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). An điều chỉnh khoảng nghỉ, tốc độ và âm lượng cho bài thiền.
 
 ### Phông chữ tiếng Việt 3.6.3
 
@@ -208,7 +223,7 @@ Bước cuối cần Google Chrome. Có thể đặt biến `CHROME` trỏ tới
 ### Đưa bản dựng lên đúng website
 
 1. Trong ChatGPT Sites, mở dự án đã ghi ở mục 2. Ghi lại phiên bản đang chạy để có thể quay lại. Giữ nguyên tên miền và quyền truy cập công khai.
-2. Trong kho nguồn của Sites, giữ `.openai/hosting.json` trỏ tới thư mục tĩnh `dist`. Cập nhật cùng lúc 31 tệp từ bản dựng vừa kiểm thử gồm `index.html`, `sw.js`, `icon.svg`, `icon192.png`, `icon512.png`, `manifest.webmanifest` và 25 tranh `que-*.webp` trong `dist/`. Tệp `An.html` dùng để mở riêng, không phải trang chủ của website.
+2. Trong kho nguồn của Sites, giữ `.openai/hosting.json` trỏ tới thư mục tĩnh `dist`. Cập nhật 221 tệp MP3 trong `dist/guidance/` cùng 31 tệp ở thư mục gốc của bản dựng gồm `index.html`, `sw.js`, `icon.svg`, `icon192.png`, `icon512.png`, `manifest.webmanifest` và 25 tranh `que-*.webp` trong `dist/`. Tệp `An.html` dùng để mở riêng, không phải trang chủ của website.
 3. Nếu sửa quyền truy cập, kiểm thử [firestore.rules](firestore.rules) rồi cập nhật riêng ở **Firestore → Rules**. Nếu đổi tên miền, thêm tên miền mới tại **Authentication → Settings → Authorized domains** và kiểm tra đăng nhập trước khi chuyển người dùng.
 4. Lưu phiên bản mới trong Sites, phát hành và kiểm tra trạng thái thành công cùng URL trả về. Không cần tạo một website Firebase Hosting thứ hai.
 5. Mở website trên điện thoại. Thử đọc và thiền khi chưa đăng nhập, kiểm tra Sổ tay và thao tác lưu yêu cầu Google. Dùng tài khoản thử để lưu một ghi chú mẫu, đợi đồng bộ rồi đăng nhập lại trên thiết bị khác. Kiểm tra tài khoản thử thứ hai không thấy ghi chú đó.
