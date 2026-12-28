@@ -4,7 +4,7 @@
 
 Địa chỉ chia sẻ với bạn bè là **https://an-mam-xanh.t-h-ch-1372.chatgpt.site/**
 
-Bản đối chiếu ngày **28/12/2026** · An **3.6** · ChatGPT Sites **v19** · Truy cập công khai · Firebase **Spark**.
+Bản đối chiếu ngày **28/12/2026** · An **3.6.1** · ChatGPT Sites **v20** · Truy cập công khai · Firebase **Spark**.
 
 Khách có thể đọc sách và thiền ngay. An yêu cầu đăng nhập Google khi mở Sổ tay, đánh dấu bài hoặc lưu tiến độ cá nhân. Chia sẻ đường dẫn website không chia sẻ phiên đăng nhập hay nhật ký.
 
@@ -31,12 +31,14 @@ Khách có thể đọc sách và thiền ngay. An yêu cầu đăng nhập Goog
 - **Firebase Authentication** xác thực Google và cấp một UID cho mỗi tài khoản. **Cloud Firestore Standard** lưu dữ liệu cá nhân trong cơ sở dữ liệu `(default)`, vùng `asia-southeast1` (Singapore). Ứng dụng gọi Firebase trực tiếp từ trình duyệt.
 - **Trình duyệt** lưu cỡ chữ, giao diện sáng tối, âm thanh, vị trí đọc và tùy chọn lời hỏi thăm. [Service worker](src/sw.js) lưu bản sao các tệp tĩnh để đọc và tập ngoại tuyến sau lần tải thành công. Đăng nhập và đồng bộ cần mạng.
 
-### Mốc đối chiếu khi cần tìm lại bản 3.6
+### Mốc đối chiếu khi cần tìm lại bản 3.6.1
 
 | Thành phần | Định danh |
 | --- | --- |
 | Dự án ChatGPT Sites | `appgprj_6b29db27fec88191b324d19f2977c78e` |
-| Bản phát hành Sites | v19 · `3feb64342d8c9ea1b61c8e934667c8dbfa2c1a0b` |
+| Bản phát hành Sites | v20 · `bc9f0f60d5dc51c6adbddc6ef9a930e42daa2a35` |
+| Mã ứng dụng 3.6.1 | [2759c3a](https://github.com/hachitubg/an-mam-xanh/commit/2759c3a838e3e27dbb335b39b327f3d1ae9f04bd) · [Kiểm thử GitHub Actions](https://github.com/hachitubg/an-mam-xanh/actions/runs/52268398680) |
+| Bản 3.6 trước đó | v19 · `3feb64342d8c9ea1b61c8e934667c8dbfa2c1a0b` |
 | Mã ứng dụng 3.6 | [635b08d](https://github.com/hachitubg/an-mam-xanh/commit/635b08dcb4cbcbf14729d00cc6c19ab24b571315) · [Kiểm thử GitHub Actions](https://github.com/hachitubg/an-mam-xanh/actions/runs/52264676583) |
 | Bản 3.5 trước đó | v18 · `68b7ecee801244f5f86fa34ef34533f7ed8cd646` |
 | Mã ứng dụng 3.0–3.5 | [933dae6](https://github.com/hachitubg/an-mam-xanh/commit/933dae693f959b578a595730e319d1e40a742453) · [Kiểm thử GitHub Actions](https://github.com/hachitubg/an-mam-xanh/actions/runs/52260260774) |
@@ -104,6 +106,12 @@ Mở **Khám phá → Dành cho bạn → Kho mở** để xem số mục và gi
 - [src/notebook.js](src/notebook.js) giữ định dạng ghi chú cũ và bổ sung `pinned`, danh sách vị trí ghi chú đã ghim trong dữ liệu riêng của tài khoản và tệp sao lưu. Tệp cũ không có trường này vẫn mở được. Việc ghim không cần đổi quy tắc Firestore. Cập nhật ứng dụng trên các thiết bị trước khi chỉnh sửa vì phiên bản cũ có thể làm mất trạng thái ghim khi đồng bộ.
 - Tìm kiếm và lọc ngay trong trình duyệt. Bản nháp giữ trong bộ nhớ của thẻ hiện tại, có thể mất khi trình duyệt đóng hoặc tải lại thẻ. Tìm kiếm, bộ lọc và bản nháp không ghi vào Firestore hay tệp sao lưu.
 - Khi mở ghi chú đang sửa, An giữ một bản đối chiếu trong phiên. Nếu đã nhận dữ liệu mới làm thay đổi vị trí hoặc nội dung, An đề nghị lưu thành ghi chú khác. Nếu máy chủ từ chối do xung đột phiên bản, hãy xử lý theo hướng dẫn đồng bộ bên dưới.
+
+### Miền ký ức 3.6.1
+
+Trong **Khám phá**, vuốt tới bài thứ tư để kiểm tra chuyển cảnh, sau đó vuốt ngược để xem lại tranh trước. Mở **Ngắm tranh → Bộ tranh** để kiểm tra 12 hình. Nếu nền đứng yên, kiểm tra tùy chọn **Tự đổi tranh sau mỗi 3 bài**.
+
+Trình duyệt chỉ lưu lựa chọn cố định và mã bức tranh vừa xem trong `anVillagePin` và `anVillageLast`. Hai tùy chọn này không đồng bộ qua Firebase. Bộ nhớ đệm của ứng dụng giữ bản sao các tranh tải được để xem khi mất mạng. Khi thay tranh, dựng lại ứng dụng để cập nhật tên tệp và bộ nhớ đệm.
 
 ### Sổ tay 3.6
 
@@ -190,7 +198,7 @@ Bước cuối cần Google Chrome. Có thể đặt biến `CHROME` trỏ tới
 ### Đưa bản dựng lên đúng website
 
 1. Trong ChatGPT Sites, mở dự án đã ghi ở mục 2. Ghi lại phiên bản đang chạy để có thể quay lại. Giữ nguyên tên miền và quyền truy cập công khai.
-2. Trong kho nguồn của Sites, giữ `.openai/hosting.json` trỏ tới thư mục tĩnh `dist`. Cập nhật cùng lúc sáu tệp từ bản dựng vừa kiểm thử gồm `index.html`, `sw.js`, `icon.svg`, `icon192.png`, `icon512.png` và `manifest.webmanifest`. Tệp `An.html` dùng để mở riêng, không phải trang chủ của website.
+2. Trong kho nguồn của Sites, giữ `.openai/hosting.json` trỏ tới thư mục tĩnh `dist`. Cập nhật cùng lúc 18 tệp từ bản dựng vừa kiểm thử gồm `index.html`, `sw.js`, `icon.svg`, `icon192.png`, `icon512.png`, `manifest.webmanifest` và 12 tranh `que-*.webp` trong `dist/`. Tệp `An.html` dùng để mở riêng, không phải trang chủ của website.
 3. Nếu sửa quyền truy cập, kiểm thử [firestore.rules](firestore.rules) rồi cập nhật riêng ở **Firestore → Rules**. Nếu đổi tên miền, thêm tên miền mới tại **Authentication → Settings → Authorized domains** và kiểm tra đăng nhập trước khi chuyển người dùng.
 4. Lưu phiên bản mới trong Sites, phát hành và kiểm tra trạng thái thành công cùng URL trả về. Không cần tạo một website Firebase Hosting thứ hai.
 5. Mở website trên điện thoại. Thử đọc và thiền khi chưa đăng nhập, kiểm tra Sổ tay và thao tác lưu yêu cầu Google. Dùng tài khoản thử để lưu một ghi chú mẫu, đợi đồng bộ rồi đăng nhập lại trên thiết bị khác. Kiểm tra tài khoản thử thứ hai không thấy ghi chú đó.
