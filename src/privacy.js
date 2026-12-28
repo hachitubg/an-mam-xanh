@@ -44,6 +44,7 @@ function refreshView(){
   if(session||panel||el('privacy').open)return
   const pos=window.scrollY||0
   if(tab===4){
+    if(el('entry')?.open){updateJournal();return}
     const draft=el('note')?.value||'',focus=document.activeElement===el('note')
     const start=el('note')?.selectionStart,end=el('note')?.selectionEnd
     notebook()

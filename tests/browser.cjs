@@ -62,6 +62,56 @@ window.addEventListener('error',e=>report.error=e.message+' at '+e.lineno)
   firebaseClient={signOut:async()=>{},signIn:async()=>({uid:'tester',email:'test@example.test',raw:null,write:async()=>{}})}
   go(4);await loginGoogle()
   check(!gate.open&&el('note'),'resume after login')
+  check(el('bookRows').querySelector('.bookEmpty'),'empty journal')
+  composeEntry()
+  el('note').value='Đường về nhà'
+  el('entryMood').value='0'
+  entryInput()
+  closeEntry()
+  go(0);go(4);composeEntry()
+  check(el('note').value==='Đường về nhà'&&el('entryMood').value==='0'&&!d.notes.length,'resume private draft')
+  el('saveEntry').click()
+  check(!account.draft&&d.notes.length===1&&d.feelings[0].before===0,'save mood')
+  el('bookQuery').value='duong'
+  el('bookQuery').dispatchEvent(new Event('input'))
+  check(el('bookRows').querySelector('.note'),'accent independent')
+  bookFilters()
+  el('bookMood').value='Buồn';applyBookFilters()
+  check(!el('bookRows').querySelector('.note'),'filter mood')
+  resetBookFilters()
+  el('bookRows').querySelector('.note').click()
+  check(el('entry').open&&el('entryBody').textContent.includes('Đường'),'full entry')
+  toggleEntryPin()
+  check(d.pinned.includes(0),'pin entry')
+  const initialStamp=splitEntry(d.notes[0]).prefix
+  readEntry(0);editEntry()
+  el('note').value='Đường về nhà hôm nay'
+  entryInput();writeNote()
+  check(d.notes[0]===initialStamp+'Đường về nhà hôm nay'&&d.feelings[0].before===0&&!hasDraft(),'edit original')
+  readEntry(0);editEntry()
+  el('note').value='Bản sửa trên máy'
+  entryInput()
+  d.notes[0]='Bản sửa từ xa'
+  refreshView()
+  window.confirm=()=>false;writeNote()
+  check(el('entry').open&&hasDraft()&&d.notes[0]==='Bản sửa từ xa','conflict preserves both')
+  window.confirm=()=>true;writeNote()
+  check(d.notes.length===2&&d.notes[1]==='Bản sửa từ xa'&&d.pinned[0]===1,'conflict copy')
+  readEntry(1);removeEntry()
+  deleteNote(0)
+  d.kept=['w1','q0']
+  resetBookFilters('kept')
+  bookFilters();el('bookGenre').value='poem';applyBookFilters()
+  check(app.querySelectorAll('.savedCard').length===1,'saved genre')
+  app.querySelector('.savedCard').click()
+  check(tab===4&&el('sheet').open,'read inside notebook')
+  el('sheet').querySelector('.continue').click()
+  check(tab===4&&!el('sheet').open&&journalView().kind==='poem','return to filtered notebook')
+  app.querySelector('.removeMark').click()
+  check(d.kept.join()==='q0','remove from saved')
+  d.kept=[]
+  resetBookFilters('notes')
+  fit('notebook')
   // Chromium virtual time advances past native PBKDF2 work. Exercise the
   // dialog here and the same submit flow with real Web Crypto in app.test.cjs.
   const nativeDigest=pinDigest

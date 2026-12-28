@@ -219,6 +219,7 @@ function keepMoment(id,key){
     if(key==='kept')btn.setAttribute('aria-label',active?'Lưu vào sổ tay':'Bỏ lưu')
     btn.innerHTML=ic(key==='hearts'?12:6,!active)
   })
+  if(tab===4)updateJournal()
   notify(active?'Đã bỏ khỏi danh sách':key==='kept'?'Đã lưu vào sổ tay':'Đã thêm vào Yêu thích')
 }
 function enterMoment(id){

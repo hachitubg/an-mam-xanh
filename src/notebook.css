@@ -1,0 +1,90 @@
+/* Sổ tay */
+main:has(.bookHome) header{margin-bottom:10px}
+.bookCover{position:relative;isolation:isolate;border-radius:24px;padding:18px 21px 20px;overflow:hidden;background:#e2eddc}
+.bookCover:before,.bookCover:after{content:"";position:absolute;inset:0;z-index:-1}
+.bookCover:before{background:var(--lake) right 93% / max(68%,215px) auto no-repeat}
+.bookCover:after{background:linear-gradient(95deg,#e2eddc 32%,#e2eddcaa 48%,transparent 68%)}
+.dark .bookCover{background:#234236}
+.dark .bookCover:before{filter:brightness(.8)}
+.dark .bookCover:after{background:linear-gradient(95deg,#234236 32%,#234236bb 48%,transparent 72%)}
+.bookCover h1{font:600 2.02rem/1.2 var(--display);letter-spacing:-.035em;color:var(--green);margin:0 0 12px}
+.bookCover .pill,#entry .pill{min-height:44px;border-radius:24px;padding:9px 17px;font-size:.96rem;gap:8px}
+.bookCover svg,#entryActions svg{width:18px;height:18px}
+.bookStatus{display:flex;align-items:center;margin:8px 3px 0;gap:8px}
+.bookStatus small{font-size:.8rem;display:flex;align-items:center;gap:7px}
+.bookStatus small:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.bookStatus button{flex:none;font-size:.88rem}
+.bookTabs{display:flex;gap:14px;border-bottom:1px solid var(--line);margin:5px 0 15px}
+.bookTabs button{flex:auto;gap:7px;min-height:47px;color:var(--sub);border-bottom:3px solid transparent;margin-bottom:-1px}
+.bookTabs button[aria-pressed=true]{color:var(--accent);border-color:var(--action)}
+.bookTabs button span{font: .8rem/1.55 var(--title);padding:0 7px;border-radius:12px;background:var(--tint)}
+.bookTools{display:flex;gap:9px}
+.bookTools label,.bookTools button{border:1px solid var(--line);border-radius:15px;background:var(--paper);min-height:46px}
+.bookTools label{color:var(--sub);flex:1;min-width:0;gap:10px;padding:0 12px}
+.bookTools label:focus-within{border-color:var(--action);box-shadow:0 0 0 2px var(--tint)}
+.bookTools input{border:0;outline:none;background:transparent;width:100%;padding:7px 0;font-size:1rem}
+.bookTools svg{width:20px;height:20px}
+#bookFilter{width:46px;flex:none}
+#bookFilter[aria-pressed=true]{background:var(--action);color:var(--bg)}
+.bookSummary{display:flex;align-items:center;justify-content:space-between;color:var(--sub);font-size:.9rem}
+.resetBook{font-size:.92rem;flex:none}
+.bookGroup{font: .9rem/1.5 var(--title);margin:19px 3px 9px;display:flex;align-items:center;gap:12px;color:var(--sub)}
+.bookGroup:after{content:"";height:1px;flex:1;background:var(--line)}
+.bookRow{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:19px;box-shadow:var(--shadow);padding:15px 35px 16px 17px;margin:10px 0;width:100%;display:block;text-align:left;white-space:normal}
+.bookRow:hover{text-decoration:none!important;border-color:var(--action)}
+.bookRow>svg{position:absolute;right:12px;top:calc(50% - 9px);width:18px;height:18px;color:var(--sub)}
+.entryMeta{display:flex;gap:6px;align-items:center;flex-wrap:wrap;color:var(--sub);font: .82rem/1.3 var(--title);margin-bottom:7px}
+.entryMeta>svg{width:16px;height:16px;stroke-width:2;color:var(--warm)}
+.savedCard .entryMeta>svg{color:var(--accent)}
+.feelTag,.entryTags span{display:inline-flex;align-items:center;gap:4px;padding:3px 9px 3px 4px;border-radius:16px;background:var(--tint);color:var(--accent);font:.78rem/1.3 var(--title);margin-left:auto}
+.feelTag svg{height:20px;width:20px}
+.bookRow strong,.snippet{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bookRow strong{font:600 1.12rem/1.38 var(--display);letter-spacing:-.012em}
+.snippet{font: .94rem/1.55 system-ui,sans-serif;color:var(--sub);margin-top:4px}
+.bookEmpty{text-align:center;padding:30px 12px 20px}
+.bookEmpty>svg{background:var(--tint);padding:14px;width:54px;height:54px;border-radius:50%;color:var(--accent)}
+.bookEmpty h2{margin:10px 0 0;font-size:1.15rem}
+.bookEmpty p{color:var(--sub);font-size:.94rem;margin:6px auto;max-width:29ch}
+.bookEmpty button svg{width:17px}
+.bookChoices{padding:7px 0 16px}
+.bookChoices .bookChoice{display:grid;gap:7px;font-family:var(--title);padding:9px 0;border:none!important}
+.bookChoice select{padding:10px 12px;border:1px solid var(--line);border-radius:13px;color:var(--text);background:var(--paper);font:1rem/1.5 system-ui;min-height:46px}
+#entry{background:var(--paper);padding:0;max-height:94dvh;overflow:hidden}
+#entry[open]{display:flex;flex-direction:column}
+#entryHead,#entryActions,.entryInfo{display:flex;align-items:center;gap:9px;justify-content:space-between;padding:11px 16px;flex:none}
+#entryHead{border-bottom:1px solid var(--line);padding-block:8px}
+#entryHead h2{margin:0;font-size:1rem;flex:1}
+#entryHead button:first-child{font-size:1.6rem}
+#entryBody,#entryEdit{overflow-y:auto;overscroll-behavior:contain;min-height:0}
+#entryBody:empty{display:none}
+#entryBody{padding:22px 24px 32px}
+.entryText{line-height:1.75;font-family:var(--display);white-space:pre-wrap;overflow-wrap:anywhere}
+.entryTags{display:flex;gap:6px}
+.entryTags span{margin:0 0 12px;padding:6px 12px}
+#entryEdit{padding:5px 19px 0}
+#note{font:1.15rem/1.75 system-ui,sans-serif;resize:none;min-height:120px;height:38dvh;border:none;margin:0;padding:12px 2px;background:transparent}
+.entryInfo{padding:10px 0}
+.entryInfo small{font-size:.8rem;max-width:32ch}
+.entryInfo button,.entryDelete{color:#a24132;flex:none;font-size:.92rem}
+.dark :is(.entryInfo button,.entryDelete){color:#ffc2af}
+#entryActions{border-top:1px solid var(--line);padding:12px 18px calc(12px + env(safe-area-inset-bottom))}
+#entryActions button{gap:5px;min-width:54px}
+#entryActions .pill{padding-inline:20px}
+@media(max-width:600px){
+ #entry{margin:auto 0 0;width:100%;border-radius:26px 26px 0 0;max-height:calc(96dvh - env(safe-area-inset-top))}
+}
+@media(max-width:390px){
+ .bookTabs:has(button:nth-child(3)){gap:4px}
+ .bookTabs:has(button:nth-child(3)) button{font-size:.88rem;gap:3px}
+ .bookTabs:has(button:nth-child(3)) button span{font-size:.75rem;padding-inline:5px}
+ .bookCover{padding:15px}
+ .bookRow{padding-inline:13px 28px}
+ .bookRow>svg{right:6px}
+}
+
+.bookMark{position:relative}
+.bookMark .bookRow{padding-right:54px}
+.removeMark{position:absolute;top:calc(50% - 22px);right:6px;width:44px;border-radius:50%}
+.removeMark svg{width:20px;height:20px}
+#entryMood{margin:10px 0 4px;border-radius:20px;border:0;color:var(--accent);padding:5px 12px;background:var(--tint);font:1rem var(--title);min-height:44px}
+@media(max-height:500px){#note{height:28dvh}#entryHead,#entryActions{padding-block:5px}}

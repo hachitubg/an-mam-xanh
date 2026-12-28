@@ -33,7 +33,7 @@ function reader(id,type,title,credit,body,notes='',action=''){
     </article></div>
     <footer class=readFoot data-moment="${id}">${saveButton(id)}
     <button class=saveClip hidden onpointerdown="event.preventDefault()">Lưu đoạn</button>
-    <button class="pill continue" onclick="continueReading()">Tiếp tục khám phá ${ic(7)}</button></footer>`
+    ${tab===4?'<button class="pill continue" onclick="closeSheet()">Về sổ tay</button>':'<button class="pill continue" onclick="continueReading()">Tiếp tục khám phá '+ic(7)+'</button>'}</footer>`
   if(!modal.open)modal.showModal()
   modal.scrollTop=0
   setupClip(modal,title,credit)

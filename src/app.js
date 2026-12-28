@@ -39,13 +39,13 @@ function show(html,t=tab){
   document.body.classList.toggle('discover',t===0)
   const theme=`<button class=round aria-label="Đổi nền" onclick="toggleTheme(this)">${ic(d.dark?13:5)}</button>`
   const mood=`<button class=moodEntry aria-label="Hôm nay bạn thấy thế nào?" onclick="askMood()">${feeling<0?ic(16):moodIcon(feeling)}<span>Hôm nay bạn thế nào?</span></button>`
-  app.innerHTML=`<header><button class=brand onclick="go(0)" aria-label="An"><span>${ic(15)}</span>An</button><div>${t===0?mood:t===2?soundButton():''}${theme}</div></header>`+html
+  app.innerHTML=`<header><button class=brand onclick="go(0)" aria-label="An"><span>${ic(15)}</span>An</button><div>${t===0?mood:t===2?soundButton():t===4?'<button class=round aria-label="Tài khoản" onclick="showAccount()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 6 0 0 1 16 0v1"/></svg></button>':''}${theme}</div></header>`+html
   nav.innerHTML=tabs.map(([i,icon,name])=>`<button ${t===i?'aria-current="page" class=on':''} onclick="go(${i})">${ic(icon)}${name}</button>`).join('')
   scrollTo(0,0)
   if(!t)mountTrail()
 }
 function leaveNote(){
-  return tab!==4||!el('note')?.value?.trim()||confirm('Rời trang và bỏ dòng đang viết?')
+  return !account||tab!==4||!el('note')?.value?.trim()||confirm('Rời trang và bỏ dòng đang viết?')
 }
 function go(i){
   if(i===tab&&i===4&&el('note')?.isConnected){scrollTo(0,0);return}
@@ -65,7 +65,7 @@ function loadState(raw){
   const days=a=>[...new Set(strings(a).filter(v=>/^\d{4}-\d{1,2}-\d{1,2}$/.test(v)))]
   const planted={}
   for(let j=1;j<6;j++)if(Array.isArray(obj?.planted?.[j]))planted[j]=days(obj.planted[j])
-  return {...extraState(obj),...Object.fromEntries(storeKeys.map(key=>[key,[...new Set(strings(obj?.[key]).filter(id=>(feedCards.has(id)||openID(id))&&id!=='pause'))]])),c:ints([obj?.c],9)[0]??0,mark:ints(obj?.mark,9),notes:strings(obj?.notes),done:ints(obj?.done,45),size:sizes.includes(obj?.size)?obj.size:20,read:[...new Set(ints(obj?.read,9))],days:days(obj?.days),planted,
+  return {...extraState(obj),...Object.fromEntries(storeKeys.map(key=>[key,[...new Set(strings(obj?.[key]).filter(id=>(feedCards.has(id)||openID(id))&&id!=='pause'))]])),c:ints([obj?.c],9)[0]??0,mark:ints(obj?.mark,9),notes:strings(obj?.notes),pinned:[...new Set(ints(obj?.pinned,strings(obj?.notes).length))],done:ints(obj?.done,45),size:sizes.includes(obj?.size)?obj.size:20,read:[...new Set(ints(obj?.read,9))],days:days(obj?.days),planted,
   highlights:strings(obj?.highlights),y:Number.isFinite(obj?.y)?obj.y:0,dark:!!obj?.dark,still:!!obj?.still,voice:!!obj?.voice,bell:obj?.bell!==false,planDay:Math.min(days(obj?.days).length,84)}
 }
 let noticeTimer
@@ -114,7 +114,6 @@ function plan(){
       return list(p.title,'Ngày '+(n+1)+' · '+p.min+' phút'+(n===day&&n<d.days.length?' · Đã tập':n<d.days.length?' · Đã qua':n===day?' · Hôm nay':''),'play('+p.id+',2)')
     }).join('')}</details>`).join(''),2)
 }
-function addNote(text,before,after){if(!account)return;d.feelings.unshift(moodEntry(before,after));d.notes.unshift(new Date().toLocaleString('vi-VN')+'\n'+text);save()}
 function oldClips(){
   const ids=new Set(d.highlights.map(k=>'l'+k.split('-').slice(0,2).join('-')))
   for(const j of d.mark)lessons[j].forEach((_,k)=>ids.add('l'+j+'-'+k))
@@ -123,18 +122,8 @@ function oldClips(){
 }
 function notebook(){
   if(!account)return go(4)
-  show(`<h1>Sổ tay</h1>
-  <div class="choices collections"><button class="outline wide" onclick="savedTray()">${ic(6)} Đã lưu · ${d.kept.length}</button>
-    ${d.hearts.length?`<button class="outline wide" onclick="savedTray('hearts')">${ic(12)} Yêu thích · ${d.hearts.length}</button>`:''}</div>
+  show(`${bookHome()}
   ${legacyPanel()}
-  <section class=journal><label for=note>Nhật ký</label>
-    <textarea id=note maxlength=50000 aria-label="Ghi chú mới" placeholder="Điều gì đang ở trong tâm trí bạn?"></textarea>
-    <div class=row><small class=fill data-sync role=status>${syncText(account)}</small><button class=pill onclick="writeNote()">Lưu ghi chú</button></div>
-  </section>
-  ${d.notes.map((n,i)=>{
-    const [stamp,...lines]=n.split('\n')
-    return `<article class="card note"><div class=row><small class=fill>${lines.length?esc(stamp):''}</small><button class=chip aria-label="Xóa ghi chú ${i+1}" onclick="deleteNote(${i})">Xóa</button></div>${esc(lines.length?lines.join('\n'):stamp)}</article>`
-  }).join('')}
   ${oldClips()}
   <details><summary>Hoạt động thiền</summary>${recapButton()}${dayCard()}
     <button class="outline wide" onclick="plan()">Lịch tập 12 tuần</button>
@@ -145,8 +134,6 @@ function notebook(){
   <input hidden type=file id=file accept=".json" onchange="restoreBackup(this.files[0]);this.value='' ">
   <p><label><input type=checkbox ${d.still?'checked':''} onchange="d.still=this.checked;save();document.body.classList.toggle('still',d.still)"> Giảm chuyển động</label></p></details>`,4)
 }
-function writeNote(){if(!account)return go(4);if(!el('note').value.trim())return el('note').focus();addNote(el('note').value.trim());notebook()}
-function deleteNote(i){if(!account)return;if(confirm('Xóa ghi chú này?')){d.notes.splice(i,1);d.feelings.splice(i,1);save();refreshView()}}
 function backupText(){if(!account)return '';return JSON.stringify({version:1,an:d})}
 function backup(){
   if(!account)return
@@ -156,7 +143,7 @@ function backup(){
 }
 async function restoreBackup(file){
   if(!file||!account)return
-  if(el('note')?.value.trim()){notify('Hãy lưu dòng bạn đang viết trước khi khôi phục.');return}
+  if(account.draft||el('note')?.value.trim()){notify('Hãy lưu dòng bạn đang viết trước khi khôi phục.');return}
   const owner=account
   try{
     const x=JSON.parse(await file.text())

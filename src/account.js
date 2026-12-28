@@ -1,7 +1,7 @@
 // Public Firebase Web app identifiers are injected at build time. No server keys.
 const firebaseConfig=__FIREBASE_WEB__
 let account=null, firebaseClient=null, loginIntent=null, loginBusy=false
-const accountFields=['notes','done','days','read','planted','mark','highlights','goal','budget','events','feelings','hearts','kept']
+const accountFields=['notes','pinned','done','days','read','planted','mark','highlights','goal','budget','events','feelings','hearts','kept']
 function privateData(state){
   return JSON.stringify(Object.fromEntries(accountFields.map(k=>[k,state[k]])))
 }
@@ -63,7 +63,7 @@ async function queueSync(a){
 }
 window.addEventListener('online',retrySync)
 function hasDraft(){
-  return ['note','thought','reflection','answer'].some(id=>el(id)?.value?.trim())||session?.answers?.some(x=>x?.trim())
+  return !!account?.draft||['note','thought','reflection','answer'].some(id=>el(id)?.value?.trim())||session?.answers?.some(x=>x?.trim())
 }
 window.addEventListener('beforeunload',e=>{
   if(account&&(hasDraft()||account.sending||privateData(d)!==account.saved)){
@@ -211,6 +211,7 @@ function logout(external=false){
   if(!external&&(hasDraft()||account.sending||account.saved!==privateData(d))&&!confirm('Bạn còn nội dung chưa lưu hoặc chưa đồng bộ. Đăng xuất sẽ bỏ phần này. Bạn vẫn muốn tiếp tục?'))return
   account.stop?.()
   clearLoginMarker()
+  account.draft=account.editing=account.reading=account.journal=null
   account=null
   lockAction=null
   for(const name of ['sheet','privacy','login']){
@@ -252,7 +253,7 @@ function importLegacy(){
   if(!legacyAvailable())return
   const a=account
   if(a.sending||a.error){notify(syncText(a));return}
-  if(el('note')?.value.trim()){notify('Hãy lưu dòng bạn đang viết trước khi chuyển.');return}
+  if(account.draft||el('note')?.value.trim()){notify('Hãy lưu dòng bạn đang viết trước khi chuyển.');return}
   if(!confirm('Bạn xác nhận đây là dữ liệu của mình và muốn gửi lên Firebase, gộp vào '+a.email+'? Không chuyển dữ liệu của người khác trên máy dùng chung.'))return
   try{
     storage.anClaim=a.uid

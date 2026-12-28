@@ -1,4 +1,4 @@
-# An · Mầm Xanh 2.4
+# An · Mầm Xanh 2.5
 
 [Mở An](https://an-mam-xanh.t-h-ch-1372.chatgpt.site/) · [Triển khai, quản trị và sao lưu](DEPLOYMENT.md)
 
@@ -38,6 +38,13 @@ python3 -m http.server 8000 --directory dist --bind 127.0.0.1
 ```
 
 Mở [localhost](http://localhost:8000/). Sau lần tải thành công, có thể dùng nội dung cài sẵn và bài thiền ngoại tuyến nếu trình duyệt hỗ trợ service worker. Kho mở lấy thêm nội dung từ Wikiquote và Wikisource khi có mạng. Các bản dịch và nhận xét được phân biệt với nguyên văn. Xem nguồn, chu kỳ cập nhật và giới hạn trong [hướng dẫn vận hành](DEPLOYMENT.md). Giao diện đã bỏ phần đọc theo chương và khu vườn. Hồ sơ cũ vẫn giữ dữ liệu tương ứng.
+
+## Tìm và viết trong Sổ tay
+
+- **Nhật ký** chia theo tháng. Tìm có dấu hoặc không dấu, lọc theo tháng và cảm xúc hoặc xem từ cũ đến mới. Mở ghi chú để đổi cỡ chữ, ghim lên đầu, sửa hoặc xóa. Khi sửa, ngày viết và cảm xúc ban đầu được giữ lại.
+- **Viết ghi chú** cho phép chọn thêm cảm xúc. Chọn **Để sau** để chuyển mục rồi **Viết tiếp** trong cùng thẻ. Một bản nháp chỉ được giữ trong bộ nhớ của phiên. Hãy lưu trước khi tải lại, đóng trang hoặc đăng xuất. Bản nháp chưa lưu không nằm trong tệp sao lưu.
+- **Đã lưu** cho phép tìm bài theo tên hoặc tác giả và lọc thể loại. Chạm dấu trang bên phải để bỏ lưu. Mục **Yêu thích** xuất hiện nếu tài khoản có dữ liệu yêu thích cũ.
+- Nếu An đã nhận được thay đổi từ thiết bị khác trong lúc sửa, bạn có thể lưu nội dung đang viết thành ghi chú mới. Kiểm tra trạng thái đồng bộ trước khi rời ứng dụng.
 
 ## Sổ tay và quyền riêng tư
 
