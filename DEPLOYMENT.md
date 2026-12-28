@@ -4,7 +4,7 @@
 
 Địa chỉ chia sẻ với bạn bè là **https://an-mam-xanh.t-h-ch-1372.chatgpt.site/**
 
-Bản đối chiếu ngày **28/12/2026** · An **2.5** · ChatGPT Sites **v16** · Truy cập công khai · Firebase **Spark**.
+Bản đối chiếu ngày **28/12/2026** · An **2.9** · ChatGPT Sites **v17** · Truy cập công khai · Firebase **Spark**.
 
 Khách có thể đọc sách và thiền ngay. An yêu cầu đăng nhập Google khi mở Sổ tay, đánh dấu bài hoặc lưu tiến độ cá nhân. Chia sẻ đường dẫn website không chia sẻ phiên đăng nhập hay nhật ký.
 
@@ -31,12 +31,14 @@ Khách có thể đọc sách và thiền ngay. An yêu cầu đăng nhập Goog
 - **Firebase Authentication** xác thực Google và cấp một UID cho mỗi tài khoản. **Cloud Firestore Standard** lưu dữ liệu cá nhân trong cơ sở dữ liệu `(default)`, vùng `asia-southeast1` (Singapore). Ứng dụng gọi Firebase trực tiếp từ trình duyệt.
 - **Trình duyệt** lưu cỡ chữ, giao diện sáng tối, âm thanh, vị trí đọc và tùy chọn lời hỏi thăm. [Service worker](src/sw.js) lưu bản sao các tệp tĩnh để đọc và tập ngoại tuyến sau lần tải thành công. Đăng nhập và đồng bộ cần mạng.
 
-### Mốc đối chiếu khi cần tìm lại bản 2.5
+### Mốc đối chiếu khi cần tìm lại bản 2.9
 
 | Thành phần | Định danh |
 | --- | --- |
 | Dự án ChatGPT Sites | `appgprj_6b29db27fec88191b324d19f2977c78e` |
-| Bản phát hành Sites | v16 · `c7c26319d879c70f37f17e848edc54071f1f6b33` |
+| Bản phát hành Sites | v17 · `6d57da0eab3fdba3546b59a3b0746b162238a9ec` |
+| Mã ứng dụng 2.6–2.9 | [a32ff5d](https://github.com/hachitubg/an-mam-xanh/commit/a32ff5dc240e45480d89c108567ca715548cf3ac) · 58 kiểm thử Node đạt. Kiểm tra giao diện trong Chrome trên khung mô phỏng 320×640, 390×844 và 430×932 với tài khoản thử. |
+| Bản 2.5 trước đó | v16 · `c7c26319d879c70f37f17e848edc54071f1f6b33` |
 | Mã ứng dụng 2.5 | [580395d](https://github.com/hachitubg/an-mam-xanh/commit/580395dc2a3a224882e51c4af36f490cba426dfc) · Đạt 53 kiểm thử Node. Đã chạy riêng bộ kiểm thử giao diện trong Chrome trên ba màn hình mô phỏng 320×640, 390×844 và 430×932 với tài khoản thử. |
 | Bản 2.4 trước đó | v15 · `0ecfed2320bf4935efb2de1328f0976ac85e1563` |
 | Mã ứng dụng 2.4 | [d851063](https://github.com/hachitubg/an-mam-xanh/commit/d85106381bf76cf68b03d375b6baee63df22ff02) · Đạt 49 kiểm thử Node. Chạy riêng bộ kiểm thử giao diện trên Chrome với ba màn hình mô phỏng 320×640, 390×844 và 430×932. |
@@ -88,7 +90,14 @@ Mở **Khám phá → Dành cho bạn → Kho mở** để xem số mục và gi
 - Tìm kiếm và lọc ngay trong trình duyệt. Bản nháp giữ trong bộ nhớ của thẻ hiện tại, có thể mất khi trình duyệt đóng hoặc tải lại thẻ. Tìm kiếm, bộ lọc và bản nháp không ghi vào Firestore hay tệp sao lưu.
 - Khi mở ghi chú đang sửa, An giữ một bản đối chiếu trong phiên. Nếu đã nhận dữ liệu mới làm thay đổi vị trí hoặc nội dung, An đề nghị lưu thành ghi chú khác. Nếu máy chủ từ chối do xung đột phiên bản, hãy xử lý theo hướng dẫn đồng bộ bên dưới.
 
-### Kiểm tra giao diện An 2.5 sau phát hành
+### Phạm vi An 2.6–2.9
+
+- [Không gian](src/daylight.js) đổi sáng tối theo giờ địa phương. Chế độ nền và tùy chọn tắt [nhắc nghỉ](src/rescue.js) nằm trên trình duyệt. Bộ đếm 10 thẻ khác nhau hoặc 5 phút chỉ chạy khi đang xem luồng, không ghi lịch sử thời gian lên máy chủ.
+- [Bài thiền tương tác](src/scenes.js) dùng mã từ 45 đến 51 cho lịch sử tập, tách khỏi 45 bài gốc. Không đổi thứ tự mã. Ô viết trên lá và hoa không lưu vào nhật ký hay đọc thành tiếng. Kiểm tra cả khi bật giảm chuyển động.
+- [Kỷ niệm và thư](src/memories.js) dùng ngày tại thiết bị. Thư đã hẹn nằm trong mảng `letters` của dữ liệu Firestore theo UID và trong tệp sao lưu. Tệp cũ không có trường này vẫn mở được. Thư chưa đến ngày không hiện nội dung ở giao diện, nhưng ngày hẹn không bảo vệ nội dung khỏi người có quyền đọc bản sao. Không có tác vụ gửi email. Nháp thư chỉ nằm trong bộ nhớ của thẻ.
+- Cập nhật các thẻ đang mở trước khi dùng thư hoặc bài mới trên nhiều thiết bị. Ứng dụng cũ có thể bỏ các trường mới khi ghi lại dữ liệu. Lưu bản sao hiện tại trước khi khôi phục dữ liệu cũ.
+
+### Kiểm tra giao diện An 2.9 sau phát hành
 
 1. Tải lại trang khi có mạng. Nếu còn giao diện cũ, lưu bản nháp trước khi đóng thẻ và mở lại. Không cần xóa dữ liệu trang.
 2. Mở **Khám phá → Dành cho bạn → Chuyện thật**. Kiểm tra cách chia đoạn, đổi cỡ chữ bằng **Aa**, chạm **×** để ở lại bài. Mở lại và chọn **Tiếp tục khám phá** để sang đúng một bài kế tiếp.
