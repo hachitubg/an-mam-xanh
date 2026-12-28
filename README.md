@@ -1,4 +1,4 @@
-# An · Mầm Xanh 3.5
+# An · Mầm Xanh 3.6
 
 [Mở An](https://an-mam-xanh.t-h-ch-1372.chatgpt.site/) · [Triển khai, quản trị và sao lưu](DEPLOYMENT.md)
 
@@ -7,6 +7,12 @@ Mở An để đọc vài dòng, lấy lại sự tập trung hoặc ghi lại �
 - **Khám phá** mở ngay khi vào An. Chạm **Dành cho bạn** để chọn chủ đề hoặc thể loại. Vuốt lên để đổi bài. Trong bài, **Aa** chỉnh cỡ chữ, **×** trở về thẻ hiện tại và **Tiếp tục khám phá** chuyển sang thẻ kế tiếp. An chỉ gợi ý viết hoặc thở khi có liên quan đến nội dung.
 - **Thiền** có bài thở 30 giây và 45 bài thực hành có hướng dẫn, do An biên soạn dựa trên các chủ đề trong *Search Inside Yourself* của Chade-Meng Tan. Có thể tìm theo tên, chủ đề hoặc thời lượng. Giọng đọc tiếng Việt tùy thiết bị.
 - **Sổ tay** dành cho nhật ký và các bài đã lưu. Trong Khám phá, chạm dấu trang để lưu cả bài. Để lưu vài dòng vào nhật ký, chọn văn bản trong bài rồi nhấn **Lưu đoạn**. An kèm tên bài và tác giả nếu có.
+
+## Điểm mới trong Sổ tay 3.6
+
+Mở **Sổ tay → Viết ghi chú**. Tiêu đề tùy chọn nằm trên phần giấy kẻ dòng. Chạm **Gợi ý** khi chưa biết viết gì, hoặc chọn cảm xúc để xem câu hỏi phù hợp. Câu hỏi chỉ hiện trên màn hình. Chạm **# Thẻ** để chèn dấu # tại vị trí đang viết.
+
+Trong Nhật ký, chạm vào thẻ như **#gia_đình** để xem các trang liên quan. Chạm lần nữa để bỏ lọc. Khi đọc, dùng hai mũi tên cuối trang để chuyển ghi chú theo đúng thứ tự đang xem. Bộ lọc vẫn được giữ khi trở lại danh sách.
 
 ## Điểm mới từ 3.0 đến 3.5
 
@@ -58,7 +64,7 @@ Mở [localhost](http://localhost:8000/). Sau lần tải thành công, có th�
 
 ## Tìm và viết trong Sổ tay
 
-- **Nhật ký** chia theo tháng. Tìm có dấu hoặc không dấu, lọc theo tháng và cảm xúc hoặc xem từ cũ đến mới. Mở ghi chú để đổi cỡ chữ, ghim lên đầu, sửa hoặc xóa. Khi sửa, ngày viết và cảm xúc ban đầu được giữ lại.
+- **Nhật ký** chia theo tháng. Tìm có dấu hoặc không dấu, lọc theo tháng và cảm xúc hoặc xem từ cũ đến mới. Mở ghi chú để đổi cỡ chữ, ghim lên đầu, sửa hoặc xóa. Ngày viết được giữ lại. Bạn có thể sửa cảm xúc mà vẫn giữ đánh giá sau buổi tập.
 - **Viết ghi chú** cho phép chọn thêm cảm xúc. Chọn **Để sau** để chuyển mục rồi **Viết tiếp** trong cùng thẻ. Một bản nháp chỉ được giữ trong bộ nhớ của phiên. Hãy lưu trước khi tải lại, đóng trang hoặc đăng xuất. Bản nháp chưa lưu không nằm trong tệp sao lưu.
 - **Đã lưu** cho phép tìm bài theo tên hoặc tác giả và lọc thể loại. Chạm dấu trang bên phải để bỏ lưu. Mục **Yêu thích** xuất hiện nếu tài khoản có dữ liệu yêu thích cũ.
 - Nếu An đã nhận được thay đổi từ thiết bị khác trong lúc sửa, bạn có thể lưu nội dung đang viết thành ghi chú mới. Kiểm tra trạng thái đồng bộ trước khi rời ứng dụng.

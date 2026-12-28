@@ -150,9 +150,9 @@ function requireAccount(label,action){
   if(account)return action()
   loginIntent=action
   const modal=el('login')
-  modal.innerHTML=`<span class=brand>${ic(2)} An</span><h2 id=loginTitle>${esc(label)}</h2>
-    <p>Đăng nhập bằng Google để lưu nhật ký và những bài bạn thích trên nhiều thiết bị.</p>
-    <aside class=hint>Ghi chú và tiến độ được lưu theo tài khoản trên Firebase. Bạn vẫn có thể đọc và thiền khi chưa đăng nhập.</aside>
+  modal.innerHTML=`<div class=paperWelcome aria-hidden=true></div><h2 id=loginTitle>${esc(label)}</h2>
+    <p>Đăng nhập Google để viết nhật ký và đọc lại những bài bạn đã lưu trên các thiết bị của mình.</p>
+    <small>Ghi chú và tiến độ được lưu theo tài khoản trên Firebase. Bạn vẫn có thể đọc và thiền khi chưa đăng nhập.</small>
     <label class=remember><input id=remember type=checkbox>Ghi nhớ trên thiết bị riêng</label>
     <button class="outline wide" id=googleLogin disabled onclick="loginGoogle()">Đăng nhập bằng Google</button>
     <small role=status id=loginStatus>Đang chuẩn bị…</small>

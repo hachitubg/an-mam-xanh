@@ -719,3 +719,37 @@ test('mobile installation assets are valid PNGs with matching sizes',()=>{
     assert.equal(bytes.readUInt32BE(20),n)
   }
 })
+test('optional heading and body round-trip as text, older entries remain readable',()=>{
+  const {evaluate}=run()
+  evaluate(`var oldNote='09:00 2/3/2026\\nTrà sáng\\nBên hiên nhà',copy=splitEntry(oldNote)`)
+  assert.equal(evaluate('entryParts(copy.text).title'),'')
+  assert.equal(evaluate('copy.prefix+entryContent("",copy.text)'),evaluate('oldNote'))
+  const title='Một điều đáng nhớ'
+  evaluate(`var journalText=entryContent('${title}','Thở chậm.\\n\\n#bình_yên')`)
+  assert.equal(evaluate('entryParts(journalText).title'),title)
+  assert.equal(evaluate('entryParts(journalText).body'),'Thở chậm.\n\n#bình_yên')
+  assert.equal(evaluate("entryParts('a'.repeat(91)+'\\n\\nbody').title"),'')
+})
+test('a title-only draft is private, resumable and cannot overwrite the journal',()=>{
+  const {evaluate}=run()
+  evaluate(`go(4);account.editing={initial:''};el('entryName').value='Riêng tư';entryInput();save()`)
+  assert.equal(evaluate("account.draft.title==='Riêng tư'&&hasDraft()&&el('saveEntry').disabled"),true)
+  assert.doesNotMatch(evaluate('privateData(d)+backupText()+JSON.stringify(storage)'),/Riêng tư/)
+  assert.equal(evaluate('d.notes.length'),0)
+})
+test('preview escapes markup and renders hashtag filters outside the note button',()=>{
+  const {evaluate}=run()
+  evaluate("addNote('<script>test</script>\\n\\nCà phê #Buổi_sáng #buổi_sáng',5)")
+  const html=evaluate('notePreview(journalRows()[0])')
+  assert.doesNotMatch(html,/<script>/)
+  assert.match(html,/&lt;script&gt;/)
+  assert.match(html,/<\/button><div class=paperTags>/)
+  assert.equal((html.match(/onclick="filterTag/g)||[]).length,1)
+})
+test('editing the mood preserves the date of practice, reflection and original entry',()=>{
+  const {evaluate}=run()
+  evaluate(`go(4);d.notes=['07:01 28/12/2026\\nThả lỏng\\n\\nHít vào'];d.feelings=[moodEntry(4,1,'2026-12-28')];
+    account.editing={target:entrySnapshot(0),initialMood:'4'};el('entryName').value='Thả lỏng';el('note').value='Hít vào';el('entryMood').value='0';writeNote()`)
+  assert.equal(evaluate("d.notes[0]"),'07:01 28/12/2026\nThả lỏng\n\nHít vào')
+  assert.equal(evaluate("d.feelings[0].date==='2026-12-28'&&d.feelings[0].after===1&&d.feelings[0].before===0"),true)
+})

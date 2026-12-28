@@ -197,6 +197,41 @@ window.addEventListener('error',e=>report.error=e.message+' at '+e.lineno)
     ;['speechSynthesis','SpeechSynthesisUtterance'].forEach((k,i)=>{if(stashed[i])Object.defineProperty(window,k,stashed[i]);else delete window[k]})
     resetSuggestions();go(4)
   }
+  {
+    composeEntry()
+    el('entryName').value='Thở <nhẹ>'
+    entryInput()
+    check(el('saveEntry').disabled&&hasDraft(),'draft title alone')
+    el('note').value='Một ngày mới'
+    el('note').setSelectionRange(12,12)
+    insertTag()
+    check(el('note').value.endsWith(' #'),'insert tag')
+    el('note').value+='bình_yên'
+    el('entryMood').value='5';entryInput()
+    nextPrompt()
+    check(el('paperPrompt').textContent.includes(moods[5][4])&&!el('note').value.includes(moods[5][4]),'private prompt')
+    const sizeCheck=()=>check(el('entry').scrollWidth<=innerWidth+1&&el('saveEntry').getBoundingClientRect().bottom<=innerHeight+1,'writing layout')
+    sizeCheck()
+    closeEntry()
+    composeEntry()
+    check(el('entryName').value==='Thở <nhẹ>'&&el('note').value.endsWith('#bình_yên'),'draft title and body')
+    writeNote()
+    const when=splitEntry(d.notes[0]).prefix
+    addNote('Ghi chú tiếp theo #khác')
+    el('bookRows').querySelector('.paperTags button').click()
+    check(journalRows().length===1&&journalRows()[0].i===0,'filter by tapping tag')
+    resetBookFilters('notes')
+    readEntry(0)
+    el('entryBody').querySelector('[aria-label="Ghi chú sau"]').click()
+    check(el('entryBody').querySelector('.entryHeading').textContent==='Thở <nhẹ>','page through notes')
+    editEntry();check(el('saveEntry').disabled,'unchanged title')
+    el('entryMood').value='0';entryInput()
+    sizeCheck()
+    writeNote()
+    check(d.notes[1].startsWith(when)&&d.feelings[1].before===0,'edit mood only')
+    deleteNote(0);deleteNote(0)
+    resetBookFilters('notes')
+  }
   // Chromium virtual time advances past native PBKDF2 work. Exercise the
   // dialog here and the same submit flow with real Web Crypto in app.test.cjs.
   const nativeDigest=pinDigest

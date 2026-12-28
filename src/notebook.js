@@ -4,6 +4,7 @@ function journalView(){
 }
 function bookGlyph(key){
   const shape={
+    check:'M4 12l5 5L20 6',
     pen:'M15 5l4 4M4 20l4-1L21 6a2.8 2.8 0 00-4-4L4 15zM13 21h8',
     pin:'M9 3h9l-1 3v5l3 3v1H5v-1l3-3V6L7 3zM12.5 15v6',
     filter:'M3 7h5m4 0h9M3 17h9m4 0h5M8 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0M12 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
@@ -62,17 +63,45 @@ function journalRows(){
   return rows.sort((a,b)=>Number(b.pin)-Number(a.pin)||(view.oldest?-1:1)*
     (((b.date?.getTime()??0)-(a.date?.getTime()??0))||a.i-b.i))
 }
+// A short heading followed by a blank line is ordinary text in a backup.
+function entryParts(text){
+  const match=/^([^\n]{1,90})\n\n(?=\S)/u.exec(text)
+  if(!match)return {title:'',body:text}
+  return {title:match[1],body:text.slice(match[0].length)}
+}
+function entryContent(title,body){
+  return [title?.trim(),body.trim()].filter(Boolean).join('\n\n')
+}
+function dateWords(date=new Date()){
+  return date.toLocaleDateString('vi-VN',{weekday:'long',day:'numeric',month:'long'})
+}
+function tagLinks(text,max=4){
+  const tags=hashtags(text)
+  if(!tags.length)return ''
+  return `<div class=paperTags>${tags.slice(0,max).map(t=>`<button type=button onclick="filterTag(this.textContent)">${esc(t)}</button>`).join('')}</div>`
+}
+function filterTag(tag){
+  if(!account)return
+  if(el('entry')?.open)closeEntry()
+  const v=journalView()
+  const toggle=v.tag===tag
+  Object.assign(v,{tag:toggle?'':tag,month:'',query:'',mood:'',kind:'',limit:24,section:'notes'})
+  el('bookQuery').value=''
+  updateJournal()
+  el('bookQuery').scrollIntoView?.({block:'center'})
+}
 function notePreview(e){
   const lines=e.text.trim().split(/\n+/).map(s=>s.trim()).filter(Boolean)
   if(e.mood&&lines[0]===e.mood&&lines.length>1)lines.shift()
   const title=lines.shift()||'Ghi chú'
-  const summary=lines.join(' ')
-  return `<button class="note bookRow" onclick="readEntry(${e.i})">
-    <span class=entryMeta>${e.pin?bookGlyph('pin'):''}${entryDate(e)}${e.time?' · '+e.time:''}
-    ${e.mood?`<span class=feelTag>${moodIcon(d.feelings[e.i].before)}${e.mood}</span>`:''}</span>
+  const summary=lines.join(' ').replace(/(?:^|\s)#[\p{L}\p{M}\p{N}_]{1,50}(?=\s|$)/gu,' ').trim()
+  const tag=e.mood?`<span class=feelTag>${moodIcon(d.feelings[e.i].before)}${e.mood}</span>`:''
+  return `<article class="paperCard${e.pin?' pinned':''}">
+    <button class="note bookRow" onclick="readEntry(${e.i})">
+    <span class=entryMeta>${e.pin?bookGlyph('pin'):''}${entryDate(e)}${e.time?' · '+e.time:''}${tag}</span>
     <strong>${esc(title.slice(0,220))}${title.length>220?'…':''}</strong>
     ${summary?`<span class=snippet>${esc(summary.slice(0,250))}</span>`:''}
-    ${bookGlyph('arrow')}</button>`
+    ${bookGlyph('arrow')}</button>${tagLinks(e.text,3)}</article>`
 }
 function savedPreview(e){
   const key=journalView().section
@@ -154,7 +183,7 @@ function bookHome(){
   if(d.hearts.length||v.section==='hearts')tabs.push(['hearts','Yêu thích'])
   return `<section class=bookHome>
     <div class=bookCover>
-      <h1>Sổ tay</h1>
+      <span class=paperDay>${dateWords()}</span><h1>Sổ tay</h1>
       <button class=pill onclick="composeEntry()">${bookGlyph('pen')} ${account.draft?'Viết tiếp':'Viết ghi chú'}</button>
     </div>
     <div class=bookStatus><small data-sync role=status>${esc(syncText(account))}</small><button data-retry ${account.error?'':'hidden'} onclick="retrySync()">Thử lại</button></div>
@@ -163,22 +192,82 @@ function bookHome(){
     <div class=bookTools><label>${bookGlyph('search')}<input type=search id=bookQuery autocomplete=off spellcheck=false aria-label="Tìm trong ${journal?'nhật ký':'bài đã lưu'}" placeholder="${journal?'Tìm trong nhật ký':'Tìm bài, tác giả…'}" value="${esc(v.query)}" oninput="journalView().query=this.value;journalView().limit=24;updateJournal()"></label>
     <button id=bookFilter aria-label="Bộ lọc" aria-pressed="${!!(v.tag||v.month||v.mood||v.kind||v.oldest)}" onclick="bookFilters()">${bookGlyph('filter')}</button></div>
     <div id=bookRows>${journalResults()}</div>
-    <dialog id=entry aria-labelledby=entryTitle oncancel="event.preventDefault();closeEntry()">
-      <div id=entryHead></div><div id=entryBody></div>
-      <div id=entryEdit hidden>
-        <select id=entryMood aria-label="Cảm xúc lúc này" onchange="entryInput()"><option value="">Thêm cảm xúc</option>${moods.map(([name],i)=>`<option value="${i}">${name}</option>`).join('')}</select>
-        <textarea autocomplete=off id=note maxlength=50000 aria-label="Nội dung ghi chú" placeholder="Điều gì đang ở trong tâm trí bạn? Thêm #bieton để tìm lại theo thẻ." oninput="entryInput()"></textarea>
-        <div class=entryInfo><small>Bản nháp chỉ giữ đến khi tải lại trang hoặc đăng xuất.</small><button id=dropDraft onclick="closeEntry(true)">Bỏ nháp</button></div>
-      </div>
-      <div id=entryActions></div>
-    </dialog>
+    ${journalEditor()}
   </section>`
+}
+// Some mobile keyboards resize only the visual viewport, leaving a dialog's
+// fixed actions behind the keyboard. Do not reposition on pinch zoom.
+function fitEditor(){
+  const viewport=window.visualViewport,modal=el('entry')
+  if(!viewport||!modal?.open)return
+  const inset=viewport.scale===1?Math.max(0,window.innerHeight-viewport.height-viewport.offsetTop):0
+  const keyboard=inset>90
+  modal.classList.toggle('keyboard',keyboard)
+  if(keyboard){
+    modal.style.setProperty('--entry-height',Math.max(140,viewport.height-6)+'px')
+    modal.style.setProperty('--entry-inset',inset+'px')
+  }else{
+    modal.style.removeProperty('--entry-height')
+    modal.style.removeProperty('--entry-inset')
+  }
+}
+window.visualViewport?.addEventListener('resize',fitEditor)
+window.visualViewport?.addEventListener('scroll',fitEditor)
+function journalEditor(){
+  return `<dialog id=entry aria-labelledby=entryTitle oncancel="event.preventDefault();closeEntry()">
+    <div id=entryHead></div><div id=entryBody></div>
+    <div id=entryEdit hidden>
+      <div class=entryWhen><span id=paperDate></span>
+        <label class=paperFeel><span id=moodFace></span><select id=entryMood aria-label="Cảm xúc" onchange="entryInput();if(!el('paperPrompt').hidden)nextPrompt()"><option value="">Cảm xúc</option>${moods.map(([name],i)=>`<option value="${i}">${name}</option>`).join('')}</select></label>
+      </div>
+      <input id=entryName placeholder="Tiêu đề (nếu muốn)" aria-label="Tiêu đề ghi chú" maxlength=90 autocomplete=off oninput="entryInput()" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();el('note').focus()}">
+      <div id=paperPrompt hidden><span></span><button aria-label="Gợi ý khác" onclick="nextPrompt()">${ic(7)}</button><button aria-label="Đóng gợi ý" onclick="el('paperPrompt').hidden=true">×</button></div>
+      <textarea autocomplete=off id=note maxlength=50000 aria-label="Nội dung ghi chú" placeholder="Hôm nay, mình muốn nhớ…" oninput="entryInput()"></textarea>
+      <div class=paperTools><button onclick="insertTag()" aria-label="Thêm thẻ"><b>#</b> Thẻ</button>
+        <button onclick="nextPrompt()">${ic(15)} Gợi ý</button>
+        <small id=paperCount></small><button id=dropDraft onclick="closeEntry(true)" aria-label="Bỏ nháp">${bookGlyph('bin')}</button>
+      </div>
+      <small class=entryInfo id=draftTip>Nháp chỉ giữ đến khi tải lại trang hoặc đăng xuất.</small>
+    </div>
+    <div id=entryActions></div>
+  </dialog>`
+}
+function nextPrompt(){
+  const prompts=['Một khoảnh khắc rất nhỏ nào trong ngày khiến bạn mỉm cười?','Nếu hôm nay được làm lại một điều, bạn sẽ chọn điều gì?','Ai đã làm ngày của bạn dễ chịu hơn một chút?','Có điều gì bạn có thể để lại cho ngày mai?']
+  const mood=el('entryMood').value
+  if(mood)prompts.unshift(moods[Number(mood)][4])
+  const hint=el('paperPrompt'),line=hint.querySelector('span')
+  line.textContent=prompts[(prompts.indexOf(line.textContent)+1)%prompts.length]
+  hint.hidden=false
+}
+function insertTag(){
+  const input=el('note'),end=input.selectionEnd
+  const prefix=end&&!/\s/.test(input.value[end-1])?' #':'#'
+  if(input.value.length+prefix.length>input.maxLength)return
+  input.focus()
+  input.setRangeText(prefix,end,end,'end')
+  entryInput()
 }
 function entryHead(title){
   el('entryHead').innerHTML=`<button class=round aria-label="Đóng" onclick="closeEntry()">×</button><h2 id=entryTitle>${esc(title)}</h2>`
   const modal=el('entry')
   if(!modal.open)modal.showModal()
+  fitEditor()
   modal.scrollTop=0
+}
+function turnEntry(step){
+  if(!validReading())return
+  const entries=journalRows(),idx=entries.findIndex(e=>e.i===account.reading.i)
+  const next=entries[idx+step]
+  if(idx>=0&&next)readEntry(next.i)
+}
+function pageNavigation(i){
+  if(journalView().section!=='notes')return ''
+  const rows=journalRows(),idx=rows.findIndex(e=>e.i===i)
+  if(idx===-1||rows.length<2)return ''
+  return `<div class=turnPage><button aria-label="Ghi chú trước" onclick="turnEntry(-1)" ${idx===0?'disabled':''}>${bookGlyph('arrow')}</button>
+    <span>${idx+1} / ${rows.length}</span>
+    <button aria-label="Ghi chú sau" onclick="turnEntry(1)" ${idx===rows.length-1?'disabled':''}>${bookGlyph('arrow')}</button></div>`
 }
 function entrySnapshot(i){
   return {i,raw:d.notes[i],feel:JSON.stringify(d.feelings[i])}
@@ -192,7 +281,11 @@ function readEntry(i){
   const f=d.feelings[i],m=moods[f?.before]?.[0],after=afterChoices[f?.after]
   account.reading=entrySnapshot(i)
   el('entryEdit').hidden=true
-  el('entryBody').innerHTML=`<div class=entryTags>${[m,after].filter(Boolean).map(t=>`<span>${t}</span>`).join('')}</div><div class=entryText style="font-size:${d.size}px">${esc(e.text)}</div>`
+  const {title,body}=entryParts(e.text)
+  el('entryBody').innerHTML=`<div class=entryTags>${m?`<span>${moodIcon(f.before)}${esc(m)}</span>`:''}${after?`<span>${esc(after)}</span>`:''}</div>
+    ${title?`<h3 class=entryHeading>${esc(title)}</h3>`:''}
+    <div class=entryText style="font-size:${d.size}px">${esc(body)}</div>
+    ${pageNavigation(i)}`
   el('entryActions').innerHTML=`<button onclick="toggleEntryPin()">${bookGlyph('pin')}${pin?'Bỏ ghim':'Ghim'}</button>
     <button class=entryDelete onclick="removeEntry()">${bookGlyph('bin')}Xóa</button>
     <button class=pill onclick="editEntry()">${bookGlyph('pen')}Sửa</button>`
@@ -247,25 +340,36 @@ function composeEntry(target){
   if(!account)return go(4)
   const draft=account.draft
   target=draft?.target||target
+  const original=target?splitEntry(target.raw):null
+  const {title,body}=entryParts(original?.text||'')
+  const feel=target?JSON.parse(target.feel||'null'):null
+  const mood=String(feel?.before??'')
   account.reading=null
-  account.editing={target,initial:target?splitEntry(target.raw).text:''}
+  account.editing={target,initial:body,initialTitle:title,initialMood:mood}
   el('entryBody').innerHTML=''
   el('entryEdit').hidden=false
-  el('entryMood').hidden=!!target
-  el('entryMood').value=draft?.mood??''
-  el('note').value=draft?.text??account.editing.initial
-  el('entryActions').innerHTML=`<button onclick="closeEntry()">Để sau</button><button class=pill id=saveEntry onclick="writeNote()">${target?'Lưu thay đổi':'Lưu ghi chú'}</button>`
+  el('entryMood').value=draft?.mood??mood
+  el('entryName').value=draft?.title??title
+  el('note').value=draft?.text??body
+  el('paperDate').textContent=original?original.stamp:dateWords()
+  el('paperPrompt').hidden=true
+  el('paperPrompt').querySelector('span').textContent=''
+  el('entryActions').innerHTML=`<button onclick="closeEntry()">Để sau</button><button class=pill id=saveEntry onclick="writeNote()">${target?'Lưu thay đổi':'Lưu ghi chú'} ${bookGlyph('check')}</button>`
   entryHead(target?'Sửa ghi chú':'Ghi chú mới')
   entryInput()
   el('note').focus()
+  el('entryEdit').scrollTop=0
 }
 function entryInput(){
   if(!account?.editing)return
-  const {target,initial}=account.editing,text=el('note').value
-  const mood=el('entryMood').value
-  account.draft=(text!==initial&&(text.trim()||target))||mood?{target,text,mood}:null
+  const {target,initial,initialTitle='',initialMood=''}=account.editing,text=el('note').value
+  const title=el('entryName').value,mood=el('entryMood').value
+  const dirty=text!==initial||title!==initialTitle||mood!==initialMood
+  account.draft=dirty&&(text.trim()||title.trim()||target||mood)?{target,text,title,mood}:null
   el('saveEntry').disabled=!account.draft||!text.trim()
   el('dropDraft').hidden=!account.draft
+  el('moodFace').innerHTML=mood?moodIcon(Number(mood)):ic(16)
+  el('paperCount').textContent=(text.match(/\S+/gu)?.length||0)+' từ'
 }
 function closeEntry(discard=false){
   if(!account)return
@@ -274,16 +378,24 @@ function closeEntry(discard=false){
   account.reading=account.editing=null
   el('entry').close()
   el('note').value=''
+  el('entryName').value=''
   refreshView()
 }
 function writeNote(){
   if(!account)return go(4)
-  const value=el('note').value.trim()
-  if(!value)return el('note').focus()
+  const body=el('note').value
+  if(!body.trim())return el('note').focus()
+  const value=entryContent(el('entryName')?.value,body)
   const target=account.editing?.target
   const sameTabEdit=target&&sameEntry(target)
   if(sameTabEdit){
-    d.notes[target.i]=splitEntry(target.raw).prefix+value
+    const original=splitEntry(target.raw)
+    d.notes[target.i]=original.prefix+value
+    const mood=el('entryMood').value
+    if(mood!==account.editing.initialMood){
+      const prior=d.feelings[target.i]
+      d.feelings[target.i]=moodEntry(mood?Number(mood):null,prior?.after,prior?.date||(original.date?dayKey(original.date):dayKey()))
+    }
     save()
   }else{
     if(target&&!confirm('Ghi chú đã thay đổi trên thiết bị khác. Lưu phần bạn vừa viết thành một ghi chú mới?'))return
@@ -293,6 +405,8 @@ function writeNote(){
   account.draft=account.reading=account.editing=null
   if(el('entry')?.open)el('entry').close()
   el('note').value=''
+  el('entryName').value=''
   if(sameTabEdit&&journalView().section==='notes')refreshView()
   else resetBookFilters('notes')
+  notify(sameTabEdit?'Đã sửa ghi chú':'Đã thêm vào Sổ tay')
 }
