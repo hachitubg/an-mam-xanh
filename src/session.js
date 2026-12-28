@@ -1,29 +1,5 @@
 const kinds={breath:'Hơi thở',focus:'Tập trung',free:'Tự do',cloud:'Quan sát',body:'Cơ thể',walk:'Bước chân',heart:'Tâm từ',steps:'Từng bước',write:'Trang viết',pair:'Hai người'}
-let session=null, soundContext, lease, speaking=0
-function silence(){
-  speaking++
-  window.speechSynthesis?.cancel()
-}
-function voiceNotice(msg){
-  if(el('sheet').open&&el('soundInfo'))el('soundInfo').textContent=msg
-  else notify(msg)
-}
-function narrate(text){
-  silence()
-  if(!window.speechSynthesis){voiceNotice('Trình duyệt chưa có giọng đọc. Bạn có thể đọc trên màn hình.');return}
-  const seq=speaking
-  const sentences=text.match(/[^.!?\n]+[.!?]?/g)||[]
-  function next(){
-    if(seq!==speaking||!sentences.length)return
-    const voice=new SpeechSynthesisUtterance(sentences.shift())
-    voice.lang='vi-VN';voice.rate=d.rate
-    voice.voice=speechSynthesis.getVoices().find(v=>v.lang.toLowerCase().startsWith('vi'))||null
-    voice.onend=next
-    voice.onerror=()=>{if(seq===speaking)voiceNotice('Không đọc được. Kiểm tra giọng tiếng Việt trên máy.')}
-    speechSynthesis.speak(voice)
-  }
-  next()
-}
+let session=null, soundContext, lease
 function bell(){
   if(!d.bell)return
   try{
@@ -70,7 +46,7 @@ function play(j,from,mood,preview=false){
     `<h3>Thời lượng</h3><div class=flex>${[...new Set([2,5,p.min,10,15,30,60])].sort((a,b)=>a-b).map(n=>`<button class="chip duration ${p.min===n?'sel':''}" aria-pressed="${p.min===n}" onclick="chooseTime(this,${n})">${n}′</button>`).join('')}</div>`}
   <button class="outline wide" onclick="soundSheet()">${soundIcon()} Âm nền · <span data-sound-title>${habitats[d.ambience]}</span></button>
   <div class=settings>
-    <label><input id=voiceSetting type=checkbox ${d.voice?'checked':''} onchange="d.voice=this.checked;save()"> Lời dẫn tiếng Việt</label>
+    <label><input id=voiceSetting type=checkbox ${d.voice?'checked':''} onchange="setVoice(this.checked)"> Lời dẫn tiếng Việt</label>
     <label><input id=ringSetting type=checkbox ${d.bell?'checked':''} onchange="d.bell=this.checked;save()"> Chuông đầu và cuối buổi</label>
   </div>
   <footer class=actions><button class="pill wide" onclick="begin()">${ic(9,true)} Bắt đầu</button></footer>`
@@ -173,7 +149,7 @@ function focusHelp(choice=-1){
     if(s.finished)return
   }
   const guide=focusChoices[choice]?.[1]
-  const anchor='Nhấn nhẹ gót chân xuống rồi thả. Trong một hơi thở, tìm lại cảm giác mặt sàn đỡ gót chân.'
+  const anchor=returnAnchor
   el('layer').innerHTML=`<small class=eyebrow>Đã tạm dừng · Bước ${s.i+1}</small>
     <h2>${guide?'Mình cùng trở về nhé':'Điều gì vừa kéo bạn đi?'}</h2>
     ${guideArt(6,0,guide?'press':'thought')}

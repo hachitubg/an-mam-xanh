@@ -10,6 +10,7 @@ function publicText(c){
 }
 function listenPanel(){
   if(listening)return
+  vietnameseVoice()
   sheet('Nghe cùng An',`<p>An đọc bài đang xem rồi tự chuyển bài. Khi bạn rời An hoặc khóa màn hình, giọng đọc sẽ tạm dừng.</p>
     <label class=listenSelect>Hẹn giờ tắt<select id=listenTime>${[5,10,15].map(n=>`<option value="${n}">${n} phút</option>`).join('')}</select></label>
     <label class=listenSelect>Tốc độ<select id=listenSpeed>${[.72,.85,1].map((n,i)=>`<option value="${n}" ${n===d.rate?'selected':''}>${['Chậm','Êm dịu','Vừa'][i]}</option>`).join('')}</select></label>
@@ -37,9 +38,18 @@ function startListening(){
   }
   const minutes=Number(el('listenTime').value),tone=Number(el('listenSound').value),speed=Number(el('listenSpeed').value)
   if(![5,10,15].includes(minutes))return
-  const available=engine.getVoices?.()||[]
-  const voice=available.find(v=>/^vi[-_]?/i.test(v.lang))
-  if(available.length&&!voice){el('listenError').textContent='Chưa tìm thấy giọng tiếng Việt. Bạn có thể thêm giọng trong cài đặt của máy.';return}
+  const status=el('listenError')
+  status.textContent='Đang tìm giọng tiếng Việt…'
+  withVietnameseVoice(voice=>{
+    if(!el('sheet').open||el('listenError')!==status||document.hidden)return
+    if(!voice){
+      status.textContent='Chưa có giọng Việt để đọc bài. Hãy thêm giọng tiếng Việt trên máy rồi thử lại. Các bài thiền có sẵn lời dẫn riêng.'
+      return
+    }
+    beginListening(minutes,tone,speed,voice)
+  })
+}
+function beginListening(minutes,tone,speed,voice){
   closeSheet()
   stopNature();silence()
   const l=listening={until:Date.now()+minutes*60000,tone,speed,voice,index:0}
@@ -101,14 +111,14 @@ function speakPart(){
   if(l.index>=l.chunks.length){l.delay=setTimeout(nextListening,2300);return}
   const u=new window.SpeechSynthesisUtterance(l.chunks[l.index])
   l.token=u;u.lang='vi-VN';u.rate=l.speed
-  if(l.voice)u.voice=l.voice
+  u.voice=l.voice
   u.onend=()=>{
     if(l!==listening||l.token!==u||l.paused)return
     l.index++
     l.delay=setTimeout(speakPart,350)
   }
   u.onerror=()=>{if(l===listening&&l.token===u)stopListening('Không phát được giọng Việt. Hãy kiểm tra cài đặt giọng đọc của máy.')}
-  window.speechSynthesis.speak(u)
+  try{window.speechSynthesis.speak(u)}catch{u.onerror()}
 }
 function nextListening(){
   if(!listening)return

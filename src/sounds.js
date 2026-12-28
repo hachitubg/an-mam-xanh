@@ -80,8 +80,8 @@ function soundSheet(){
     <label><input type=checkbox ${d.bell?'checked':''} onchange="d.bell=this.checked;save();if(d.bell)bell()"> Chuông đầu và cuối buổi</label>
     <label><input type=checkbox ${d.voice?'checked':''} onchange="setVoice(this.checked)"> Lời dẫn tiếng Việt</label>
     <div class=flex>${[.72,.85,1].map((r,i)=>`<button class=chip data-rate="${r}" aria-pressed="${d.rate===r}" onclick="rateVoice(${r})">${['Chậm','Êm dịu','Vừa'][i]}</button>`).join('')}</div>
-    <button class="outline wide" onclick="narrate('Bạn cứ thở tự nhiên. Nhẹ nhàng cảm nhận từng hơi thở.')">Nghe thử lời dẫn</button>
-    <small id=soundInfo>Giọng đọc phụ thuộc vào giọng tiếng Việt của thiết bị.</small>
+    <button class="outline wide" onclick="narrate(voiceSample)">Nghe thử lời dẫn</button>
+    <small id=soundInfo role=status>An có sẵn lời dẫn tiếng Việt cho các bài thiền. Lần nghe đầu cần kết nối mạng.</small>
     <button class="pill wide" onclick="closeSheet()">Xong</button>`)
   el('sheet').onclose=()=>{
     el('sheet').onclose=null
@@ -97,11 +97,12 @@ function soundSheet(){
 function rateVoice(rate){
   d.rate=rate;save()
   document.querySelectorAll('[data-rate]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.rate===d.rate))
-  narrate('Cảm nhận bàn chân bạn đang chạm đất.')
+  narrate(rateSample)
 }
 function setVoice(on){
   d.voice=on;save()
-  if(!on)silence()
+  if(on)prepareGuide()
+  else silence()
   if(el('spokenBtn'))el('spokenBtn').textContent=on?'Tắt lời dẫn':'Bật lời dẫn'
 }
 function setTone(index){
@@ -111,4 +112,5 @@ function setTone(index){
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stopNature();silence()}})
 
-function breathRate(){return d.rate}
+function breathPrompts(){return quickPrompts.slice()}
+function previewBreath(){narrate(breathSample)}

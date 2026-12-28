@@ -116,27 +116,38 @@ let reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 window.addEventListener('message',e=>{if(e.source===parent&&e.data==='reduce-motion'){reduced=true;document.body.classList.add('still')}})
 function paint(t,g){render(cc,w,h,reduced?2:t,g)}
 function audio(){if(audioOn){parent.startNature();parent.bell()}}
-function quickBreath(total){seconds=total;guideSteps=['Thả lỏng hai vai.','Cảm nhận một hơi thở tự nhiên.','Nhẹ nhàng đưa sự chú ý trở về.']}
+function quickBreath(total){seconds=total;guideSteps=parent.breathPrompts()}
 function breathDuration(){return seconds}
 function isBreathing(){return active&&!paused&&audioOn}
 function configureSound(enabled){
-  spoken=!!(enabled&&window.speechSynthesis)
+  spoken=!!enabled
   $('voice').textContent='Lời dẫn tiếng Việt · '+(spoken?'Bật':'Tắt')
 }
 function message(s){$('notice').textContent=s;clearTimeout(msgTimer);msgTimer=setTimeout(()=>$('notice').textContent='',3500)}
 function icon(){$('sound').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9H7L13 4V20L7 15H3Z '+(audioOn?'M16 8Q20 12 16 16M19 5Q26 12 19 19':'M16 9L22 15M22 9L16 15')+'"/></svg>'}icon()
-$('sound').onclick=()=>{audioOn=!audioOn;icon();if(!audioOn){parent.stopNature();window.speechSynthesis?.cancel()}else if(active&&!paused)audio();message(audioOn?'Đã bật âm thanh':'Đã tắt âm thanh')}
-function speak(s){if(!spoken||!audioOn)return;let v=new SpeechSynthesisUtterance(s);v.lang='vi-VN';v.rate=parent.breathRate();v.voice=speechSynthesis.getVoices().find(x=>x.lang.startsWith('vi'))||null;v.onerror=e=>{if(e.error==='language-unavailable')message('Chưa có giọng tiếng Việt trên thiết bị')};speechSynthesis.speak(v)}
-$('voice').onclick=()=>{if(!window.speechSynthesis)return message('Trình duyệt chưa hỗ trợ giọng đọc');spoken=!spoken;parent.setVoice(spoken);$('voice').textContent='Lời dẫn tiếng Việt · '+(spoken?'Bật':'Tắt');if(spoken){audioOn=true;icon();if(!active)speak('Lắng nghe hơi thở.')}else window.speechSynthesis?.cancel()}
+$('sound').onclick=()=>{audioOn=!audioOn;icon();if(!audioOn){parent.stopNature();parent.silence()}else if(active&&!paused){audio();repeatCue()}message(audioOn?'Đã bật âm thanh':'Đã tắt âm thanh')}
+function speak(s){if(spoken&&audioOn)parent.narrate(s)}
+function repeatCue(){
+  if(!active||paused||!spoken||!audioOn)return
+  speak(mode?guideSteps[Math.max(0,cueIndex)]:elapsed%10<4?'Hít vào':'Thở ra')
+}
+$('voice').onclick=()=>{
+  configureSound(!spoken)
+  parent.setVoice(spoken)
+  if(!spoken)return
+  audioOn=true;icon()
+  if(!active)parent.previewBreath()
+  else repeatCue()
+}
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{message('Trình duyệt chưa hỗ trợ toàn màn hình')}}
 async function awake(){try{lock=await navigator.wakeLock.request('screen')}catch{}}
 function reveal(){quietAt=performance.now()+4800;$('scene').classList.remove('quiet')}
 $('scene').onclick=e=>{if(active&&!e.target.closest('button'))reveal()}
-$('startBtn').onclick=()=>{active=true;paused=false;cueIndex=-1;document.body.classList.remove('paused');elapsed=0;phase='';last=performance.now();$('setup').hidden=true;$('control').hidden=false;$('tag').textContent=mode?'THỞ TỰ NHIÊN':'NHỊP 4 · 6';$('desc').textContent='Chạm vào khoảng trống để hiện các nút';$('pause').textContent='Tạm dừng';reveal();audio();awake()}
-$('pause').onclick=()=>{paused=!paused;document.body.classList.toggle('paused',paused);reveal();$('pause').textContent=paused?'Tiếp tục':'Tạm dừng';if(paused){parent.stopNature();window.speechSynthesis?.cancel();lock?.release();$('titleText').textContent='Tạm dừng'}else{phase='';last=performance.now();if(audioOn)parent.startNature();awake()}}
+$('startBtn').onclick=()=>{parent.silence();if(spoken)parent.prepareGuide();active=true;paused=false;cueIndex=-1;document.body.classList.remove('paused');elapsed=0;phase='';last=performance.now();$('setup').hidden=true;$('control').hidden=false;$('tag').textContent=mode?'THỞ TỰ NHIÊN':'NHỊP 4 · 6';$('desc').textContent='Chạm vào khoảng trống để hiện các nút';$('pause').textContent='Tạm dừng';reveal();audio();awake()}
+$('pause').onclick=()=>{paused=!paused;document.body.classList.toggle('paused',paused);reveal();$('pause').textContent=paused?'Tiếp tục':'Tạm dừng';if(paused){parent.stopNature();parent.silence();lock?.release();$('titleText').textContent='Tạm dừng'}else{phase='';last=performance.now();if(audioOn)parent.startNature();if(mode)repeatCue();awake()}}
 function pauseForSettings(){if(active&&!paused)$('pause').click()}
 document.onvisibilitychange=()=>{if(document.hidden)pauseForSettings()}
-function finish(){if(!active)return;if(elapsed>=seconds)parent.postMessage("complete","*");active=false;$('cue').textContent='';reveal();lock?.release();window.speechSynthesis?.cancel();parent.stopNature();if(!paused&&audioOn)parent.bell();$('control').hidden=true;$('done').hidden=false;$('titleText').textContent=elapsed>=seconds?'Trọn vẹn một buổi thiền':'Một khoảng lặng';$('tag').textContent='AN';$('summary').textContent='Bạn đã dành '+Math.floor(elapsed/60)+' phút '+Math.floor(elapsed%60)+' giây cho mình.'}
+function finish(){if(!active)return;if(elapsed>=seconds)parent.postMessage("complete","*");active=false;$('cue').textContent='';reveal();lock?.release();parent.silence();parent.stopNature();if(!paused&&audioOn)parent.bell();$('control').hidden=true;$('done').hidden=false;$('titleText').textContent=elapsed>=seconds?'Trọn vẹn một buổi thiền':'Một khoảng lặng';$('tag').textContent='AN';$('summary').textContent='Bạn đã dành '+Math.floor(elapsed/60)+' phút '+Math.floor(elapsed%60)+' giây cho mình.'}
 $('stopBtn').onclick=finish
 function home(){$('done').hidden=true;$('setup').hidden=false;$('titleText').innerHTML='Bướm nhỏ<br>và Mầm Xanh';$('tag').textContent='THIỀN HƠI THỞ'}
 let guideSteps=[],cueIndex=-1,guideId=0

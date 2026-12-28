@@ -803,3 +803,73 @@ test('web and offline copies use the same Vietnamese font for reading and sharin
     assert.ok(!html.includes('__SERIF_VI__')&&!html.includes('Georgia,serif'))
   }
 })
+
+test('recordings cover the public instructions, breathing modes and samples only',()=>{
+  const {evaluate}=run(false)
+  const clips=require('../scripts/cues.cjs')
+  assert.deepEqual(JSON.parse(evaluate('JSON.stringify(Object.fromEntries([...guidanceFiles].map(([text,name])=>[name,text])))')),JSON.parse(JSON.stringify(clips)))
+  assert.equal(evaluate('allSessions.length'),52)
+  assert.ok(evaluate('allSessions.every(p=>p.steps.every(s=>guidanceFiles.has(s)))'))
+  assert.ok(evaluate('[...quickPrompts,voiceSample,rateSample,breathSample,"Hít vào","Thở ra"].every(s=>guidanceFiles.has(s))'))
+  assert.ok(evaluate('focusChoices.every(([,g])=>guidanceFiles.has(g+" "+returnAnchor))'))
+  assert.equal(Object.keys(clips).length,221)
+  assert.equal(evaluate("narrate('private journal entry');currentNarration"),null)
+  assert.ok(!evaluate('atob(breatheFile)').includes('speechSynthesis'))
+})
+test('a late Vietnamese voice is used, never an English or unrelated default',()=>{
+  const {ctx,evaluate}=run(false)
+  const calls=[]
+  let ready,voices=[{lang:'en-US'},{lang:'vii'}]
+  ctx.location.protocol='file:'
+  ctx.window.SpeechSynthesisUtterance=class{constructor(text){this.text=text}}
+  ctx.window.speechSynthesis={getVoices:()=>voices,speak:u=>calls.push(u),cancel(){},
+    addEventListener:(_,f)=>ready=f,removeEventListener:()=>ready=null}
+  evaluate('narrate(voiceSample)')
+  assert.equal(calls.length,0)
+  const late=ready
+  evaluate('silence()')
+  assert.equal(ready,null)
+  late();assert.equal(calls.length,0)
+  evaluate('narrate(voiceSample)')
+  const voice={lang:'VI_vn',localService:true}
+  voices.push({lang:'vi-VN'},voice)
+  ready()
+  assert.equal(calls.length,1)
+  assert.equal(calls[0].lang,'vi-VN')
+  assert.equal(calls[0].voice,voice)
+  evaluate('silence()');calls[0].onend()
+  assert.equal(calls.length,1)
+})
+test('when a recording fails the device must explicitly support Vietnamese',async()=>{
+  const {ctx,evaluate}=run(false)
+  let spoken,timeout
+  ctx.setTimeout=cb=>{timeout=cb}
+  ctx.window.SpeechSynthesisUtterance=class{}
+  ctx.window.speechSynthesis={getVoices:()=>[{lang:'en-US'}],cancel(){},speak:u=>spoken=u}
+  await evaluate('narrate(voiceSample)')
+  timeout()
+  assert.equal(spoken,undefined)
+  assert.equal(evaluate('currentNarration'),null)
+})
+test('web plays the requested recording without speech synthesis and ignores superseded downloads',async()=>{
+  const {ctx,evaluate}=run(false)
+  const requests=[],starts=[],stops=[]
+  ctx.AbortController=AbortController
+  ctx.fetch=(path,{signal})=>new Promise(resolve=>requests.push({path,signal,ok:()=>resolve({ok:true,arrayBuffer:async()=>path})}))
+  ctx.window.AudioContext=class{
+    constructor(){this.state='running'}
+    async decodeAudioData(path){return path}
+    createBufferSource(){
+      return {playbackRate:{},connect(){},disconnect(){},start(){starts.push(this.buffer)},stop(){stops.push(this.buffer)}}
+    }
+  }
+  const p1=evaluate('narrate(voiceSample)'),p2=evaluate('narrate(quickPrompts[0])')
+  assert.equal(requests.length,2)
+  assert.equal(requests[0].signal.aborted,true)
+  assert.match(requests[1].path,/^\.\/guidance\/vi-[a-f0-9]{8}\.mp3$/)
+  requests[1].ok();await p2
+  requests[0].ok();await p1
+  assert.deepEqual(starts,[requests[1].path])
+  evaluate('setVoice(false)')
+  assert.deepEqual(stops,starts)
+})

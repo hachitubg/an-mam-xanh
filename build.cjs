@@ -6,7 +6,7 @@ if(config){
   if(Object.keys(config).some(k=>!keys.includes(k))||keys.some(k=>!config[k]||!/^[\w.:-]+$/.test(config[k]))
     ||config.authDomain!==config.projectId+'.firebaseapp.com')throw Error('Invalid Firebase web identifiers')
 }
-const code=['growth.js','book.js','practices.js','guide.js','session.js','quotes.js','checkin.js','account.js','privacy.js','sounds.js','journey.js','wisdom.js','discovery.js','open.js','feed.js','daily.js','preferences.js','reader.js','notebook.js','village.js','daylight.js','scenes.js','rescue.js','memories.js','today.js','listen.js','share.js','install.js','app.js']
+const code=['growth.js','book.js','practices.js','guide.js','session.js','quotes.js','checkin.js','account.js','privacy.js','sounds.js','journey.js','wisdom.js','discovery.js','open.js','feed.js','daily.js','preferences.js','reader.js','notebook.js','village.js','daylight.js','scenes.js','rescue.js','memories.js','today.js','listen.js','cues.js','voice.js','share.js','install.js','app.js']
   .map(get).join('\n').replace('__DAILY_JSON__',()=>JSON.stringify(JSON.parse(get('daily.json'))).replaceAll('<','\\u003c')).replace('__FIREBASE_WEB__',()=>JSON.stringify(config)).replace('__BREATH__',()=>Buffer.from(get('breath.html').replace('</style>',()=>get('guide.css')+'</style>')).toString('base64'))
 new Function(code)
 fs.mkdirSync('dist',{recursive:true})

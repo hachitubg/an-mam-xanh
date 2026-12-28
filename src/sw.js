@@ -20,6 +20,23 @@ self.addEventListener('fetch',event=>{
   const request=event.request
   if(request.method!=='GET')return
   const url=new URL(request.url)
+  // Cache only static Vietnamese cues that have actually been played.
+  // Keep the first visit small and never cache private requests.
+  const guides=new URL('./guidance/',self.registration.scope)
+  if(url.origin===guides.origin&&url.pathname.startsWith(guides.pathname)&&
+    /^vi-[a-f0-9]{8}\.mp3$/.test(url.pathname.slice(guides.pathname.length))&&!url.search&&!request.headers.has('Range')){
+    event.respondWith((async()=>{
+      const cache=await caches.open(key)
+      const hit=await cache.match(request)
+      if(hit)return hit
+      const response=await fetch(request)
+      if(response.status===200&&response.headers.get('Content-Type')?.startsWith('audio/')){
+        await cache.put(request,response.clone()).catch(()=>{})
+      }
+      return response
+    })())
+    return
+  }
   if(request.mode==='navigate')url.search=''
   if(![...assets,...art].some(a=>new URL(a,self.registration.scope).href===url.href))return
   event.respondWith((async()=>{
