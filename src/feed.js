@@ -119,10 +119,14 @@ function moreMoments(){
   go(0)
 }
 function feedChooser(){
-  sheet('Chọn chủ đề',`<div class=choices>${Object.entries(modes).map(([key,label])=>`<button class=outline aria-pressed="${key===feedMode&&feeling<0}" onclick="startTrail('${key}')">${label}</button>`).join('')}</div>
+  sheet('Chọn chủ đề',`<div class=chooserTop><button class=outline onclick="chooseTopics()">${ic(1)} 8 chủ đề mới</button><button class=outline onclick="interests()">${ic(12)} Sở thích</button></div>
+    <h3>Đọc theo thể loại</h3><div class=choices>${Object.entries(modes).map(([key,label])=>`<button class=outline aria-pressed="${key===feedMode&&feeling<0}" onclick="startTrail('${key}')">${label}</button>`).join('')}</div>
     <h3>Theo tâm trạng</h3>
     <div class=chips>${themes.map((v,i)=>`<button class=chip aria-pressed="${feeling===i}" onclick="startTrail('all',${i})">${v}</button>`).join('')}</div>
     <button class="outline wide" onclick="openMenu()">${ic(1)} Kho mở</button>
+    <button class="wide outline" onclick="closeSheet();quietReading(true)">Chỉ hiện nội dung</button>
+    <small>Chạm hai lần vào nền để ẩn hoặc hiện lại các nút.</small>
+    <button class=wide onclick="installHelp()">Cài An trên điện thoại</button>
     <details class=personalInfo><summary>Gợi ý trên thiết bị này</summary>
       <p>Mỗi lần vuốt lên, An chọn một bài ngẫu nhiên trong chủ đề bạn đang đọc.</p>
       <p>Chạm ngón tay hướng lên để xem thêm bài tương tự, hướng xuống để xem ít hơn. Chạm lại để bỏ chọn.</p>
@@ -139,7 +143,7 @@ function feedEntry(id,i){
   const type=c.kind==='folk'?'folk':c.kind==='poem'?'versePick':c.kind==='story'?'excerpt story':c.kind==='write'?'reflection':c.kind==='words'?'saying openWords':c.kind==='tales'?'excerpt openTales':extra?c.kind:''
   const badge=c.kind==='excerpt'?'Trích sách':c.kind==='essay'?'Triết lý':c.label
   const byline=trueIndex.has(id)?c.work.split(' · ')[0]:c.kind==='story'?c.author+' · An kể lại':c.kind==='excerpt'?extra.author+' · '+extra.book:c.kind==='tales'?'La Fontaine · Wikisource':''
-  return `<article class="moment ${type}" aria-label="${esc(c.title)}" data-moment="${id}" ${i!==place?'inert':''}>
+  return `<article class="moment ${c.kind==='knowledge'?'knowledge':type}" aria-label="${esc(c.title)}" data-moment="${id}" ${i!==place?'inert':''}>
     <div class=verse>
       <div class=kind>${ic(({saying:17,words:17,essay:11,write:4})[c.kind]??1)} ${esc(badge)}</div>
       <h1 class="${c.title.length>52?'long':c.title.length>29?'mid':''}">${esc(c.title)}</h1>
@@ -156,7 +160,7 @@ function homePage(){
   if(!trail.length)trail=nextPage()
   return `<div class=land aria-hidden=true></div>
   <div class=skyGlow aria-hidden=true></div>${daylightArt()}
-  <button class=topic onclick="feedChooser()">${themes[feeling]||modes[feedMode]||openNames[feedMode]} ${ic(7)}</button>
+  ${readingDock()}<button class=topic onclick="feedChooser()"><span>${themes[feeling]||modes[feedMode]||openNames[feedMode]||libraryTopics[feedMode]}</span> ${ic(7)}</button>
   <div class=stream id=stream aria-label="Khoảnh khắc của An">${trail.map(feedEntry).join('')}</div>
   <div class=rail><button class=round aria-label="Bài trước" onclick="stepFeed(-1)">${ic(8)}</button><div class=dots aria-hidden=true>${'<i></i>'.repeat(5)}</div><button class=round aria-label="Bài tiếp theo" onclick="stepFeed(1)">${ic(7)}</button></div>
   <span id=discoveryHint role=status></span>`
@@ -164,6 +168,7 @@ function homePage(){
 function mountTrail(){
   const root=el('stream')
   if(!root?.isConnected)return
+  setupReadingGestures(root)
   let lastOpenCheck=0
   const align=()=>{root.scrollTop=root.children[place].offsetTop}
   align()
@@ -173,6 +178,7 @@ function mountTrail(){
     let i=0
     for(const child of root.children)if(child.offsetTop<=root.scrollTop+root.clientHeight*.5)i++;else break
     place=Math.max(0,i-1)
+    if(listening&&listening.id!==trail[place])listenToCard()
     if(place>0)bookmarkTrail=false
     if(!bookmarkTrail){seenMoment(trail[place]);countCard(trail[place])}
     if(place>0&&['words','tales'].includes(feedMode)&&Date.now()-lastOpenCheck>60000){
@@ -181,7 +187,7 @@ function mountTrail(){
     }
     if(place===trail.length-1&&trail.length>1){
       const next=nextPage()
-      if(next.length>1){
+      if(next.length){
         const start=trail.length
         trail.push(...next)
         root.insertAdjacentHTML('beforeend',next.map((id,k)=>feedEntry(id,start+k)).join(''))
@@ -212,6 +218,7 @@ document.addEventListener('keydown',e=>{
 function keepMoment(id,key){
   if(!account)return requireAccount(key==='kept'?'Lưu vào sổ tay':'Bài yêu thích',()=>{keepMoment(id,key);refreshView()})
   const active=d[key].includes(id)
+  if(key==='kept')reviewChange(id,!active)
   d[key]=active?d[key].filter(x=>x!==id):[id,...d[key]]
   save()
   document.querySelectorAll?.(`[data-moment="${id}"] [data-set="${key}"]`).forEach(btn=>{
@@ -223,7 +230,9 @@ function keepMoment(id,key){
   notify(active?'Đã bỏ khỏi danh sách':key==='kept'?'Đã lưu vào sổ tay':'Đã thêm vào Yêu thích')
 }
 function enterMoment(id){
+  stopListening()
   const c=feedCards.get(id)
+  if(c?.kind==='knowledge')return readKnowledge(c)
   if(c?.kind==='folk')return reader(id,c.label,c.title,'Dân gian Việt Nam',
     '<h3>Góc nhìn của An</h3>'+paragraphs(c.body+'\n'+c.comment),
     sourceInfo('Đối chiếu · '+c.work,c.url,!c.url.startsWith('https://cadao.me/'))+'<p class=prompt>'+esc(c.question)+'</p>')

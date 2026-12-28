@@ -19,6 +19,7 @@ try{
   if(window.localStorage){storage=window.localStorage;memoryOnly=false}
 }catch{}
 restoreOpen()
+restoreEdition()
 restoreDiscovery()
 const sizes=[17,18,20,22,24]
 let d=guestState(),tab=0,timer
@@ -34,7 +35,7 @@ paths.push('M4 12C4 8 6 5 10 4M4 12h6v7H4ZM14 12C14 8 16 5 20 4M14 12h6v7h-6Z')
 const tabs=[[0,14,'Khám phá'],[2,2,'Thiền'],[4,4,'Sổ tay']]
 function show(html,t=tab){
   if(tab===0&&t!==0){stopNature();resetBreak()}
-  silence();clearInterval(timer);tab=t
+  stopListening();document.body.classList.toggle('quietRead',false);silence();clearInterval(timer);tab=t
   document.body.classList.toggle('still',d.still)
   document.body.classList.toggle('dark',!!d.dark)
   document.body.classList.toggle('discover',t===0)
@@ -67,7 +68,7 @@ function loadState(raw){
   const days=a=>[...new Set(strings(a).filter(v=>/^\d{4}-\d{1,2}-\d{1,2}$/.test(v)))]
   const planted={}
   for(let j=1;j<6;j++)if(Array.isArray(obj?.planted?.[j]))planted[j]=days(obj.planted[j])
-  return {letters:cleanLetters(obj?.letters),lightMode:Number.isInteger(obj?.lightMode)&&obj.lightMode>=0&&obj.lightMode<5?obj.lightMode:-1,noBreak:!!obj?.noBreak,...extraState(obj),...Object.fromEntries(storeKeys.map(key=>[key,[...new Set(strings(obj?.[key]).filter(id=>(feedCards.has(id)||openID(id))&&id!=='pause'))]])),c:ints([obj?.c],9)[0]??0,mark:ints(obj?.mark,9),notes:strings(obj?.notes),pinned:[...new Set(ints(obj?.pinned,strings(obj?.notes).length))],done:ints(obj?.done,allSessions.length),size:sizes.includes(obj?.size)?obj.size:20,read:[...new Set(ints(obj?.read,9))],days:days(obj?.days),planted,
+  return {interests:[...new Set(strings(obj?.interests).filter(k=>Object.hasOwn(libraryTopics,k)||Object.hasOwn(modes,k)))],reviews:restoredReviews(obj),letters:cleanLetters(obj?.letters),lightMode:Number.isInteger(obj?.lightMode)&&obj.lightMode>=0&&obj.lightMode<5?obj.lightMode:-1,noBreak:!!obj?.noBreak,...extraState(obj),...Object.fromEntries(storeKeys.map(key=>[key,[...new Set(strings(obj?.[key]).filter(id=>(feedCards.has(id)||openID(id)||isDailyKey(id))&&id!=='pause'))]])),c:ints([obj?.c],9)[0]??0,mark:ints(obj?.mark,9),notes:strings(obj?.notes),pinned:[...new Set(ints(obj?.pinned,strings(obj?.notes).length))],done:ints(obj?.done,allSessions.length),size:sizes.includes(obj?.size)?obj.size:20,read:[...new Set(ints(obj?.read,9))],days:days(obj?.days),planted,
   highlights:strings(obj?.highlights),y:Number.isFinite(obj?.y)?obj.y:0,dark:!!obj?.dark,still:!!obj?.still,voice:!!obj?.voice,bell:obj?.bell!==false,planDay:Math.min(days(obj?.days).length,84)}
 }
 let noticeTimer
@@ -159,10 +160,16 @@ async function restoreBackup(file){
     if(account===owner&&confirm('Thay dữ liệu của '+owner.email+' trên Firebase bằng bản sao chứa '+next.notes.length+' ghi chú?')){d=next;save();notebook()}
   }catch{notify('Không đọc được bản sao An.')}
 }
+el('sheet').oncancel=e=>{if(el('shareView')){e.preventDefault();hideShare()}}
 el('layer').oncancel=e=>{e.preventDefault();exitSession()}
 go(0)
 firstVisit()
 bootstrapAccount()
+if(location.protocol==='https:'&&location.hostname){
+  refreshEdition()
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshEdition()})
+  window.addEventListener('online',()=>refreshEdition())
+}
 
 function toggleTheme(btn){
   d.dark=!d.dark;save()

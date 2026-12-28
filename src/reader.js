@@ -25,6 +25,7 @@ function reader(id,type,title,credit,body,notes='',action=''){
   const modal=el('sheet')
   modal.classList.add?.('reader')
   modal.innerHTML=`<div class=readBar><span>${esc(type)}</span>
+    <button aria-label="Chia sẻ ảnh" onclick="shareCard('${id}')">${readerIcon('share')}</button>
     <button aria-label="Đổi cỡ chữ" onclick="readerSize()">Aa</button>
     <button aria-label="Đóng" onclick="closeSheet()">×</button></div>
     <div class=readScroll tabindex="0"><article class=readPage style="--reader-size:${d.size}px">

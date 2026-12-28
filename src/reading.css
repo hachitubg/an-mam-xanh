@@ -1,0 +1,65 @@
+/* Reading controls sit above the main dock, outside the text column. */
+.readingDock,#audioDock:not([hidden]){
+ position:absolute;z-index:3;left:10.2vw;bottom:calc(var(--dock) + 15px);
+ display:flex;align-items:center;border-radius:32px;padding:2px;
+ background:var(--paper);color:var(--green);box-shadow:0 5px 26px #16362d20;
+ background:color-mix(in srgb,var(--paper) 90%,transparent);backdrop-filter:blur(14px);
+ border:1px solid var(--line)
+}
+.readingDock button,#audioDock button{min-height:44px;min-width:44px;gap:7px;padding:0 12px;color:inherit;border-radius:26px;font-size:.9rem}
+.readingDock button:first-child{padding-left:14px}
+.readingDock::after{content:"";height:22px;width:1px;background:var(--line);order:1}
+.readingDock button+button{order:2}
+#app:has(#audioDock:not([hidden])) .readingDock,main:has(#audioDock:not([hidden])) .readingDock{display:none}
+#audioDock span{font-variant-numeric:tabular-nums;min-width:48px;text-align:center}
+.readingDock svg,#audioDock svg,.readBar svg{width:20px;height:20px}
+.quietRead.discover :is(header,nav,.responses,.rail,.readingDock,.topic,#audioDock,#discoveryHint,.verse .kind){visibility:hidden;pointer-events:none}
+.discover .topic span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.discover .topic svg{flex:none}
+.verse h1{text-wrap:balance}
+.knowledge .verse p{max-width:38ch;text-wrap:pretty;line-height:1.55}
+.knowledge .kind{letter-spacing:.09em}
+.readBar span{min-width:0;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+.readBar button{flex:none}
+.readPage h2{text-wrap:balance}
+.prose p{text-wrap:pretty}
+.smallStep,.seedTask{display:grid;gap:.4em;margin:1em 0;padding:4px 0 4px 16px;border-left:3px solid var(--accent);line-height:1.55;color:var(--ink)}
+.smallStep{font-size:var(--reader-size)}
+.smallStep b,.seedTask b{font:700 1rem var(--title);color:var(--green)}
+.seedTile{border:1px solid var(--line);border-radius:22px;padding:20px;margin:6px 0 16px;background:radial-gradient(ellipse at 100% 0,#f2bc5229,transparent 52%),linear-gradient(140deg,var(--tint),var(--paper))}
+.seedTile small{display:flex;align-items:center;gap:7px;color:var(--accent)}
+.seedTile h3{font:normal 1.75rem/1.25 var(--display);margin:20px 0 0;color:var(--green);text-wrap:balance}
+.seedTile p,.seedTask,.recall p{line-height:1.6}
+.seedTile .wide{margin-bottom:0}
+.learnGrid,.chooserTop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 24px}
+.learnGrid button,.chooserTop button{padding:12px 10px;border-radius:16px;gap:6px}
+.learnGrid button{flex-direction:column;align-items:flex-start;text-align:left;background:var(--tint);padding:15px;line-height:1.3}
+.learnGrid button small{font-size:.83rem}
+.listenSelect{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:65px;border-top:1px solid var(--line)}
+.listenSelect select{font:inherit;border-radius:14px;background:var(--tint);border:1px solid var(--line);color:var(--green);padding:8px 12px;min-height:44px;width:56%}
+#listenError{display:block;margin:14px 0}
+#sheet.reader[open]:has(#shareView){height:min(88dvh,760px)}
+#shareView{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;overflow:auto;align-items:center;gap:12px;padding:16px;background:var(--bg)}
+#shareView canvas{display:block;flex:none;width:min(100%,50dvh);height:auto;aspect-ratio:4/5;border-radius:14px;box-shadow:0 10px 25px #18302c12}
+#shareView .row{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%}
+#shareView h3{margin:0}
+#shareView a{display:grid;place-items:center;border-radius:26px;min-height:48px;color:var(--accent);text-decoration:none}
+#shareView .row a,#shareView .pill{flex:1}
+#shareView [hidden]{display:none}
+@media(max-width:960px){
+ .readingDock,#audioDock:not([hidden]){left:5vw;bottom:calc(87px + env(safe-area-inset-bottom))}
+ .discover .topic{max-width:39vw}
+ .knowledge .verse p{margin-inline:auto}
+ .readBar{gap:3px}
+}
+@media(max-width:380px),(max-height:675px){
+ .seedTile{padding:14px}
+ .chooserTop button,.learnGrid button{padding:10px 8px;font-size:.9rem}
+ .knowledge .verse h1{font-size:1.6rem}
+ .knowledge .verse p{font-size:1rem;line-height:1.45}
+ .readBar span{font-size:.75rem}
+ .readingDock,#audioDock:not([hidden]){bottom:calc(79px + env(safe-area-inset-bottom))}
+}
+@media(max-height:520px) and (orientation:landscape){
+ .readingDock,#audioDock:not([hidden]){right:3vw;left:auto}
+}

@@ -330,7 +330,7 @@ test('readings and questions, unique pages and mood-specific themes',()=>{
  const {evaluate}=run()
  assert.ok(evaluate(`Object.keys(modes).filter(key=>key!=='tales').every(mode=>Array.from({length:31},(_,i)=>[-1,0,1,2,3,4,5].every(m=>{
     feedMode=mode;feeling=mode==='all'?m:-1;const ids=suggestPage(pageSize())
-    return ids.length>1&&new Set(ids).size===ids.length&&ids.every(id=>feedCards.has(id)&&['essay','saying','excerpt','poem','write','story','folk'].includes(feedCards.get(id).kind))&&
+    return ids.length>1&&new Set(ids).size===ids.length&&ids.every(id=>feedCards.has(id)&&['essay','saying','excerpt','poem','write','story','folk','knowledge'].includes(feedCards.get(id).kind))&&
       (mode!=='all'||m<0||ids.every(id=>(wisdomIndex.get(id)?.mood??feedCards.get(id).mood??feedCards.get(id).n)===m))
   })).every(Boolean))`))
 })
@@ -669,4 +669,53 @@ test('mail is account only, does not leak through search, and cannot open before
   assert.match(nodes.sheet.innerHTML,/my future letter/)
   assert.ok(evaluate("!isCalendarDate('2026-02-29')&&isCalendarDate('2028-02-29')"))
   assert.equal(evaluate("logout();d.letters.length"),0)
+})
+test('daily editions have 8 verified topics, safe fields and no repeats',async()=>{
+  const {ctx,evaluate}=run(false)
+  assert.equal(evaluate('new Set(shelves.knowledge.map(id=>feedCards.get(id).topic)).size'),8)
+  assert.equal(evaluate('builtInDaily.every(validReadingCard)'),true)
+  assert.equal(evaluate('addEdition(builtInDaily,true)'),0)
+  assert.equal(evaluate('dailySeed().id===dailySeed().id'),true)
+  evaluate("var addition={...builtInDaily[0],title:'Một điều mới',id:'daily-20261229-01',date:'2026-12-29'}")
+  for(const value of ["{score:84}","{body:'<img onerror>'}","{url:'javascript:alert(1)'}","{date:'2026-02-29'}","{topic:'constructor'}"])
+    assert.equal(evaluate(`validReadingCard({...addition,...${value}})`),false)
+  ctx.AbortController=AbortController
+  evaluate("window.fetch=async(url,options)=>({ok:options.credentials==='omit'&&options.referrerPolicy==='no-referrer',text:async()=>JSON.stringify([addition])})")
+  await evaluate('refreshEdition()')
+  assert.equal(evaluate('discovery.fresh.has(addition.id)&&catalogIds.includes(addition.id)&&!dailyFailed'),true)
+  evaluate('window.fetch=async()=>({ok:true,text:async()=>"bad data"})')
+  await evaluate('refreshEdition(true)')
+  assert.equal(evaluate('dailyFailed&&JSON.parse(storage[dailyKey]).rows[0].id===addition.id'),true)
+})
+test('saved reading is reviewed at days 1, 7, 30 and can be removed',()=>{
+  const {evaluate}=run()
+  evaluate("var item=shelves.knowledge[0];keepMoment(item,'kept');d.reviews[0].saved='2026-12-27'")
+  assert.equal(evaluate("dueReviews('2026-12-27').length"),0)
+  for(const day of ['2026-12-28','2027-01-03','2027-01-26']){
+    assert.equal(evaluate(`dueReviews('${day}').length`),1)
+    evaluate(`finishReview(item,'${day}')`)
+    assert.equal(evaluate(`dueReviews('${day}').length`),0)
+  }
+  assert.equal(evaluate('d.reviews.length'),0)
+  evaluate("keepMoment(item,'kept');keepMoment(item,'kept');keepMoment(item,'kept')")
+  assert.equal(evaluate('d.reviews.length'),0)
+})
+test('reading interests affect scoring, only public cards are shared or narrated',()=>{
+  const {evaluate}=run()
+  evaluate("var card=dailySeed();d.interests=[card.topic];d.notes=['private canary']")
+  assert.equal(evaluate('topicWeights()(card.id)'),6)
+  assert.equal(evaluate("shareCopy('private canary')"),undefined)
+  assert.equal(evaluate("JSON.stringify(shareCopy(card.id)).includes('private canary')||publicText(card).includes('private canary')"),false)
+  assert.equal(evaluate("speechParts(publicText(card)).every(text=>text.length<=155)"),true)
+  assert.match(evaluate("startListening();el('listenError').textContent"),/chưa hỗ trợ/)
+})
+test('mobile installation assets are valid PNGs with matching sizes',()=>{
+  const manifest=JSON.parse(fs.readFileSync('dist/manifest.webmanifest'))
+  for(const n of [192,512]){
+    const file=manifest.icons.find(x=>x.sizes===n+'x'+n)
+    const bytes=fs.readFileSync('dist/'+file.src)
+    assert.equal(bytes.toString('ascii',1,4),'PNG')
+    assert.equal(bytes.readUInt32BE(16),n)
+    assert.equal(bytes.readUInt32BE(20),n)
+  }
 })

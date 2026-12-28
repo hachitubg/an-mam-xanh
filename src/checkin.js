@@ -16,6 +16,7 @@ function moodIcon(i){
   return `<svg aria-hidden=true viewBox="0 0 38 38"><circle cx="19" cy="19" r="18" fill="${bg}"/><path d="${eyes}${mouth}" fill="none" stroke="${ink}" stroke-width="2.2" stroke-linecap="round"/></svg>`
 }
 function openWelcome(html){
+  stopListening()
   const w=el('welcome')
   w.innerHTML=html
   if(!w.open)w.showModal()

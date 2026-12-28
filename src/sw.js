@@ -1,5 +1,5 @@
 const key='an-mam-xanh-VERSION'
-const assets=['./','./index.html','./icon.svg','./manifest.webmanifest']
+const assets=['./','./index.html','./icon.svg','./icon192.png','./icon512.png','./manifest.webmanifest']
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(key).then(cache=>cache.addAll(assets)).then(()=>self.skipWaiting()))
 })
@@ -10,7 +10,10 @@ self.addEventListener('activate',event=>{
 })
 self.addEventListener('fetch',event=>{
   const request=event.request
-  if(request.method!=='GET'||!assets.some(a=>new URL(a,self.registration.scope).href===request.url))return
+  if(request.method!=='GET')return
+  const url=new URL(request.url)
+  if(request.mode==='navigate')url.search=''
+  if(!assets.some(a=>new URL(a,self.registration.scope).href===url.href))return
   event.respondWith((async()=>{
     const cache=await caches.open(key)
     if(request.mode==='navigate'){
@@ -19,6 +22,6 @@ self.addEventListener('fetch',event=>{
         if(response.ok)return response
       }catch{}
     }
-    return await cache.match(request)||fetch(request)
+    return await cache.match(url.href)||fetch(request)
   })())
 })

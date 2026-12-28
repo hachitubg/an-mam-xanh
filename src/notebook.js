@@ -47,8 +47,8 @@ function journalRows(){
     return d[view.section].map(id=>{
       const c=feedCards.get(id)
       const title=c?.title||'Bài chưa có trên máy'
-      const label=c?.label||'Kiểm tra Kho mở'
-      const meta=[label,title,c?.author,c?.body,c?.book,c?.work,wisdomIndex.get(id)?.author,c?.parts?.join(' ')].filter(Boolean).join(' ')
+      const label=c?.label||(isDailyKey(id)?'Chạm để tải lại bài':'Kiểm tra Kho mở')
+      const meta=[label,title,c?.author,c?.body,c?.source,c?.story,c?.book,c?.work,wisdomIndex.get(id)?.author,c?.parts?.join(' ')].filter(Boolean).join(' ')
       return {id,title,label,meta,kind:c?.kind||'missing',missing:!c}
     }).filter(r=>(!view.kind||view.kind===r.kind)&&(!q||norm(r.meta).includes(q)))
   }
@@ -76,7 +76,7 @@ function notePreview(e){
 }
 function savedPreview(e){
   const key=journalView().section
-  return `<div class=bookMark><button class="bookRow savedCard"  onclick="${e.missing?'openMenu()':`readBookmark('${e.id}')`}">
+  return `<div class=bookMark><button class="bookRow savedCard"  onclick="${e.missing?(isDailyKey(e.id)?'refreshEdition(true)':'openMenu()'):`readBookmark('${e.id}')`}">
     <span class=entryMeta>${esc(e.label)}</span><strong>${esc(e.title)}</strong></button>
     <button class=removeMark aria-label="${key==='kept'?'Bỏ lưu':'Bỏ yêu thích'} · ${esc(e.title)}" onclick="if(confirm('Bỏ bài này khỏi danh sách?'))keepMoment('${e.id}','${key}')">${ic(key==='kept'?6:12,true)}</button></div>`
 }

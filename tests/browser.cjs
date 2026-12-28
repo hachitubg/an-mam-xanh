@@ -164,6 +164,39 @@ window.addEventListener('error',e=>report.error=e.message+' at '+e.lineno)
   d.kept=[]
   resetBookFilters('notes')
   fit('notebook')
+  {
+    startTrail('knowledge')
+    const root=el('stream')
+    const tapTwice=()=>{for(let n=0;n<2;n++)root.dispatchEvent(new PointerEvent('pointerup',{isPrimary:true}))}
+    tapTwice()
+    check(document.body.classList.contains('quietRead'),'clean reading view')
+    tapTwice()
+    check(!document.body.classList.contains('quietRead'),'restore controls')
+    todaySheet()
+    check(el('sheet').querySelector('.seedTask')&&el('sheet').scrollWidth<=innerWidth,'daily action')
+    chooseTopics()
+    check(el('sheet').querySelectorAll('.learnGrid button').length===8,'daily subjects')
+    closeSheet()
+    for(const item of root.children){
+      const bbox=item.querySelector('.responses').getBoundingClientRect()
+      check(bbox.bottom-item.getBoundingClientRect().top<document.querySelector('.readingDock').getBoundingClientRect().top,'daily controls overlap')
+    }
+    enterMoment(trail[0]);shareCard(trail[0])
+    check(el('shareView').querySelector('a[download]').href.startsWith('data:image/png'),'PNG download')
+    hideShare();closeSheet()
+    const stashed=['speechSynthesis','SpeechSynthesisUtterance'].map(k=>Object.getOwnPropertyDescriptor(window,k))
+    let spoken=''
+    Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{getVoices:()=>[{lang:'vi-VN'}],speak:u=>spoken=u.text,cancel(){}}})
+    Object.defineProperty(window,'SpeechSynthesisUtterance',{configurable:true,value:class{constructor(s){this.text=s}}})
+    listenPanel();el('listenSound').value='0';startListening()
+    check(spoken&&listening&&listening.id===trail[0]&&!el('audioDock').hidden,'listen feed')
+    toggleListening();check(listening.paused,'pause audio')
+    toggleListening();nextListening();check(listening.id===trail[1],'advance audio')
+    stopListening()
+    check(el('audioDock').hidden,'stop audio')
+    ;['speechSynthesis','SpeechSynthesisUtterance'].forEach((k,i)=>{if(stashed[i])Object.defineProperty(window,k,stashed[i]);else delete window[k]})
+    resetSuggestions();go(4)
+  }
   // Chromium virtual time advances past native PBKDF2 work. Exercise the
   // dialog here and the same submit flow with real Web Crypto in app.test.cjs.
   const nativeDigest=pinDigest
@@ -468,15 +501,21 @@ window.addEventListener('error',e=>report.error=e.message+' at '+e.lineno)
   await restoreBackup(file)
   check(d.notes.length===2&&document.querySelector('.note').textContent.includes('<b>'),'journal restore')
   check(d.planted[1].length===1&&d.highlights.length&&d.mark.includes(1),'garden and book restore')
+  // Use the real iframe readiness signal, including on slow mobile machines.
+  const breathReady=()=>new Promise((resolve,reject)=>{
+    if(panel.contentWindow.breathDuration)return resolve()
+    const timeout=setTimeout(()=>reject(Error('breath frame timeout')),5000)
+    panel.addEventListener('load',()=>{clearTimeout(timeout);resolve()},{once:true})
+  })
   go(0);enterMoment('mini')
-  await new Promise(resolve=>setTimeout(resolve,650))
+  await breathReady()
   check(panel.contentWindow.breathDuration()===30,'short breath')
   panel.contentWindow.eval('home()')
   panel.contentWindow.document.querySelector('header button').click()
   await new Promise(resolve=>setTimeout(resolve,200))
   check(!panel&&d.done.length===1,'interrupted short breath')
   go(2);play(0,2,1)
-  await new Promise(resolve=>setTimeout(resolve,1500))
+  await breathReady()
   const f=panel.contentWindow
   check(f.eval('active'),'breath session did not start')
   for(let k=0;k<6;k++){
@@ -502,7 +541,7 @@ window.addEventListener('error',e=>report.error=e.message+' at '+e.lineno)
   await new Promise(resolve=>setTimeout(resolve,200))
   check(!panel&&el('results'),'return to practices')
   play(1,2)
-  await new Promise(resolve=>setTimeout(resolve,700))
+  await breathReady()
   check(panel.contentWindow.eval('!active&&seconds===300&&mode===0'),'guided setup')
   const doc=panel.contentDocument
   const art=doc.getElementById('art').getBoundingClientRect()

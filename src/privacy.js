@@ -81,6 +81,7 @@ function refreshDeferred(){
 window.addEventListener('online',()=>{if(!account)bootstrapAccount();else watchAccount(account)})
 window.addEventListener('offline',()=>{if(account){account.offline=true;updateSync()}})
 function sheet(title,html){
+  stopListening()
   const modal=el('sheet')
   modal.classList.remove?.('reader')
   modal.innerHTML=`<div class="row sheetTop"><h2 id=sheetTitle>${title}</h2><button class=round aria-label="Đóng" onclick="closeSheet()">×</button></div>${html}`

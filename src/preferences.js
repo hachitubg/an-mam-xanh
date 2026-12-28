@@ -58,7 +58,7 @@ function cardTheme(id){
 }
 // Theme and genre both matter. A cap stops any one subject from taking over.
 function preferenceScores(){
-  const genres=new Map(),topics=new Map()
+  const genres=new Map(),topics=new Map(),favourite=topicWeights()
   for(const [id,v] of discovery.votes){
     const c=feedCards.get(id)
     if(!c)continue
@@ -67,11 +67,12 @@ function preferenceScores(){
     if(topic!==undefined)topics.set(topic,(topics.get(topic)||0)+v)
   }
   const cap=n=>Math.max(-3,Math.min(3,n||0))
-  return id=>cap(genres.get(feedCards.get(id).kind))*5+cap(topics.get(cardTheme(id)))*3
+  return id=>favourite(id)+cap(genres.get(feedCards.get(id).kind))*5+cap(topics.get(cardTheme(id)))*3
     -(discovery.votes.get(id)===-1?36:0)
 }
 function activePool(mode=feedMode,m=feeling){
   if(openNames[mode])return openPools[mode]
+  if(Object.hasOwn(libraryTopics,mode))return topicIds(mode)
   if(mode!=='all')return shelves[mode]
   return m<0?catalogIds:catalogIds.filter(id=>cardTheme(id)===m)
 }
@@ -161,6 +162,7 @@ function trimTrail(root){
 }
 function clearDiscovery(){
   if(!confirm('Xóa phản hồi và lịch sử gợi ý trên trình duyệt này? Các bài đã lưu trong Sổ tay vẫn được giữ.'))return
+  d.interests=[];save()
   discovery={votes:new Map(),recent:[],fresh:new Set(),day:dayKey(),dayChanged:false}
   storeDiscovery()
   startTrail(feedMode,feeling)
@@ -176,7 +178,7 @@ function voteButtons(id){
 // Returning from the app switcher is a new visit to the feed. Leave
 // readers, private screens, saved items and practice sessions untouched.
 function resumeFeed(){
-  if(document.visibilityState!=='visible'||tab!==0||session||panel||bookmarkTrail||
+  if(listening||document.visibilityState!=='visible'||tab!==0||session||panel||bookmarkTrail||
      !el('stream')||document.querySelector('dialog[open]')||activePool().length<2)return
   startTrail(feedMode,feeling)
 }

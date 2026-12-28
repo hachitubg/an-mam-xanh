@@ -1,13 +1,13 @@
 // Public Firebase Web app identifiers are injected at build time. No server keys.
 const firebaseConfig=__FIREBASE_WEB__
 let account=null, firebaseClient=null, loginIntent=null, loginBusy=false
-const accountFields=['letters','notes','pinned','done','days','read','planted','mark','highlights','goal','budget','events','feelings','hearts','kept']
+const accountFields=['reviews','letters','notes','pinned','done','days','read','planted','mark','highlights','goal','budget','events','feelings','hearts','kept']
 function privateData(state){
   return JSON.stringify(Object.fromEntries(accountFields.map(k=>[k,state[k]])))
 }
 function settings(state){
   const {size,c,y,still,voice,bell,dark}=state
-  return {lightMode:state.lightMode,noBreak:state.noBreak,size,c,y,still,voice,bell,dark,ambience:state.ambience,volume:state.volume,rate:state.rate,sky:state.sky}
+  return {interests:state.interests,lightMode:state.lightMode,noBreak:state.noBreak,size,c,y,still,voice,bell,dark,ambience:state.ambience,volume:state.volume,rate:state.rate,sky:state.sky}
 }
 function guestState(){
   return Object.assign(loadState(null),settings(loadState(storage.anPreferences)))

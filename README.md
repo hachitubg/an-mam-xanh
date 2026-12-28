@@ -1,4 +1,4 @@
-# An · Mầm Xanh 2.9
+# An · Mầm Xanh 3.5
 
 [Mở An](https://an-mam-xanh.t-h-ch-1372.chatgpt.site/) · [Triển khai, quản trị và sao lưu](DEPLOYMENT.md)
 
@@ -7,6 +7,15 @@ Mở An để đọc vài dòng, lấy lại sự tập trung hoặc ghi lại �
 - **Khám phá** mở ngay khi vào An. Chạm **Dành cho bạn** để chọn chủ đề hoặc thể loại. Vuốt lên để đổi bài. Trong bài, **Aa** chỉnh cỡ chữ, **×** trở về thẻ hiện tại và **Tiếp tục khám phá** chuyển sang thẻ kế tiếp. An chỉ gợi ý viết hoặc thở khi có liên quan đến nội dung.
 - **Thiền** có bài thở 30 giây và 45 bài thực hành có hướng dẫn, do An biên soạn dựa trên các chủ đề trong *Search Inside Yourself* của Chade-Meng Tan. Có thể tìm theo tên, chủ đề hoặc thời lượng. Giọng đọc tiếng Việt tùy thiết bị.
 - **Sổ tay** dành cho nhật ký và các bài đã lưu. Trong Khám phá, chạm dấu trang để lưu cả bài. Để lưu vài dòng vào nhật ký, chọn văn bản trong bài rồi nhấn **Lưu đoạn**. An kèm tên bài và tác giả nếu có.
+
+## Điểm mới từ 3.0 đến 3.5
+
+- **Hôm nay** giới thiệu một ý tưởng và một việc nhỏ để thử. Chọn **Khám phá 8 chủ đề** để xem nguồn và các bài mới. Kho công khai ở [an-daily](https://github.com/hachitubg/an-mam-xanh/tree/an-daily) độc lập với dữ liệu tài khoản.
+- **Sở thích đọc** điều chỉnh xác suất xuất hiện của từng chủ đề. Những bài mới lưu được gợi ôn trong **Hôm nay** sau 1, 7 và 30 ngày. Bỏ lưu sẽ dừng gợi ôn.
+- **Chạm hai lần** vào nền Khám phá để ẩn hoặc hiện nút. Vuốt lên vẫn chuyển bài ngẫu nhiên.
+- **Tai nghe** mở chế độ đọc liên tục 5, 10 hoặc 15 phút, có tốc độ và âm nền. Máy cần có giọng Việt. Chuyển ứng dụng hoặc khóa màn hình sẽ tạm dừng đọc. Thời gian hẹn tắt vẫn chạy.
+- **Chia sẻ ảnh** trong bài tạo thiệp PNG từ nội dung công khai. Bạn có thể tải ảnh hoặc dùng trình chia sẻ của máy. Nội dung sổ tay không được đưa vào giọng đọc Khám phá hoặc thiệp.
+- **Dành cho bạn → Cài An trên điện thoại** có hướng dẫn cài và trạng thái lưu ngoại tuyến. Đăng nhập, đồng bộ và nhận bài mới cần mạng.
 
 ## Điểm mới từ 2.6 đến 2.9
 

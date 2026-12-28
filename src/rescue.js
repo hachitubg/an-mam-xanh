@@ -25,7 +25,7 @@ function resetBreak(){
 }
 resetBreak()
 function observingFeed(){
-  return !d.noBreak&&tab===0&&!document.hidden&&!session&&!panel&&!bookmarkTrail&&
+  return !d.noBreak&&!listening&&tab===0&&!document.hidden&&!session&&!panel&&!bookmarkTrail&&
     !!el('stream')?.isConnected&&!document.querySelector('dialog[open]')
 }
 function countCard(id){
