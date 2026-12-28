@@ -4,7 +4,7 @@
 
 Địa chỉ chia sẻ với bạn bè là **https://an-mam-xanh.t-h-ch-1372.chatgpt.site/**
 
-Bản đối chiếu ngày **28/12/2026** · An **2.4** · ChatGPT Sites **v15** · Truy cập công khai · Firebase **Spark**.
+Bản đối chiếu ngày **28/12/2026** · An **2.5** · ChatGPT Sites **v16** · Truy cập công khai · Firebase **Spark**.
 
 Khách có thể đọc sách và thiền ngay. An yêu cầu đăng nhập Google khi mở Sổ tay, đánh dấu bài hoặc lưu tiến độ cá nhân. Chia sẻ đường dẫn website không chia sẻ phiên đăng nhập hay nhật ký.
 
@@ -31,12 +31,14 @@ Khách có thể đọc sách và thiền ngay. An yêu cầu đăng nhập Goog
 - **Firebase Authentication** xác thực Google và cấp một UID cho mỗi tài khoản. **Cloud Firestore Standard** lưu dữ liệu cá nhân trong cơ sở dữ liệu `(default)`, vùng `asia-southeast1` (Singapore). Ứng dụng gọi Firebase trực tiếp từ trình duyệt.
 - **Trình duyệt** lưu cỡ chữ, giao diện sáng tối, âm thanh, vị trí đọc và tùy chọn lời hỏi thăm. [Service worker](src/sw.js) lưu bản sao các tệp tĩnh để đọc và tập ngoại tuyến sau lần tải thành công. Đăng nhập và đồng bộ cần mạng.
 
-### Mốc đối chiếu khi cần tìm lại bản 2.4
+### Mốc đối chiếu khi cần tìm lại bản 2.5
 
 | Thành phần | Định danh |
 | --- | --- |
 | Dự án ChatGPT Sites | `appgprj_6b29db27fec88191b324d19f2977c78e` |
-| Bản phát hành Sites | v15 · `0ecfed2320bf4935efb2de1328f0976ac85e1563` |
+| Bản phát hành Sites | v16 · `c7c26319d879c70f37f17e848edc54071f1f6b33` |
+| Mã ứng dụng 2.5 | [580395d](https://github.com/hachitubg/an-mam-xanh/commit/580395dc2a3a224882e51c4af36f490cba426dfc) · Đạt 53 kiểm thử Node. Đã chạy riêng bộ kiểm thử giao diện trong Chrome trên ba màn hình mô phỏng 320×640, 390×844 và 430×932 với tài khoản thử. |
+| Bản 2.4 trước đó | v15 · `0ecfed2320bf4935efb2de1328f0976ac85e1563` |
 | Mã ứng dụng 2.4 | [d851063](https://github.com/hachitubg/an-mam-xanh/commit/d85106381bf76cf68b03d375b6baee63df22ff02) · Đạt 49 kiểm thử Node. Chạy riêng bộ kiểm thử giao diện trên Chrome với ba màn hình mô phỏng 320×640, 390×844 và 430×932. |
 | Bản 2.3 trước đó | v14 · `5370d44b5321f944f832577b7c64c2ffab732109` |
 | Mã ứng dụng 2.3 | [56afc13](https://github.com/hachitubg/an-mam-xanh/commit/56afc13390f914c12b05202cd56274b1f86e7309) · Đạt 49 kiểm thử Node. Bộ kiểm thử giao diện chạy riêng trong Chrome xem trước tại 320×640, 390×844 và 430×932, dùng sự kiện chạm mô phỏng và tài khoản thử. |
@@ -80,13 +82,19 @@ Mở **Khám phá → Dành cho bạn → Kho mở** để xem số mục và gi
 - [src/guide.js](src/guide.js) ghép từng bước với một minh họa theo mã bài. Thêm bước cần cập nhật cả `cueMap` và tiêu đề tương ứng. [src/guide.css](src/guide.css) quản lý chuyển động, tạm dừng và chế độ tĩnh. `src/covers.webp.b64` là một bộ sáu tranh tạo cho An, nhúng khi dựng. Không cần tải ảnh hay dùng API tạo hình khi chạy.
 - Các thay đổi trong bản này giữ nguyên Firebase, quy tắc Firestore và định dạng sao lưu.
 
-### Kiểm tra giao diện An 2.4 sau phát hành
+### Sổ tay từ An 2.5
+
+- [src/notebook.js](src/notebook.js) giữ định dạng ghi chú cũ và bổ sung `pinned`, danh sách vị trí ghi chú đã ghim trong dữ liệu riêng của tài khoản và tệp sao lưu. Tệp cũ không có trường này vẫn mở được. Việc ghim không cần đổi quy tắc Firestore. Cập nhật ứng dụng trên các thiết bị trước khi chỉnh sửa vì phiên bản cũ có thể làm mất trạng thái ghim khi đồng bộ.
+- Tìm kiếm và lọc ngay trong trình duyệt. Bản nháp giữ trong bộ nhớ của thẻ hiện tại, có thể mất khi trình duyệt đóng hoặc tải lại thẻ. Tìm kiếm, bộ lọc và bản nháp không ghi vào Firestore hay tệp sao lưu.
+- Khi mở ghi chú đang sửa, An giữ một bản đối chiếu trong phiên. Nếu đã nhận dữ liệu mới làm thay đổi vị trí hoặc nội dung, An đề nghị lưu thành ghi chú khác. Nếu máy chủ từ chối do xung đột phiên bản, hãy xử lý theo hướng dẫn đồng bộ bên dưới.
+
+### Kiểm tra giao diện An 2.5 sau phát hành
 
 1. Tải lại trang khi có mạng. Nếu còn giao diện cũ, lưu bản nháp trước khi đóng thẻ và mở lại. Không cần xóa dữ liệu trang.
 2. Mở **Khám phá → Dành cho bạn → Chuyện thật**. Kiểm tra cách chia đoạn, đổi cỡ chữ bằng **Aa**, chạm **×** để ở lại bài. Mở lại và chọn **Tiếp tục khám phá** để sang đúng một bài kế tiếp.
 3. Trong **Thơ Việt**, thử lưu cả bài bằng dấu trang. Chọn vài dòng trong bài và nhấn **Lưu đoạn**. Kiểm tra cả bài ở **Sổ tay → Đã lưu** và phần đã chọn trong nhật ký. Đoạn người dùng chọn lưu vào nhật ký được đồng bộ cùng ghi chú.
 4. Vào **Thiền → Thở 30 giây**, thử tạm dừng và quay lại. Thử **Tập trung → Xem trước 6 bước**, chọn bước 5, bắt đầu rồi dừng và tiếp tục. Thử cả chế độ giảm chuyển động. Dùng **Tìm thêm bài tập** để lọc theo thời lượng. Bật âm thanh bằng nút sóng âm nếu muốn. Giọng đọc phụ thuộc vào thiết bị.
-5. Kiểm tra **Sổ tay → Hoạt động thiền** và **Tài khoản và sao lưu**. Không dùng nhật ký thật trong kiểm thử.
+5. Dùng tài khoản thử để viết nháp, chuyển sang Thiền, quay lại viết tiếp, lưu, ghim, sửa và tìm không dấu. Thử lọc Nhật ký theo tháng và cảm xúc, mở bài trong Đã lưu rồi quay lại bộ lọc cũ. Kiểm tra **Sổ tay → Hoạt động thiền** và **Tài khoản và sao lưu**. Không dùng nhật ký thật trong kiểm thử.
 6. Chọn **Dành cho bạn → Câu hỏi**. Kiểm tra khách có thể vuốt tiếp. Dùng tài khoản thử để chọn **Viết vài dòng**, lưu câu trả lời, kiểm tra vị trí đọc được giữ nguyên và nhật ký có cả câu hỏi lẫn câu trả lời. Các câu hỏi nằm trong `src/feed.js`. Giữ nguyên thứ tự mã `q0` đến `q23` để dấu trang cũ luôn đúng.
 
 7. Kiểm tra khi vào ứng dụng và mỗi lần vuốt lên đều gặp bài ngẫu nhiên, vuốt xuống đọc lại bài trước. Chọn một chủ đề, chuyển sang ứng dụng khác rồi quay lại. Kiểm tra bài đã đổi và chủ đề vẫn giữ nguyên. Trên điện thoại, màn hình đọc không có nút **Vuốt lên** hay **Ngẫu nhiên**. Bấm thích, đổi sang ít hiển thị và bấm lại để hủy. Kiểm tra bài hiện tại, bộ lọc và dấu trang vẫn đúng.
