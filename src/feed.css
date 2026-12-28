@@ -28,10 +28,6 @@ nav .on svg{fill:#70ac8275}
 .land,.skyGlow{position:absolute;inset:0;pointer-events:none;z-index:-2}
 .land{background:var(--lake) center center / cover no-repeat;transition:filter 1s}
 .skyGlow{z-index:-1;background:radial-gradient(ellipse 50% 69% at 22% 47%,#fff4e4bf 5%,#fff4e470 54%,transparent 86%);transition:background .5s}
-[data-palette="1"] .land{filter:hue-rotate(-18deg) saturate(.86)}
-[data-palette="2"] .land{filter:hue-rotate(22deg) saturate(.81)}
-[data-palette="3"] .land{filter:sepia(.22) saturate(.84)}
-[data-palette="4"] .land{filter:hue-rotate(-32deg) saturate(.69)}
 .dark.discover{background:#102822}
 .dark .land{filter:brightness(.65) saturate(.67)}
 .dark .skyGlow{background:linear-gradient(90deg,#122f2bf5,#122d29d9 32%,#18363126 73%)}

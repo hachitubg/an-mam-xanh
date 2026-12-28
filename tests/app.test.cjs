@@ -753,3 +753,40 @@ test('editing the mood preserves the date of practice, reflection and original e
   assert.equal(evaluate("d.notes[0]"),'07:01 28/12/2026\nThả lỏng\n\nHít vào')
   assert.equal(evaluate("d.feelings[0].date==='2026-12-28'&&d.feelings[0].after===1&&d.feelings[0].before===0"),true)
 })
+test('village route keeps a picture for 3 cards, restores history and deals complete sets',()=>{
+  const {evaluate}=run(false)
+  const list=Array.from(evaluate(`Array.from({length:180},(_,i)=>{if(i)travelPictures(1);return currentPainting()})`))
+  for(let i=0;i<180;i+=3){
+    assert.equal(new Set(list.slice(i,i+3)).size,1)
+    if(i)assert.notEqual(list[i-1],list[i])
+    if(i%36===0)assert.equal(new Set(list.slice(i,i+36)).size,12)
+  }
+  for(let i=178;i>=140;i--)assert.equal(evaluate('travelPictures(-1);currentPainting()'),list[i])
+  for(let i=141;i<180;i++)assert.equal(evaluate('travelPictures(1);currentPainting()'),list[i])
+})
+test('picture choice stays on the device and malformed preferences are ignored',()=>{
+  const {evaluate}=run()
+  assert.ok(evaluate("['',null,'3.2','12','-1',undefined,'__proto__'].every(s=>pictureIndex(s)===-1)"))
+  const chosen=evaluate('currentPainting()')
+  assert.equal(evaluate('setPicturePin(true);travelPictures(24);villageRoute=null;currentPainting()'),chosen)
+  assert.doesNotMatch(evaluate('privateData(d)+backupText()'),/anVillage|villageRoute/)
+  assert.equal(evaluate('setPicturePin(false);travelPictures(2);currentPainting()'),chosen)
+  assert.notEqual(evaluate('travelPictures(1);currentPainting()'),chosen)
+  assert.equal(evaluate('rememberPainting(currentPainting());villageRoute=null;currentPainting()!==Number(storage.anVillageLast)'),true)
+})
+test('all village images are delivered as distinct WebP files and embedded only in standalone',()=>{
+  const html=fs.readFileSync('dist/index.html','utf8'),sw=fs.readFileSync('dist/sw.js','utf8')
+  const matches=JSON.parse(html.match(/const villageImages=(\[.*?\])/)[1])
+  assert.equal(matches.length,12)
+  const copies=new Set()
+  for(const path of matches){
+    const data=fs.readFileSync('dist/'+path)
+    assert.equal(data.toString('ascii',8,12),'WEBP')
+    assert.ok(data.length>7000)
+    assert.ok(sw.includes(path))
+    copies.add(data.toString('base64'))
+  }
+  const {evaluate}=run(false)
+  assert.equal(copies.size,12)
+  assert.ok(Array.from(evaluate('villageImages')).every(uri=>copies.has(uri.split(',')[1])))
+})

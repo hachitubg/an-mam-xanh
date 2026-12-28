@@ -113,6 +113,7 @@ function moreMoments(){
   if(place<trail.length-1){stepFeed(1);return}
   const next=nextPage()
   if(!next.length||next[0]===trail.at(-1))return startTrail()
+  travelPictures(trail.length-place)
   place=trail.length
   trail.push(...next)
   trimTrail()
@@ -158,7 +159,7 @@ function feedEntry(id,i){
 }
 function homePage(){
   if(!trail.length)trail=nextPage()
-  return `<div class=land aria-hidden=true></div>
+  return `${villageMarkup()}
   <div class=skyGlow aria-hidden=true></div>${daylightArt()}
   ${readingDock()}<button class=topic onclick="feedChooser()"><span>${themes[feeling]||modes[feedMode]||openNames[feedMode]||libraryTopics[feedMode]}</span> ${ic(7)}</button>
   <div class=stream id=stream aria-label="Khoảnh khắc của An">${trail.map(feedEntry).join('')}</div>
@@ -168,6 +169,7 @@ function homePage(){
 function mountTrail(){
   const root=el('stream')
   if(!root?.isConnected)return
+  rememberPainting(currentPainting())
   setupReadingGestures(root)
   let lastOpenCheck=0
   const align=()=>{root.scrollTop=root.children[place].offsetTop}
@@ -177,7 +179,9 @@ function mountTrail(){
     if(!root.isConnected||root!==el('stream'))return
     let i=0
     for(const child of root.children)if(child.offsetTop<=root.scrollTop+root.clientHeight*.5)i++;else break
+    const prior=place
     place=Math.max(0,i-1)
+    if(travelPictures(place-prior))displayPainting()
     if(listening&&listening.id!==trail[place])listenToCard()
     if(place>0)bookmarkTrail=false
     if(!bookmarkTrail){seenMoment(trail[place]);countCard(trail[place])}
@@ -199,7 +203,6 @@ function mountTrail(){
     const arrows=app.querySelectorAll('.rail button')
     arrows[0].disabled=place===0;arrows[1].disabled=false
     app.querySelectorAll('.dots i').forEach((dot,j)=>dot.classList.toggle('now',j===place%5))
-    app.dataset.palette=place%5
   }
   root.onscroll=update;update()
 }

@@ -52,8 +52,7 @@ function continueReading(){
   if(place===trail.length-1)moreMoments()
   else{
     const root=el('stream')
-    place++
-    root.scrollTo({top:root.children[place].offsetTop,behavior:'instant'})
+    root.scrollTo({top:root.children[place+1].offsetTop,behavior:'instant'})
     root.onscroll()
   }
   el('stream')?.children[place]?.querySelector('.begin')?.focus({preventScroll:true})

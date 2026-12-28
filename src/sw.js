@@ -1,7 +1,15 @@
 const key='an-mam-xanh-VERSION'
 const assets=['./','./index.html','./icon.svg','./icon192.png','./icon512.png','./manifest.webmanifest']
+const art=__ART_PATHS__
 self.addEventListener('install',event=>{
-  event.waitUntil(caches.open(key).then(cache=>cache.addAll(assets)).then(()=>self.skipWaiting()))
+  event.waitUntil(caches.open(key).then(async cache=>{
+    await cache.addAll(assets)
+    // A missing picture should never block updates to the app itself.
+    for(const path of art){
+      const prior=await caches.match(path)
+      try{if(prior)await cache.put(path,prior);else await cache.add(path)}catch{}
+    }
+  }).then(()=>self.skipWaiting()))
 })
 self.addEventListener('activate',event=>{
   event.waitUntil(caches.keys()
@@ -13,7 +21,7 @@ self.addEventListener('fetch',event=>{
   if(request.method!=='GET')return
   const url=new URL(request.url)
   if(request.mode==='navigate')url.search=''
-  if(!assets.some(a=>new URL(a,self.registration.scope).href===url.href))return
+  if(![...assets,...art].some(a=>new URL(a,self.registration.scope).href===url.href))return
   event.respondWith((async()=>{
     const cache=await caches.open(key)
     if(request.mode==='navigate'){

@@ -24,7 +24,9 @@ function daylightArt(){
   </div>`
 }
 function lightSettings(){
-  sheet('Không gian',`<p class=muted>${d.lightMode<0?'Theo giờ trên máy · '+lightNames[lightPhase()]:'Bạn đang dùng nền '+lightNames[d.lightMode].toLowerCase()}.</p>
+  sheet('Không gian',`<button class="wide outline pictureShelf" onclick="villageShelf()">
+      <img src="${villageImages[currentPainting()]}" alt=""><span><b>Miền ký ức</b><small>${villageRoute.locked?'Nền cố định':'Đổi sau mỗi 3 bài'} · ${villageArt.length} tranh</small></span>${ic(7)}</button>
+    <h3>Ánh sáng</h3><p class=muted>${d.lightMode<0?'Theo giờ trên máy · '+lightNames[lightPhase()]:'Ánh sáng '+lightNames[d.lightMode].toLowerCase()}.</p>
     <div class=lights>${['Theo giờ',...lightNames].map((name,i)=>`<button class=outline aria-pressed="${d.lightMode===i-1}" onclick="setLight(${i-1})"><i class="tone t${i}"></i>${name}</button>`).join('')}</div>
     <label><input type=checkbox ${d.still?'checked':''} onchange="d.still=this.checked;document.body.classList.toggle('still',d.still);save()"> Giảm chuyển động</label>
     <label><input type=checkbox ${d.noBreak?'':'checked'} onchange="d.noBreak=!this.checked;resetBreak();save()"> Nhắc nghỉ sau 10 bài hoặc 5 phút</label>

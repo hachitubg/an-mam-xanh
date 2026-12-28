@@ -1,11 +1,11 @@
 /* Natural light follows the clock without touching scroll position. */
-.discover main{--haze:#f9f3df;--top:#ffd69e;--light:sepia(.08)}
-.discover main[data-light="1"]{--haze:#f4f8e9;--top:#c7e6dd;--light:hue-rotate(14deg) saturate(1.08)}
-.discover main[data-light="2"]{--haze:#fff0da;--top:#edb6a8;--light:hue-rotate(-21deg) saturate(1.2)}
-.discover main[data-light="3"]{--haze:#162f36;--top:#244d58;--light:hue-rotate(84deg) saturate(.7) brightness(.53)}
-.discover main[data-light="4"]{--haze:#121e35;--top:#23325c;--light:hue-rotate(143deg) saturate(.65) brightness(.43)}
+.discover main{--haze:#f9f3df;--top:#ffd69e}
+.discover main[data-light="1"]{--haze:#f4f8e9;--top:#c7e6dd}
+.discover main[data-light="2"]{--haze:#fff0da;--top:#edb6a8}
+.discover main[data-light="3"]{--haze:#162f36;--top:#244d58}
+.discover main[data-light="4"]{--haze:#121e35;--top:#23325c}
 .discover main[data-light]{background:var(--haze)}
-.discover main[data-light] .land{filter:var(--light);transition:filter 2s}
+.discover main[data-light] .land{transition:filter .7s}
 .discover main[data-light] .skyGlow{background:linear-gradient(105deg,var(--haze) 6%,color-mix(in srgb,var(--haze) 87%,transparent) 43%,transparent 80%),linear-gradient(var(--top),transparent 35%)}
 .weather{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 .weather i{position:absolute}

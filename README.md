@@ -1,4 +1,4 @@
-# An · Mầm Xanh 3.6
+# An · Mầm Xanh 3.6.1
 
 [Mở An](https://an-mam-xanh.t-h-ch-1372.chatgpt.site/) · [Triển khai, quản trị và sao lưu](DEPLOYMENT.md)
 
@@ -7,6 +7,14 @@ Mở An để đọc vài dòng, lấy lại sự tập trung hoặc ghi lại �
 - **Khám phá** mở ngay khi vào An. Chạm **Dành cho bạn** để chọn chủ đề hoặc thể loại. Vuốt lên để đổi bài. Trong bài, **Aa** chỉnh cỡ chữ, **×** trở về thẻ hiện tại và **Tiếp tục khám phá** chuyển sang thẻ kế tiếp. An chỉ gợi ý viết hoặc thở khi có liên quan đến nội dung.
 - **Thiền** có bài thở 30 giây và 45 bài thực hành có hướng dẫn, do An biên soạn dựa trên các chủ đề trong *Search Inside Yourself* của Chade-Meng Tan. Có thể tìm theo tên, chủ đề hoặc thời lượng. Giọng đọc tiếng Việt tùy thiết bị.
 - **Sổ tay** dành cho nhật ký và các bài đã lưu. Trong Khám phá, chạm dấu trang để lưu cả bài. Để lưu vài dòng vào nhật ký, chọn văn bản trong bài rồi nhấn **Lưu đoạn**. An kèm tên bài và tác giả nếu có.
+
+## Miền ký ức · Khám phá
+
+An xáo trộn 12 bức tranh tuổi thơ làng quê Việt Nam. Cứ 3 bài, nền chuyển sang một cảnh khác. Vuốt ngược để gặp lại khung cảnh vừa qua. Chạm **Ngắm tranh** (biểu tượng bức ảnh trên màn hình nhỏ) rồi vuốt ngang để xem trọn từng bức, hoặc chọn **Bộ tranh** để xem cả bộ.
+
+Bạn có thể giữ một bức làm nền. Muốn An tự đổi cảnh như trước, mở **Ngắm tranh → Bật lại tự đổi tranh**. Tùy chọn này được lưu riêng trong trình duyệt.
+
+Bộ tranh được tạo bằng AI cho An. Nguồn ảnh ở `src/landscapes/`, tên và lời đề từ ở `src/village.js`. Khi dựng web, `build.cjs` xuất các tệp WebP có mã nội dung trong tên. Bản HTML mở riêng nhúng sẵn cả bộ.
 
 ## Điểm mới trong Sổ tay 3.6
 
