@@ -4,7 +4,7 @@
 
 Địa chỉ chia sẻ với bạn bè là **https://an-mam-xanh.t-h-ch-1372.chatgpt.site/**
 
-Bản đối chiếu ngày **28/12/2026** · An **2.9** · ChatGPT Sites **v17** · Truy cập công khai · Firebase **Spark**.
+Bản đối chiếu ngày **28/12/2026** · An **3.5** · ChatGPT Sites **v18** · Truy cập công khai · Firebase **Spark**.
 
 Khách có thể đọc sách và thiền ngay. An yêu cầu đăng nhập Google khi mở Sổ tay, đánh dấu bài hoặc lưu tiến độ cá nhân. Chia sẻ đường dẫn website không chia sẻ phiên đăng nhập hay nhật ký.
 
@@ -31,12 +31,14 @@ Khách có thể đọc sách và thiền ngay. An yêu cầu đăng nhập Goog
 - **Firebase Authentication** xác thực Google và cấp một UID cho mỗi tài khoản. **Cloud Firestore Standard** lưu dữ liệu cá nhân trong cơ sở dữ liệu `(default)`, vùng `asia-southeast1` (Singapore). Ứng dụng gọi Firebase trực tiếp từ trình duyệt.
 - **Trình duyệt** lưu cỡ chữ, giao diện sáng tối, âm thanh, vị trí đọc và tùy chọn lời hỏi thăm. [Service worker](src/sw.js) lưu bản sao các tệp tĩnh để đọc và tập ngoại tuyến sau lần tải thành công. Đăng nhập và đồng bộ cần mạng.
 
-### Mốc đối chiếu khi cần tìm lại bản 2.9
+### Mốc đối chiếu khi cần tìm lại bản 3.5
 
 | Thành phần | Định danh |
 | --- | --- |
 | Dự án ChatGPT Sites | `appgprj_6b29db27fec88191b324d19f2977c78e` |
-| Bản phát hành Sites | v17 · `6d57da0eab3fdba3546b59a3b0746b162238a9ec` |
+| Bản phát hành Sites | v18 · `68b7ecee801244f5f86fa34ef34533f7ed8cd646` |
+| Mã ứng dụng 3.0–3.5 | [933dae6](https://github.com/hachitubg/an-mam-xanh/commit/933dae693f959b578a595730e319d1e40a742453) · [Kiểm thử GitHub Actions](https://github.com/hachitubg/an-mam-xanh/actions/runs/52260260774) |
+| Bản 2.9 trước đó | v17 · `6d57da0eab3fdba3546b59a3b0746b162238a9ec` |
 | Mã ứng dụng 2.6–2.9 | [a32ff5d](https://github.com/hachitubg/an-mam-xanh/commit/a32ff5dc240e45480d89c108567ca715548cf3ac) · 58 kiểm thử Node đạt. Kiểm tra giao diện trong Chrome trên khung mô phỏng 320×640, 390×844 và 430×932 với tài khoản thử. |
 | Bản 2.5 trước đó | v16 · `c7c26319d879c70f37f17e848edc54071f1f6b33` |
 | Mã ứng dụng 2.5 | [580395d](https://github.com/hachitubg/an-mam-xanh/commit/580395dc2a3a224882e51c4af36f490cba426dfc) · Đạt 53 kiểm thử Node. Đã chạy riêng bộ kiểm thử giao diện trong Chrome trên ba màn hình mô phỏng 320×640, 390×844 và 430×932 với tài khoản thử. |
@@ -59,6 +61,17 @@ Mã GitHub và mã Sites thuộc hai kho khác nhau. Trước An 2.0, bản ổn
 An lưu ghi chú, lịch sử tập, ngày tập và bài đã lưu theo UID. An 2.0 giữ các trường dữ liệu về cây, chương đã đọc và tô sáng cũ để tương thích với bản sao lưu. Cấu hình Firebase và quy tắc truy cập giữ nguyên. Sau khi đăng nhập, hoàn tất buổi tập sẽ cập nhật tiến độ. Cảm xúc và phần viết trong bài chỉ được đưa vào Sổ tay khi người dùng chọn lưu.
 
 **Trước khi đổi thiết bị**, chờ dòng **Đã đồng bộ**. Đăng nhập cùng tài khoản Google trên thiết bị mới. An theo dõi thay đổi phiên bản hồ sơ trên Firestore và tải dữ liệu mới khi có mạng. Chỉ nội dung đã lưu mới đồng bộ. Bản nháp đang gõ nằm trong trang. Tránh sửa cùng lúc trên hai thiết bị.
+
+### Bài hằng ngày từ An 3.0
+
+- **Khám phá → Hôm nay → Khám phá 8 chủ đề** hiển thị số bài và ngày của bài mới nhất. **Kiểm tra bài mới** tải lại ngay. Trong luồng vuốt, các bài này được xếp chung với bài tuyển chọn. Kho mở Wikiquote và Wikisource vẫn riêng.
+- Trong ChatGPT, tìm lịch **An · Chọn bài mới mỗi sáng** gắn với website. Lịch chạy lúc **05 giờ 15 theo giờ Việt Nam**. Mã lịch là `Automation_f5d925f5cc448191bfa092a87e55c17c`. Muốn tạm dừng, đổi giờ hay sửa yêu cầu, chỉnh lịch hiện có để tránh chạy trùng. Lượt đầu dự kiến ngày 29/12/2026. Lịch dùng hạn mức ChatGPT sẵn có và quyền ghi GitHub. Không cấu hình khóa API trả phí.
+- [Quy trình biên tập](https://github.com/hachitubg/an-mam-xanh/blob/an-daily/DAILY.md) yêu cầu kiểm tra nguồn gốc, tự viết tiếng Việt, loại trùng và chấm tối thiểu 85/100. Đây là điểm do tác vụ tự đánh giá. Mỗi lượt chọn tối đa 5 bài, có thể không đăng nếu thiếu bài tốt. Người quản trị nên kiểm tra lại nguồn và giọng văn định kỳ.
+- Tác vụ chỉ nối bài vào [src/daily.json trên nhánh an-daily](https://github.com/hachitubg/an-mam-xanh/blob/an-daily/src/daily.json). [Lịch sử cập nhật](https://github.com/hachitubg/an-mam-xanh/commits/an-daily/src/daily.json) là nơi kiểm tra và phục hồi khi có lỗi. Nhánh này tách khỏi mã website, không merge vào main. Không đưa thông tin riêng vào tệp. Giữ nguyên ID vì dấu trang dùng ID. Khi sắp đến 2.000 bài hoặc 3.500.000 ký tự cần chia kho trước khi tiếp tục.
+- [Mã tải dữ liệu](src/daily.js) kiểm tra khi mở trang, mở Hôm nay, trở lại trang hoặc có mạng. Sau lần tải tốt, An bỏ qua những lần tự kiểm tra tiếp trong cùng khung giờ Việt Nam (trước 6 giờ, từ 6 giờ đến trước 12 giờ, từ 12 giờ trở đi). GitHub có thể lưu đệm vài phút. Máy lưu bản công khai trong `anPublicEditions1`. Lỗi mạng hoặc dữ liệu không hợp lệ sẽ giữ kho hiện tại. Bản dựng chứa sẵn 8 bài. Các bài đã nạp giữ nguyên trong phiên, cần tải lại trang sau khi sửa kho.
+- Lựa chọn chủ đề lưu trên trình duyệt. Mốc ôn 1, 7, 30 ngày của dấu trang mới nằm trong hồ sơ tài khoản cùng Sổ tay. Đây là gợi ý trong Hôm nay. An không gửi thông báo đẩy.
+- Trình duyệt tạo ảnh PNG ngay trên máy. Chế độ nghe dùng giọng Việt do thiết bị cung cấp, có thể cần mạng và tạm dừng khi khóa máy. Hai tính năng chỉ lấy nội dung công khai của bài đọc.
+- Ngày 28/12/2026 đã kiểm tra 62 bài kiểm thử Node cùng Chrome mô phỏng 320 × 640, 390 × 844 và 430 × 932. Giọng đọc được mô phỏng trong kiểm thử. Trên bản công khai, đã xác nhận bộ nhớ ngoại tuyến có dữ liệu và bài thứ 9 xuất hiện sau khi cập nhật riêng kho bài. Chưa thử trên điện thoại vật lý.
 
 ### Kho mở từ An 1.7
 
@@ -168,7 +181,7 @@ Bước cuối cần Google Chrome. Có thể đặt biến `CHROME` trỏ tới
 ### Đưa bản dựng lên đúng website
 
 1. Trong ChatGPT Sites, mở dự án đã ghi ở mục 2. Ghi lại phiên bản đang chạy để có thể quay lại. Giữ nguyên tên miền và quyền truy cập công khai.
-2. Trong kho nguồn của Sites, giữ `.openai/hosting.json` trỏ tới thư mục tĩnh `dist`. Cập nhật cùng lúc bốn tệp từ bản dựng vừa kiểm thử gồm `index.html`, `sw.js`, `icon.svg` và `manifest.webmanifest`. Tệp `An.html` dùng để mở riêng, không phải trang chủ của website.
+2. Trong kho nguồn của Sites, giữ `.openai/hosting.json` trỏ tới thư mục tĩnh `dist`. Cập nhật cùng lúc sáu tệp từ bản dựng vừa kiểm thử gồm `index.html`, `sw.js`, `icon.svg`, `icon192.png`, `icon512.png` và `manifest.webmanifest`. Tệp `An.html` dùng để mở riêng, không phải trang chủ của website.
 3. Nếu sửa quyền truy cập, kiểm thử [firestore.rules](firestore.rules) rồi cập nhật riêng ở **Firestore → Rules**. Nếu đổi tên miền, thêm tên miền mới tại **Authentication → Settings → Authorized domains** và kiểm tra đăng nhập trước khi chuyển người dùng.
 4. Lưu phiên bản mới trong Sites, phát hành và kiểm tra trạng thái thành công cùng URL trả về. Không cần tạo một website Firebase Hosting thứ hai.
 5. Mở website trên điện thoại. Thử đọc và thiền khi chưa đăng nhập, kiểm tra Sổ tay và thao tác lưu yêu cầu Google. Dùng tài khoản thử để lưu một ghi chú mẫu, đợi đồng bộ rồi đăng nhập lại trên thiết bị khác. Kiểm tra tài khoản thử thứ hai không thấy ghi chú đó.
