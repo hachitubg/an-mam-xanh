@@ -4,7 +4,7 @@
 
 Địa chỉ chia sẻ với bạn bè là **https://an-mam-xanh.t-h-ch-1372.chatgpt.site/**
 
-Bản đối chiếu ngày **28/12/2026** · An **3.6.2** · ChatGPT Sites **v21** · Truy cập công khai · Firebase **Spark**.
+Bản đối chiếu ngày **28/12/2026** · An **3.6.3** · ChatGPT Sites **v22** · Truy cập công khai · Firebase **Spark**.
 
 Khách có thể đọc sách và thiền ngay. An yêu cầu đăng nhập Google khi mở Sổ tay, đánh dấu bài hoặc lưu tiến độ cá nhân. Chia sẻ đường dẫn website không chia sẻ phiên đăng nhập hay nhật ký.
 
@@ -31,12 +31,14 @@ Khách có thể đọc sách và thiền ngay. An yêu cầu đăng nhập Goog
 - **Firebase Authentication** xác thực Google và cấp một UID cho mỗi tài khoản. **Cloud Firestore Standard** lưu dữ liệu cá nhân trong cơ sở dữ liệu `(default)`, vùng `asia-southeast1` (Singapore). Ứng dụng gọi Firebase trực tiếp từ trình duyệt.
 - **Trình duyệt** lưu cỡ chữ, giao diện sáng tối, âm thanh, vị trí đọc và tùy chọn lời hỏi thăm. [Service worker](src/sw.js) lưu bản sao các tệp tĩnh để đọc và tập ngoại tuyến sau lần tải thành công. Đăng nhập và đồng bộ cần mạng.
 
-### Mốc đối chiếu khi cần tìm lại bản 3.6.2
+### Mốc đối chiếu khi cần tìm lại bản 3.6.3
 
 | Thành phần | Định danh |
 | --- | --- |
 | Dự án ChatGPT Sites | `appgprj_6b29db27fec88191b324d19f2977c78e` |
-| Bản phát hành Sites | v21 · `e99249068bf3718c8081e7306a344a8fb784b954` |
+| Bản phát hành Sites | v22 · `672654397b71f3eda1c916902c71f165ea9e3eca` |
+| Mã ứng dụng 3.6.3 | [04e3551](https://github.com/hachitubg/an-mam-xanh/commit/04e3551bfb580d22e95e6c4e577b57d384a93394) · [Kiểm thử GitHub Actions](https://github.com/hachitubg/an-mam-xanh/actions/runs/52310383458) |
+| Bản 3.6.2 trước đó | v21 · `e99249068bf3718c8081e7306a344a8fb784b954` |
 | Mã ứng dụng 3.6.2 | [75f7c61](https://github.com/hachitubg/an-mam-xanh/commit/75f7c61d07fd03a23e53817523a5a39f6b28b09a) · [Kiểm thử GitHub Actions](https://github.com/hachitubg/an-mam-xanh/actions/runs/52275130199) |
 | Bản 3.6.1 trước đó | v20 · `bc9f0f60d5dc51c6adbddc6ef9a930e42daa2a35` |
 | Mã ứng dụng 3.6.1 | [2759c3a](https://github.com/hachitubg/an-mam-xanh/commit/2759c3a838e3e27dbb335b39b327f3d1ae9f04bd) · [Kiểm thử GitHub Actions](https://github.com/hachitubg/an-mam-xanh/actions/runs/52268398680) |
@@ -108,6 +110,12 @@ Mở **Khám phá → Dành cho bạn → Kho mở** để xem số mục và gi
 - [src/notebook.js](src/notebook.js) giữ định dạng ghi chú cũ và bổ sung `pinned`, danh sách vị trí ghi chú đã ghim trong dữ liệu riêng của tài khoản và tệp sao lưu. Tệp cũ không có trường này vẫn mở được. Việc ghim không cần đổi quy tắc Firestore. Cập nhật ứng dụng trên các thiết bị trước khi chỉnh sửa vì phiên bản cũ có thể làm mất trạng thái ghim khi đồng bộ.
 - Tìm kiếm và lọc ngay trong trình duyệt. Bản nháp giữ trong bộ nhớ của thẻ hiện tại, có thể mất khi trình duyệt đóng hoặc tải lại thẻ. Tìm kiếm, bộ lọc và bản nháp không ghi vào Firestore hay tệp sao lưu.
 - Khi mở ghi chú đang sửa, An giữ một bản đối chiếu trong phiên. Nếu đã nhận dữ liệu mới làm thay đổi vị trí hoặc nội dung, An đề nghị lưu thành ghi chú khác. Nếu máy chủ từ chối do xung đột phiên bản, hãy xử lý theo hướng dẫn đồng bộ bên dưới.
+
+### Phông chữ tiếng Việt 3.6.3
+
+Bản dựng nhúng Noto Serif Regular từ `src/noto-serif-vi.woff.b64` dưới tên `AnSerif` vào cả trang chính và bản mở ngoại tuyến. Phông chứa chữ tiếng Việt dựng sẵn và các dấu tổ hợp. Giấy phép SIL OFL 1.1 nằm trong `src/shell.html`. Trang đọc và thiệp chia sẻ cùng dùng biến `--prose`.
+
+Khi thay phông, chạy kiểm thử trên hai khung PC 1366 × 768 và 1871 × 1071 cùng ba khung điện thoại. Đối chiếu câu “Trong chuyện vừa rồi, điều gì khiến bạn thấy mình chưa được hiểu?” và dòng “Thử bắt đầu bằng…” trên nền sáng và tối. Dấu phải nằm đúng trên nguyên âm.
 
 ### Miền ký ức 3.6.2
 
