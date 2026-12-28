@@ -28,7 +28,7 @@ Trong Nhật ký, chạm vào thẻ như **#gia_đình** để xem các trang li
 - **Hôm nay** giới thiệu một ý tưởng và một việc nhỏ để thử. Chọn **Khám phá 8 chủ đề** để xem nguồn và các bài mới. Kho công khai ở [an-daily](https://github.com/hachitubg/an-mam-xanh/tree/an-daily) độc lập với dữ liệu tài khoản.
 - **Sở thích đọc** điều chỉnh xác suất xuất hiện của từng chủ đề. Những bài mới lưu được gợi ôn trong **Hôm nay** sau 1, 7 và 30 ngày. Bỏ lưu sẽ dừng gợi ôn.
 - **Chạm hai lần** vào nền Khám phá để ẩn hoặc hiện nút. Vuốt lên vẫn chuyển bài ngẫu nhiên.
-- **Tai nghe** mở chế độ đọc liên tục 5, 10 hoặc 15 phút, có tốc độ và âm nền. Máy cần có giọng Việt. Chuyển ứng dụng hoặc khóa màn hình sẽ tạm dừng đọc. Thời gian hẹn tắt vẫn chạy.
+- **Nghe cùng An** mở chế độ đọc liên tục 5, 10 hoặc 15 phút, có tốc độ và âm nền. Máy cần có giọng Việt. Chuyển ứng dụng hoặc khóa màn hình sẽ tạm dừng đọc. Thời gian hẹn tắt vẫn chạy.
 - **Chia sẻ ảnh** trong bài tạo thiệp PNG từ nội dung công khai. Bạn có thể tải ảnh hoặc dùng trình chia sẻ của máy. Nội dung sổ tay không được đưa vào giọng đọc Khám phá hoặc thiệp.
 - **Dành cho bạn → Cài An trên điện thoại** có hướng dẫn cài và trạng thái lưu ngoại tuyến. Đăng nhập, đồng bộ và nhận bài mới cần mạng.
 

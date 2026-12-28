@@ -4,7 +4,7 @@
 
 Địa chỉ chia sẻ với bạn bè là **https://an-mam-xanh.t-h-ch-1372.chatgpt.site/**
 
-Bản đối chiếu ngày **28/12/2026** · An **3.6.1** · ChatGPT Sites **v20** · Truy cập công khai · Firebase **Spark**.
+Bản đối chiếu ngày **28/12/2026** · An **3.6.2** · ChatGPT Sites **v21** · Truy cập công khai · Firebase **Spark**.
 
 Khách có thể đọc sách và thiền ngay. An yêu cầu đăng nhập Google khi mở Sổ tay, đánh dấu bài hoặc lưu tiến độ cá nhân. Chia sẻ đường dẫn website không chia sẻ phiên đăng nhập hay nhật ký.
 
@@ -31,12 +31,14 @@ Khách có thể đọc sách và thiền ngay. An yêu cầu đăng nhập Goog
 - **Firebase Authentication** xác thực Google và cấp một UID cho mỗi tài khoản. **Cloud Firestore Standard** lưu dữ liệu cá nhân trong cơ sở dữ liệu `(default)`, vùng `asia-southeast1` (Singapore). Ứng dụng gọi Firebase trực tiếp từ trình duyệt.
 - **Trình duyệt** lưu cỡ chữ, giao diện sáng tối, âm thanh, vị trí đọc và tùy chọn lời hỏi thăm. [Service worker](src/sw.js) lưu bản sao các tệp tĩnh để đọc và tập ngoại tuyến sau lần tải thành công. Đăng nhập và đồng bộ cần mạng.
 
-### Mốc đối chiếu khi cần tìm lại bản 3.6.1
+### Mốc đối chiếu khi cần tìm lại bản 3.6.2
 
 | Thành phần | Định danh |
 | --- | --- |
 | Dự án ChatGPT Sites | `appgprj_6b29db27fec88191b324d19f2977c78e` |
-| Bản phát hành Sites | v20 · `bc9f0f60d5dc51c6adbddc6ef9a930e42daa2a35` |
+| Bản phát hành Sites | v21 · `e99249068bf3718c8081e7306a344a8fb784b954` |
+| Mã ứng dụng 3.6.2 | [75f7c61](https://github.com/hachitubg/an-mam-xanh/commit/75f7c61d07fd03a23e53817523a5a39f6b28b09a) · [Kiểm thử GitHub Actions](https://github.com/hachitubg/an-mam-xanh/actions/runs/52275130199) |
+| Bản 3.6.1 trước đó | v20 · `bc9f0f60d5dc51c6adbddc6ef9a930e42daa2a35` |
 | Mã ứng dụng 3.6.1 | [2759c3a](https://github.com/hachitubg/an-mam-xanh/commit/2759c3a838e3e27dbb335b39b327f3d1ae9f04bd) · [Kiểm thử GitHub Actions](https://github.com/hachitubg/an-mam-xanh/actions/runs/52268398680) |
 | Bản 3.6 trước đó | v19 · `3feb64342d8c9ea1b61c8e934667c8dbfa2c1a0b` |
 | Mã ứng dụng 3.6 | [635b08d](https://github.com/hachitubg/an-mam-xanh/commit/635b08dcb4cbcbf14729d00cc6c19ab24b571315) · [Kiểm thử GitHub Actions](https://github.com/hachitubg/an-mam-xanh/actions/runs/52264676583) |
@@ -68,7 +70,7 @@ An lưu ghi chú, lịch sử tập, ngày tập và bài đã lưu theo UID. An
 
 ### Bài hằng ngày từ An 3.0
 
-- **Khám phá → Hôm nay → Khám phá 8 chủ đề** hiển thị số bài và ngày của bài mới nhất. **Kiểm tra bài mới** tải lại ngay. Trong luồng vuốt, các bài này được xếp chung với bài tuyển chọn. Kho mở Wikiquote và Wikisource vẫn riêng.
+- **Khám phá → logo An → Hôm nay → Khám phá 8 chủ đề** hiển thị số bài và ngày của bài mới nhất. **Kiểm tra bài mới** tải lại ngay. Trong luồng vuốt, các bài này được xếp chung với bài tuyển chọn. Kho mở Wikiquote và Wikisource vẫn riêng.
 - Trong ChatGPT, tìm lịch **An · Chọn bài mới mỗi sáng** gắn với website. Lịch chạy lúc **05 giờ 15 theo giờ Việt Nam**. Mã lịch là `Automation_f5d925f5cc448191bfa092a87e55c17c`. Muốn tạm dừng, đổi giờ hay sửa yêu cầu, chỉnh lịch hiện có để tránh chạy trùng. Lượt đầu dự kiến ngày 29/12/2026. Lịch dùng hạn mức ChatGPT sẵn có và quyền ghi GitHub. Không cấu hình khóa API trả phí.
 - [Quy trình biên tập](https://github.com/hachitubg/an-mam-xanh/blob/an-daily/DAILY.md) yêu cầu kiểm tra nguồn gốc, tự viết tiếng Việt, loại trùng và chấm tối thiểu 85/100. Đây là điểm do tác vụ tự đánh giá. Mỗi lượt chọn tối đa 5 bài, có thể không đăng nếu thiếu bài tốt. Người quản trị nên kiểm tra lại nguồn và giọng văn định kỳ.
 - Tác vụ chỉ nối bài vào [src/daily.json trên nhánh an-daily](https://github.com/hachitubg/an-mam-xanh/blob/an-daily/src/daily.json). [Lịch sử cập nhật](https://github.com/hachitubg/an-mam-xanh/commits/an-daily/src/daily.json) là nơi kiểm tra và phục hồi khi có lỗi. Nhánh này tách khỏi mã website, không merge vào main. Không đưa thông tin riêng vào tệp. Giữ nguyên ID vì dấu trang dùng ID. Khi sắp đến 2.000 bài hoặc 3.500.000 ký tự cần chia kho trước khi tiếp tục.
@@ -107,9 +109,9 @@ Mở **Khám phá → Dành cho bạn → Kho mở** để xem số mục và gi
 - Tìm kiếm và lọc ngay trong trình duyệt. Bản nháp giữ trong bộ nhớ của thẻ hiện tại, có thể mất khi trình duyệt đóng hoặc tải lại thẻ. Tìm kiếm, bộ lọc và bản nháp không ghi vào Firestore hay tệp sao lưu.
 - Khi mở ghi chú đang sửa, An giữ một bản đối chiếu trong phiên. Nếu đã nhận dữ liệu mới làm thay đổi vị trí hoặc nội dung, An đề nghị lưu thành ghi chú khác. Nếu máy chủ từ chối do xung đột phiên bản, hãy xử lý theo hướng dẫn đồng bộ bên dưới.
 
-### Miền ký ức 3.6.1
+### Miền ký ức 3.6.2
 
-Trong **Khám phá**, vuốt tới bài thứ tư để kiểm tra chuyển cảnh, sau đó vuốt ngược để xem lại tranh trước. Mở **Ngắm tranh → Bộ tranh** để kiểm tra 12 hình. Nếu nền đứng yên, kiểm tra tùy chọn **Tự đổi tranh sau mỗi 3 bài**.
+Trong **Khám phá**, vuốt tới bài thứ tư để kiểm tra chuyển cảnh, sau đó vuốt ngược để xem lại tranh trước. Chạm vào hình nền rồi chọn **Bộ tranh** để kiểm tra 25 hình. Chạm hai lần để ẩn hoặc hiện các nút. Chạm logo An để mở **Hôm nay**. Mục **Nghe cùng An** nằm trong **Không gian**. Nếu nền đứng yên, kiểm tra tùy chọn **Tự đổi tranh sau mỗi 3 bài**.
 
 Trình duyệt chỉ lưu lựa chọn cố định và mã bức tranh vừa xem trong `anVillagePin` và `anVillageLast`. Hai tùy chọn này không đồng bộ qua Firebase. Bộ nhớ đệm của ứng dụng giữ bản sao các tranh tải được để xem khi mất mạng. Khi thay tranh, dựng lại ứng dụng để cập nhật tên tệp và bộ nhớ đệm.
 
@@ -198,7 +200,7 @@ Bước cuối cần Google Chrome. Có thể đặt biến `CHROME` trỏ tới
 ### Đưa bản dựng lên đúng website
 
 1. Trong ChatGPT Sites, mở dự án đã ghi ở mục 2. Ghi lại phiên bản đang chạy để có thể quay lại. Giữ nguyên tên miền và quyền truy cập công khai.
-2. Trong kho nguồn của Sites, giữ `.openai/hosting.json` trỏ tới thư mục tĩnh `dist`. Cập nhật cùng lúc 18 tệp từ bản dựng vừa kiểm thử gồm `index.html`, `sw.js`, `icon.svg`, `icon192.png`, `icon512.png`, `manifest.webmanifest` và 12 tranh `que-*.webp` trong `dist/`. Tệp `An.html` dùng để mở riêng, không phải trang chủ của website.
+2. Trong kho nguồn của Sites, giữ `.openai/hosting.json` trỏ tới thư mục tĩnh `dist`. Cập nhật cùng lúc 31 tệp từ bản dựng vừa kiểm thử gồm `index.html`, `sw.js`, `icon.svg`, `icon192.png`, `icon512.png`, `manifest.webmanifest` và 25 tranh `que-*.webp` trong `dist/`. Tệp `An.html` dùng để mở riêng, không phải trang chủ của website.
 3. Nếu sửa quyền truy cập, kiểm thử [firestore.rules](firestore.rules) rồi cập nhật riêng ở **Firestore → Rules**. Nếu đổi tên miền, thêm tên miền mới tại **Authentication → Settings → Authorized domains** và kiểm tra đăng nhập trước khi chuyển người dùng.
 4. Lưu phiên bản mới trong Sites, phát hành và kiểm tra trạng thái thành công cùng URL trả về. Không cần tạo một website Firebase Hosting thứ hai.
 5. Mở website trên điện thoại. Thử đọc và thiền khi chưa đăng nhập, kiểm tra Sổ tay và thao tác lưu yêu cầu Google. Dùng tài khoản thử để lưu một ghi chú mẫu, đợi đồng bộ rồi đăng nhập lại trên thiết bị khác. Kiểm tra tài khoản thử thứ hai không thấy ghi chú đó.
