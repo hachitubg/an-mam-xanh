@@ -17,7 +17,7 @@ function extraState(o){
     ambience:option(o?.ambience,3),volume:Number.isInteger(o?.volume)&&o.volume>=0&&o.volume<=100?o.volume:35,
     rate:[.72,.85,1].includes(o?.rate)?o.rate:.85,sky:option(o?.sky,3),
     goal:option(o?.goal,goals.length-1),budget:[3,5,10,15].includes(o?.budget)?o.budget:5,
-    events:Array.isArray(o?.events)?o.events.filter(e=>validDay(e?.date)&&Number.isInteger(e.id)&&practices[e.id]&&Number.isInteger(e.seconds)&&e.seconds>=0&&e.seconds<=86400).map(({date,id,seconds})=>({date,id,seconds})):[],
+    events:Array.isArray(o?.events)?o.events.filter(e=>validDay(e?.date)&&Number.isInteger(e.id)&&allSessions[e.id]&&Number.isInteger(e.seconds)&&e.seconds>=0&&e.seconds<=86400).map(({date,id,seconds})=>({date,id,seconds})):[],
     feelings:Array.isArray(o?.notes)?o.notes.flatMap((v,i)=>{
       if(typeof v!=='string')return []
       const f=o.feelings?.[i]
@@ -95,7 +95,7 @@ function moodGraph(title,labels,values){
 function letter(w){
   const common=w.before.indexOf(Math.max(...w.before))
   const start=w.days===0?'Có những tuần mình cần nghỉ. Khi bạn muốn quay lại, mình vẫn ở đây.':
-    `Tuần này bạn đã dành ${w.days} ngày để dừng lại bên mình.${w.events.length?' Lần gần nhất, bạn đã thử bài “'+practices[w.events.at(-1).id].title+'”.':''}`
+    `Tuần này bạn đã dành ${w.days} ngày để dừng lại bên mình.${w.events.length?' Lần gần nhất, bạn đã thử bài “'+allSessions[w.events.at(-1).id].title+'”.':''}`
   const prompt=w.after[2]?'Có lúc bạn thấy nặng hơn sau khi tập. Lần tới, mình có thể dừng sớm hoặc chỉ lắng nghe âm thanh quanh mình.':
     w.before[common]?`Bạn từng ghi lại cảm giác “${moods[common][0].toLowerCase()}”. Khi nhớ về lúc ấy, có điều gì bạn muốn nói với chính mình?`:
     'Có khoảnh khắc nhỏ nào trong tuần khiến bạn muốn mỉm cười khi nhớ lại?'
@@ -118,5 +118,5 @@ function weekly(offset=0){
     ${chart||'<p>Chưa có cảm xúc đã lưu trong tuần này.</p>'}
     <small>Chỉ tính cảm xúc bạn chọn lưu trong Sổ tay. An không phân tích nội dung nhật ký.</small>
     ${letter(w)}
-    <details><summary>Lịch sử trong tuần</summary>${w.events.slice().reverse().map(e=>`<p>${e.date.split('-').reverse().slice(0,2).join('/')} · ${practices[e.id].title}<small>${timeLabel(e.seconds)}</small></p>`).join('')||'<p>Chưa có buổi nào được ghi thời lượng.</p>'}</details>`)
+    <details><summary>Lịch sử trong tuần</summary>${w.events.slice().reverse().map(e=>`<p>${e.date.split('-').reverse().slice(0,2).join('/')} · ${allSessions[e.id].title}<small>${timeLabel(e.seconds)}</small></p>`).join('')||'<p>Chưa có buổi nào được ghi thời lượng.</p>'}</details>`)
 }

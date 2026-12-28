@@ -155,7 +155,7 @@ function feedEntry(id,i){
 function homePage(){
   if(!trail.length)trail=nextPage()
   return `<div class=land aria-hidden=true></div>
-  <div class=skyGlow aria-hidden=true></div>
+  <div class=skyGlow aria-hidden=true></div>${daylightArt()}
   <button class=topic onclick="feedChooser()">${themes[feeling]||modes[feedMode]||openNames[feedMode]} ${ic(7)}</button>
   <div class=stream id=stream aria-label="Khoảnh khắc của An">${trail.map(feedEntry).join('')}</div>
   <div class=rail><button class=round aria-label="Bài trước" onclick="stepFeed(-1)">${ic(8)}</button><div class=dots aria-hidden=true>${'<i></i>'.repeat(5)}</div><button class=round aria-label="Bài tiếp theo" onclick="stepFeed(1)">${ic(7)}</button></div>
@@ -174,7 +174,7 @@ function mountTrail(){
     for(const child of root.children)if(child.offsetTop<=root.scrollTop+root.clientHeight*.5)i++;else break
     place=Math.max(0,i-1)
     if(place>0)bookmarkTrail=false
-    if(!bookmarkTrail)seenMoment(trail[place])
+    if(!bookmarkTrail){seenMoment(trail[place]);countCard(trail[place])}
     if(place>0&&['words','tales'].includes(feedMode)&&Date.now()-lastOpenCheck>60000){
       lastOpenCheck=Date.now()
       checkOpen()

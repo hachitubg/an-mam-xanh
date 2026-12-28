@@ -1,6 +1,6 @@
 const breatheFile='__BREATH__'
 let panel,source,which,breathMood
-function breathe(j,from,mood,quick){if(d.ambience||d.bell)try{audioEngine()}catch{};breathMood=mood;source=from;which=j;panel=document.createElement('iframe');panel.title='Thở cùng Mầm Xanh';panel.allowFullscreen=true;panel.srcdoc=new TextDecoder().decode(Uint8Array.from(atob(breatheFile),v=>v.charCodeAt(0)));document.body.style.overflow='hidden';panel.onload=()=>{let q=panel.contentDocument;panel.contentWindow.postMessage({id:j,cues:quick?['Thả lỏng hai vai.','Cảm nhận một hơi thở tự nhiên.','Nhẹ nhàng đưa sự chú ý trở về.']:practices[j].steps},'*');if(d.still)panel.contentWindow.postMessage("reduce-motion","*");if(j===1)q.querySelector('#dur button:nth-child(2)').click();panel.contentWindow.configureSound?.(d.voice);if(j===0){q.getElementById('modes').children[1].click();if(quick)panel.contentWindow.quickBreath(quick);q.getElementById('startBtn').click()}};document.body.append(panel)}
+function breathe(j,from,mood,quick){stopNature();resetBreak();if(d.ambience||d.bell)try{audioEngine()}catch{};breathMood=mood;source=from;which=j;panel=document.createElement('iframe');panel.title='Thở cùng Mầm Xanh';panel.allowFullscreen=true;panel.srcdoc=new TextDecoder().decode(Uint8Array.from(atob(breatheFile),v=>v.charCodeAt(0)));document.body.style.overflow='hidden';panel.onload=()=>{let q=panel.contentDocument;panel.contentWindow.postMessage({id:j,cues:quick?['Thả lỏng hai vai.','Cảm nhận một hơi thở tự nhiên.','Nhẹ nhàng đưa sự chú ý trở về.']:practices[j].steps},'*');if(d.still)panel.contentWindow.postMessage("reduce-motion","*");if(j===1)q.querySelector('#dur button:nth-child(2)').click();panel.contentWindow.configureSound?.(d.voice);if(j===0){q.getElementById('modes').children[1].click();if(quick)panel.contentWindow.quickBreath(quick);q.getElementById('startBtn').click()}};document.body.append(panel)}
 window.addEventListener('message',e=>{
   if(!panel||e.source!==panel.contentWindow||!['complete','back'].includes(e.data))return
   const seconds=panel.contentWindow?.breathDuration?.()||practices[which].min*60
@@ -33,15 +33,17 @@ paths.push('M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0ZM16 8l-2.4 5.6L8 16l2
 paths.push('M4 12C4 8 6 5 10 4M4 12h6v7H4ZM14 12C14 8 16 5 20 4M14 12h6v7h-6Z')
 const tabs=[[0,14,'Khám phá'],[2,2,'Thiền'],[4,4,'Sổ tay']]
 function show(html,t=tab){
+  if(tab===0&&t!==0){stopNature();resetBreak()}
   silence();clearInterval(timer);tab=t
   document.body.classList.toggle('still',d.still)
   document.body.classList.toggle('dark',!!d.dark)
   document.body.classList.toggle('discover',t===0)
-  const theme=`<button class=round aria-label="Đổi nền" onclick="toggleTheme(this)">${ic(d.dark?13:5)}</button>`
-  const mood=`<button class=moodEntry aria-label="Hôm nay bạn thấy thế nào?" onclick="askMood()">${feeling<0?ic(16):moodIcon(feeling)}<span>Hôm nay bạn thế nào?</span></button>`
+  const theme=t===0?'<button class=round id=lightBtn onclick="lightSettings()" aria-label="Không gian"></button>':`<button class=round aria-label="Đổi nền" onclick="toggleTheme(this)">${ic(d.dark?13:5)}</button>`
+  const mood=`<button class=moodEntry aria-label="Hôm nay bạn thấy thế nào?" onclick="quickCare()">${feeling<0?ic(16):moodIcon(feeling)}<span>Hôm nay bạn thế nào?</span></button>`
   app.innerHTML=`<header><button class=brand onclick="go(0)" aria-label="An"><span>${ic(15)}</span>An</button><div>${t===0?mood:t===2?soundButton():t===4?'<button class=round aria-label="Tài khoản" onclick="showAccount()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 6 0 0 1 16 0v1"/></svg></button>':''}${theme}</div></header>`+html
   nav.innerHTML=tabs.map(([i,icon,name])=>`<button ${t===i?'aria-current="page" class=on':''} onclick="go(${i})">${ic(icon)}${name}</button>`).join('')
   scrollTo(0,0)
+  updateLight()
   if(!t)mountTrail()
 }
 function leaveNote(){
@@ -65,7 +67,7 @@ function loadState(raw){
   const days=a=>[...new Set(strings(a).filter(v=>/^\d{4}-\d{1,2}-\d{1,2}$/.test(v)))]
   const planted={}
   for(let j=1;j<6;j++)if(Array.isArray(obj?.planted?.[j]))planted[j]=days(obj.planted[j])
-  return {...extraState(obj),...Object.fromEntries(storeKeys.map(key=>[key,[...new Set(strings(obj?.[key]).filter(id=>(feedCards.has(id)||openID(id))&&id!=='pause'))]])),c:ints([obj?.c],9)[0]??0,mark:ints(obj?.mark,9),notes:strings(obj?.notes),pinned:[...new Set(ints(obj?.pinned,strings(obj?.notes).length))],done:ints(obj?.done,45),size:sizes.includes(obj?.size)?obj.size:20,read:[...new Set(ints(obj?.read,9))],days:days(obj?.days),planted,
+  return {letters:cleanLetters(obj?.letters),lightMode:Number.isInteger(obj?.lightMode)&&obj.lightMode>=0&&obj.lightMode<5?obj.lightMode:-1,noBreak:!!obj?.noBreak,...extraState(obj),...Object.fromEntries(storeKeys.map(key=>[key,[...new Set(strings(obj?.[key]).filter(id=>(feedCards.has(id)||openID(id))&&id!=='pause'))]])),c:ints([obj?.c],9)[0]??0,mark:ints(obj?.mark,9),notes:strings(obj?.notes),pinned:[...new Set(ints(obj?.pinned,strings(obj?.notes).length))],done:ints(obj?.done,allSessions.length),size:sizes.includes(obj?.size)?obj.size:20,read:[...new Set(ints(obj?.read,9))],days:days(obj?.days),planted,
   highlights:strings(obj?.highlights),y:Number.isFinite(obj?.y)?obj.y:0,dark:!!obj?.dark,still:!!obj?.still,voice:!!obj?.voice,bell:obj?.bell!==false,planDay:Math.min(days(obj?.days).length,84)}
 }
 let noticeTimer
@@ -85,7 +87,9 @@ function practiceRow(p,from=2){
 function library(){
   show(`<h1>Thiền</h1>
     <button class="cover row quickTile" onclick="breathe(0,2,-1,30)"><span class=play>${ic(9,true)}</span><span class=fill><b>Thở 30 giây</b><small>Thở tự nhiên</small></span></button>
-    <div class=heading><h2>Chọn bài tập</h2><button onclick="askMood()">Theo cảm xúc</button></div>
+    <div class=heading><h2>Thiền tương tác</h2><button onclick="quickCare()">Theo cảm xúc</button></div>
+    <div class=visualGrid>${shortScenes.slice(0,6).map(sceneCard).join('')}</div>
+    <h2>Chọn bài tập</h2>
     <div class=featured>${featured.map((id,n)=>{
       const p=practices[id]
       return `<button class="sessionCard" onclick="play(${id},2,-1,true)"><span class=coverArt style="background-position:${n%3*50}% ${n<3?0:100}%" aria-hidden=true></span>
@@ -127,7 +131,7 @@ function notebook(){
   ${oldClips()}
   <details><summary>Hoạt động thiền</summary>${recapButton()}${dayCard()}
     <button class="outline wide" onclick="plan()">Lịch tập 12 tuần</button>
-    <p>${d.done.length} buổi · ${d.days.length} ngày tập</p>${d.done.slice().reverse().map(j=>list(practices[j].title,'Tập lại','play('+j+',4)')).join('')}</details>
+    <p>${d.done.length} buổi · ${d.days.length} ngày tập</p>${d.done.slice().reverse().map(j=>list(allSessions[j].title,'Tập lại','play('+j+',4)')).join('')}</details>
   <details><summary>Tài khoản và sao lưu</summary>${statusBar()}
   <p>Đăng nhập cùng tài khoản Google để xem dữ liệu đã đồng bộ. Bản sao chứa nhật ký riêng tư.</p>
   <div class=flex><button class=chip onclick="backup()">Lưu bản sao</button><button class=chip onclick="el('file').click()">Khôi phục</button></div>
@@ -143,13 +147,14 @@ function backup(){
 }
 async function restoreBackup(file){
   if(!file||!account)return
-  if(account.draft||el('note')?.value.trim()){notify('Hãy lưu dòng bạn đang viết trước khi khôi phục.');return}
+  if(account.mailDraft||account.draft||el('note')?.value.trim()){notify('Hãy lưu dòng bạn đang viết trước khi khôi phục.');return}
   const owner=account
   try{
     const x=JSON.parse(await file.text())
     if(x.version!==1||!Array.isArray(x.an?.notes)||!Array.isArray(x.an?.done)
+      ||(x.an.letters!==undefined&&(!Array.isArray(x.an.letters)||cleanLetters(x.an.letters).length!==x.an.letters.length))
       ||x.an.notes.some(v=>typeof v!=='string')
-      ||x.an.done.some(v=>!Number.isInteger(v)||!practices[v]))throw Error()
+      ||x.an.done.some(v=>!Number.isInteger(v)||!allSessions[v]))throw Error()
     const next=loadState(JSON.stringify(x.an))
     if(account===owner&&confirm('Thay dữ liệu của '+owner.email+' trên Firebase bằng bản sao chứa '+next.notes.length+' ghi chú?')){d=next;save();notebook()}
   }catch{notify('Không đọc được bản sao An.')}

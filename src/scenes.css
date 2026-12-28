@@ -1,0 +1,65 @@
+.visualGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 20px}
+.visualCard{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;overflow:hidden;background:var(--paper);border:1px solid var(--line);border-radius:17px;text-align:left}
+.visualCard>span{display:flex;flex-direction:column;flex:1;padding:9px 11px;font-size:.98rem}
+.visualCard small{margin-top:auto;padding-top:3px;font: .8rem/1.45 system-ui;}
+svg.sceneArt,.touchArt{display:block;width:100%;height:auto;aspect-ratio:360/202;overflow:hidden}
+.liveScene .sceneArt,.touchArt{border-radius:19px}
+.sceneLabel{padding:12px 2px 8px}
+.sceneLabel small{font-family:var(--title)}
+.liveScene progress{width:100%;margin:12px 0;height:5px}
+.liveScene h2{margin:4px 0 8px}
+.liveScene p.guide{margin:0 0 13px;font-size:1.09rem;line-height:1.58}
+.letGo{display:flex;gap:7px;margin:6px 0}
+.letGo input{flex:1;min-width:0;width:0;font-size:1rem;padding:9px}
+.letGo button{flex:none;padding:8px 10px}
+.sceneArt .waterLines{animation:flowing 8s alternate ease-in-out infinite}
+.sceneArt .floatingLeaf{animation:bobbing 4s ease-in-out infinite alternate;transform-origin:170px 145px}
+.sceneArt .released{animation:floatAway 6s ease-in-out forwards;opacity:0}
+.sceneArt .pondRings ellipse{transform-origin:172px 151px;animation:calming 4.8s ease-out infinite}
+.sceneArt.pond.step0 .pondRings ellipse{animation-duration:2.6s}
+.sceneArt.pond.step2 .pondRings ellipse{opacity:0;animation-iteration-count:1}
+.sceneArt .flame{transform-origin:180px 93px;animation:flickering 2.1s infinite ease-in-out alternate}
+.sceneArt .bloom{animation:unfold 1.4s both}
+.sceneArt .lantern{animation:soften 5s infinite alternate ease-in-out}
+.sceneArt .highCloud{animation:flowing 10s infinite alternate ease-in-out}
+.sceneArt .starlight circle{animation:glimmer 4s infinite alternate}
+.liveScene .night.step1 .nightVeil{animation:moonRise 80s linear both}
+.liveScene .night.step2 .nightVeil{animation:moonSet 24s linear both}
+.refocus .flame circle{animation:soften 1.9s}
+.visualGrid .sceneArt *{animation:none}
+#layer.paused .sceneArt *{animation-play-state:paused!important}
+@keyframes flowing{from{transform:translateX(-18px)}to{transform:translateX(16px)}}
+@keyframes bobbing{to{transform:translate(8px,-3px) rotate(4deg)}}
+@keyframes floatAway{0%{opacity:1}45%{transform:translate(66px,15px) rotate(6deg);opacity:1}100%{transform:translate(250px,14px) rotate(-10deg);opacity:0}}
+@keyframes calming{from{transform:scale(.03);opacity:1}to{transform:scale(1.4);opacity:0}}
+@keyframes flickering{0%{transform:skewX(3deg) scaleY(.98)}47%{transform:skewX(-2deg) scaleY(.94)}100%{transform:skewX(-4deg) scaleY(1.04)}}
+@keyframes unfold{0%{transform:scale(.05) rotate(-18deg)}76%{transform:scale(1.1)}100%{transform:scale(1)}}
+@keyframes soften{50%{opacity:.4}}
+@keyframes moonRise{from{opacity:.19}to{opacity:.62}}
+@keyframes moonSet{from{opacity:.62}to{opacity:.88}}
+@media(max-height:710px){
+ .liveScene .sceneArt,.touchArt{aspect-ratio:360/163}
+ .liveScene p.guide{font-size:1rem;margin-bottom:7px}
+ .liveScene h2{font-size:1.2rem}
+ .liveScene progress{margin:6px 0}
+ .sceneLabel{padding-block:5px}
+ .liveScene+.actions{margin-top:10px}
+}
+.rapid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0 22px}
+.rapid button{justify-content:flex-start;text-align:left;padding:13px 10px;gap:9px}
+.rapid svg{width:34px;height:34px}
+.rapid small{font-size:.8rem}
+@media(max-width:359px){.rapid button{padding:10px 6px;font-size:.88rem;gap:6px}.rapid svg{width:28px;height:28px}}
+.memoryNav{display:flex;align-items:stretch;gap:6px;margin:12px 0 3px}
+.memoryNav button{flex:1;gap:5px;padding:5px 2px;background:var(--tint);border-radius:13px;font-size:.86rem;position:relative}
+.memoryNav svg{width:18px;height:18px}
+.memoryNav span{background:var(--warm);color:var(--paper);padding:1px 6px;border-radius:15px;font-size:.72rem;position:absolute;right:-3px;top:-7px}
+.monthTotals{display:grid;grid-template-columns:repeat(3,1fr);align-items:start;text-align:center;color:var(--sub);font-size:.86rem;padding:16px 7px;background:var(--tint);border-radius:17px;margin-top:14px;gap:6px}
+.monthTotals b{display:block;color:var(--accent);font-size:1.15rem;margin-bottom:4px}
+.mailItem{display:flex;align-items:center;border-bottom:1px solid var(--line);padding:13px 0}
+.mailItem button:first-child{flex:1;text-align:left;justify-content:flex-start}
+.mailItem button:disabled{opacity:1;color:var(--sub)}
+#sheet .mailItem small{margin:2px 0 0;font-size:.8rem}
+#sheet .datePick{display:grid;gap:5px;margin:10px 0 16px}
+.datePick input{display:block;width:100%;max-width:100%;min-height:46px;margin:0}
+@media(max-width:350px){.memoryNav button{font-size:.8rem;gap:3px}.memoryNav svg{width:15px}}

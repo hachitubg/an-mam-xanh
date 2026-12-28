@@ -1,4 +1,4 @@
-# An · Mầm Xanh 2.5
+# An · Mầm Xanh 2.9
 
 [Mở An](https://an-mam-xanh.t-h-ch-1372.chatgpt.site/) · [Triển khai, quản trị và sao lưu](DEPLOYMENT.md)
 
@@ -7,6 +7,14 @@ Mở An để đọc vài dòng, lấy lại sự tập trung hoặc ghi lại �
 - **Khám phá** mở ngay khi vào An. Chạm **Dành cho bạn** để chọn chủ đề hoặc thể loại. Vuốt lên để đổi bài. Trong bài, **Aa** chỉnh cỡ chữ, **×** trở về thẻ hiện tại và **Tiếp tục khám phá** chuyển sang thẻ kế tiếp. An chỉ gợi ý viết hoặc thở khi có liên quan đến nội dung.
 - **Thiền** có bài thở 30 giây và 45 bài thực hành có hướng dẫn, do An biên soạn dựa trên các chủ đề trong *Search Inside Yourself* của Chade-Meng Tan. Có thể tìm theo tên, chủ đề hoặc thời lượng. Giọng đọc tiếng Việt tùy thiết bị.
 - **Sổ tay** dành cho nhật ký và các bài đã lưu. Trong Khám phá, chạm dấu trang để lưu cả bài. Để lưu vài dòng vào nhật ký, chọn văn bản trong bài rồi nhấn **Lưu đoạn**. An kèm tên bài và tác giả nếu có.
+
+## Điểm mới từ 2.6 đến 2.9
+
+- **2.6 · Không gian** nằm ở biểu tượng mặt trời hoặc mặt trăng trong Khám phá. An tự đổi cảnh theo giờ trên máy vào 05h, 08h, 16h, 18h và 22h. Bạn có thể chọn một cảnh cố định, giảm chuyển động hoặc bật âm thanh thiên nhiên cho lần đọc hiện tại.
+- **2.7 · Thiền tương tác** có lá trôi, mặt hồ, ngọn nến, hoa biết ơn, đêm xuống và ngôi nhà ấm. Chạm thẻ để bắt đầu. Khi gõ lên lá hoặc viết lời biết ơn, đồng hồ tạm dừng. Chạm **Thả lá** hoặc **Cho hoa nở** để tiếp tục. Chữ ở bước này không được lưu. Hơi thở và cánh bướm vẫn có trong phần bài tập.
+- **2.8 · Theo cảm xúc** mở từ biểu tượng mặt cười trong Khám phá hoặc tại Thiền. Chọn một trong sáu cảm giác để tập ngay 30 giây đến 3 phút. Bài Nghỉ đôi vai nằm trong lựa chọn Mệt mỏi. Trên luồng Khám phá, sau 10 thẻ khác nhau hoặc 5 phút, bạn có thể nghỉ thở hoặc đọc tiếp. Tắt lời nhắc trong Không gian nếu muốn.
+- **2.9 · Sổ tay** thêm Nhìn lại tháng, Kỷ niệm và Hộp thư. Thêm thẻ như `#bình_yên` trong ghi chú rồi chọn thẻ ở Bộ lọc. Kỷ niệm đưa bạn về đúng ngày năm trước và gợi lại một bài đã lưu. Nhìn lại chỉ tổng hợp thời gian tập và thông tin bạn đã chủ động ghi.
+- **Thư gửi tương lai** được lưu trong tài khoản. Đến ngày hẹn, mở Hộp thư trên An để đọc. Ngày theo thiết bị, không gửi email hay thông báo đẩy. Đây là hẹn ngày hiển thị, người có bản sao dữ liệu vẫn đọc được nội dung. Nháp thư chỉ giữ trong bộ nhớ của thẻ trình duyệt.
 
 ## Chọn đọc và thực hành
 
@@ -22,7 +30,7 @@ Trong **Dành cho bạn**, An tránh lặp 59 bài vừa xem và ưu tiên bài 
 
 **Thiền** có sáu bài chính, từ thở tự nhiên, nhận ra xao nhãng, quét cơ thể đến xử lý cơn giận, tâm từ và thiền đi bộ. Chạm vào tranh để xem mục tiêu, mở **Xem trước** và chạm số bước để xem minh họa. Khi bắt đầu, hình và lời dẫn đổi cùng bước. Bài tự chuyển có thể tạm dừng. Bài thủ công chờ bạn bấm **Tiếp**. Khi đi bộ, xem trước ở nơi an toàn, cất điện thoại rồi mới đi.
 
-Chọn **Thở 30 giây** nếu muốn bắt đầu ngay. Chọn **Tìm thêm bài tập** để tra toàn bộ 45 bài. Thiết bị bật giảm chuyển động sẽ thấy hình tĩnh theo bước.
+Chọn **Thở 30 giây** nếu muốn bắt đầu ngay. Chọn **Tìm thêm bài tập** để tra 45 bài trong chương trình. Thiết bị bật giảm chuyển động sẽ thấy hình tĩnh theo bước.
 
 ## Câu hỏi trong Khám phá
 

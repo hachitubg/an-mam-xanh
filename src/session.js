@@ -50,6 +50,7 @@ function showLayer(){
 }
 function play(j,from,mood,preview=false){
   silence()
+  if(j>=45)return startScene(j,mood)
   if(j===1||j===0&&!preview)return breathe(j,from,mood)
   const p=practices[j]
   const manual=['pair','write','steps'].includes(p.kind)
@@ -87,6 +88,7 @@ async function awake(){
   }catch{}
 }
 function begin(){
+  resetBreak();stopNature()
   const s=session
   if(s.p.id===0){
     el('layer').close();el('layer').innerHTML='';session=null
@@ -96,6 +98,7 @@ function begin(){
   s.started=s.start;s.activeMs=0;startNature();bell();awake();stepView();tick();s.interval=setInterval(tick,250)
 }
 function stepView(){
+  if(session.p.art)return sceneStep()
   const {p,i,manual,answers}=session
   const last=i===p.steps.length-1
   el('layer').innerHTML=`<div class=row><button class=back onclick="exitSession()">${ic(8)} Rời bài</button>

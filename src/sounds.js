@@ -21,10 +21,10 @@ function stopNature(){
 function natureVolume(){
   if(nature)nature.bus.gain.setTargetAtTime(.24*Math.pow(d.volume/100,1.45),nature.ctx.currentTime,.1)
 }
-function startNature(){
-  if(nature?.kind===d.ambience)return
+function startNature(kind=d.ambience){
+  if(nature?.kind===kind)return
   stopNature()
-  const kind=d.ambience
+
   if(!kind)return
   try{
     const ctx=audioEngine(),bus=ctx.createGain(),source=ctx.createBufferSource()

@@ -1,6 +1,6 @@
 // List state and unfinished writing belong only to the signed-in session.
 function journalView(){
-  return account.journal??={section:'notes',query:'',month:'',mood:'',kind:'',oldest:false,limit:24}
+  return account.journal??={section:'notes',query:'',tag:'',month:'',mood:'',kind:'',oldest:false,limit:24}
 }
 function bookGlyph(key){
   const shape={
@@ -57,7 +57,7 @@ function journalRows(){
     const e=splitEntry(raw),feel=d.feelings[i]
     const mood=moods[feel?.before]?.[0]||'',after=afterChoices[feel?.after]||''
     return {...e,i,pin:pinned.has(i),mood,after}
-  }).filter(e=>(!view.month||e.month===view.month)&&(!view.mood||e.mood===view.mood)&&
+  }).filter(e=>(!view.tag||hashtags(e.text).includes(view.tag))&&(!view.month||e.month===view.month)&&(!view.mood||e.mood===view.mood)&&
     (!q||norm([e.text,e.stamp,e.mood,e.after].join(' ')).includes(q)))
   return rows.sort((a,b)=>Number(b.pin)-Number(a.pin)||(view.oldest?-1:1)*
     (((b.date?.getTime()??0)-(a.date?.getTime()??0))||a.i-b.i))
@@ -88,7 +88,7 @@ function readBookmark(id){
 }
 function journalResults(){
   const v=journalView(),isJournal=v.section==='notes',rows=journalRows()
-  const filters=[v.month&&v.month.split('-').reverse().join('/'),v.mood,v.kind&&bookmarkLabel(v.kind),v.oldest&&'Cũ nhất trước'].filter(Boolean)
+  const filters=[v.tag,v.month&&v.month.split('-').reverse().join('/'),v.mood,v.kind&&bookmarkLabel(v.kind),v.oldest&&'Cũ nhất trước'].filter(Boolean)
   const reset='<button class="resetBook" onclick="resetBookFilters()">Đặt lại</button>'
   const summary=filters.length||v.query?`<div class=bookSummary><span>${rows.length} kết quả${filters.length?' · '+esc(filters.join(' · ')):''}</span>${reset}</div>`:''
   if(!rows.length){
@@ -110,8 +110,9 @@ function journalResults(){
 function updateJournal(){
   if(!account||tab!==4||!el('bookRows'))return
   el('bookRows').innerHTML=journalResults()
+  if(el('rememberBar'))el('rememberBar').innerHTML=memoryNav()
   const v=journalView()
-  el('bookFilter').setAttribute('aria-pressed',!!(v.month||v.mood||v.kind||v.oldest))
+  el('bookFilter').setAttribute('aria-pressed',!!(v.tag||v.month||v.mood||v.kind||v.oldest))
   for(const k of ['notes','kept','hearts'])if(el('bookCount'+k))el('bookCount'+k).textContent=d[k].length
 }
 function resetBookFilters(section=journalView().section){
@@ -125,10 +126,12 @@ function bookmarkLabel(kind){
 function bookFilters(){
   const v=journalView()
   const select=(id,label,values,current)=>`<label class=bookChoice>${label}<select id="${id}"><option value="">Tất cả</option>${values.map(([key,name])=>`<option value="${esc(key)}" ${key===current?'selected':''}>${esc(name)}</option>`).join('')}</select></label>`
+  const tags=v.section==='notes'?[...new Set(d.notes.flatMap(hashtags))].sort():[]
   const months=[...new Set(d.notes.map(raw=>splitEntry(raw).month).filter(Boolean))].sort().reverse()
   const kinds=[...new Set(v.section==='notes'?[]:d[v.section].map(id=>feedCards.get(id)?.kind||'missing'))]
   sheet('Bộ lọc',`<div class=bookChoices>${v.section==='notes'?
     select('bookMonth','Tháng',months.map(m=>[m,m.split('-').reverse().join('/')]),v.month)+
+    (tags.length?select('bookTag','Thẻ',tags.map(t=>[t,t]),v.tag):'')+
     select('bookMood','Cảm xúc',moods.map(m=>[m[0],m[0]]),v.mood)+
     `<label><input type=checkbox id=bookOrder ${v.oldest?'checked':''}> Cũ nhất trước</label>`:
     select('bookGenre','Thể loại',kinds.map(k=>[k,bookmarkLabel(k)]),v.kind)}
@@ -137,6 +140,7 @@ function bookFilters(){
 function applyBookFilters(){
   const v=journalView()
   v.month=el('bookMonth')?.value||''
+  v.tag=el('bookTag')?.value||''
   v.mood=el('bookMood')?.value||''
   v.kind=el('bookGenre')?.value||''
   v.oldest=!!el('bookOrder')?.checked
@@ -154,15 +158,16 @@ function bookHome(){
       <button class=pill onclick="composeEntry()">${bookGlyph('pen')} ${account.draft?'Viết tiếp':'Viết ghi chú'}</button>
     </div>
     <div class=bookStatus><small data-sync role=status>${esc(syncText(account))}</small><button data-retry ${account.error?'':'hidden'} onclick="retrySync()">Thử lại</button></div>
+    <div id=rememberBar>${memoryNav()}</div>
     <div class=bookTabs>${tabs.map(([k,name])=>`<button aria-pressed="${v.section===k}" onclick="resetBookFilters('${k}')">${name}<span id=bookCount${k}>${d[k].length}</span></button>`).join('')}</div>
     <div class=bookTools><label>${bookGlyph('search')}<input type=search id=bookQuery autocomplete=off spellcheck=false aria-label="Tìm trong ${journal?'nhật ký':'bài đã lưu'}" placeholder="${journal?'Tìm trong nhật ký':'Tìm bài, tác giả…'}" value="${esc(v.query)}" oninput="journalView().query=this.value;journalView().limit=24;updateJournal()"></label>
-    <button id=bookFilter aria-label="Bộ lọc" aria-pressed="${!!(v.month||v.mood||v.kind||v.oldest)}" onclick="bookFilters()">${bookGlyph('filter')}</button></div>
+    <button id=bookFilter aria-label="Bộ lọc" aria-pressed="${!!(v.tag||v.month||v.mood||v.kind||v.oldest)}" onclick="bookFilters()">${bookGlyph('filter')}</button></div>
     <div id=bookRows>${journalResults()}</div>
     <dialog id=entry aria-labelledby=entryTitle oncancel="event.preventDefault();closeEntry()">
       <div id=entryHead></div><div id=entryBody></div>
       <div id=entryEdit hidden>
         <select id=entryMood aria-label="Cảm xúc lúc này" onchange="entryInput()"><option value="">Thêm cảm xúc</option>${moods.map(([name],i)=>`<option value="${i}">${name}</option>`).join('')}</select>
-        <textarea autocomplete=off id=note maxlength=50000 aria-label="Nội dung ghi chú" placeholder="Điều gì đang ở trong tâm trí bạn?" oninput="entryInput()"></textarea>
+        <textarea autocomplete=off id=note maxlength=50000 aria-label="Nội dung ghi chú" placeholder="Điều gì đang ở trong tâm trí bạn? Thêm #bieton để tìm lại theo thẻ." oninput="entryInput()"></textarea>
         <div class=entryInfo><small>Bản nháp chỉ giữ đến khi tải lại trang hoặc đăng xuất.</small><button id=dropDraft onclick="closeEntry(true)">Bỏ nháp</button></div>
       </div>
       <div id=entryActions></div>
