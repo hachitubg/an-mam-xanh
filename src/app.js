@@ -41,7 +41,7 @@ function show(html,t=tab){
   document.body.classList.toggle('discover',t===0)
   const theme=t===0?'<button class=round id=lightBtn onclick="lightSettings()" aria-label="Không gian"></button>':`<button class=round aria-label="Đổi nền" onclick="toggleTheme(this)">${ic(d.dark?13:5)}</button>`
   const mood=`<button class=moodEntry aria-label="Hôm nay bạn thấy thế nào?" onclick="quickCare()">${feeling<0?ic(16):moodIcon(feeling)}<span>Hôm nay bạn thế nào?</span></button>`
-  app.innerHTML=`<header><button class=brand onclick="go(0)" aria-label="An"><span>${ic(15)}</span>An</button><div>${t===0?mood:t===2?soundButton():t===4?'<button class=round aria-label="Tài khoản" onclick="showAccount()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 6 0 0 1 16 0v1"/></svg></button>':''}${theme}</div></header>`+html
+  app.innerHTML=`<header><button class=brand ${t===0?'onclick="todaySheet()" aria-label="An · Hôm nay" title="Hôm nay"'+(dueReviews().length?' data-due':''):'onclick="go(0)" aria-label="An"'}><span>${ic(15)}</span>An</button><div>${t===0?mood:t===2?soundButton():t===4?'<button class=round aria-label="Tài khoản" onclick="showAccount()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 6 0 0 1 16 0v1"/></svg></button>':''}${theme}</div></header>`+html
   nav.innerHTML=tabs.map(([i,icon,name])=>`<button ${t===i?'aria-current="page" class=on':''} onclick="go(${i})">${ic(icon)}${name}</button>`).join('')
   scrollTo(0,0)
   updateLight()

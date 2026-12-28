@@ -1,4 +1,4 @@
-# An · Mầm Xanh 3.6.1
+# An · Mầm Xanh 3.6.2
 
 [Mở An](https://an-mam-xanh.t-h-ch-1372.chatgpt.site/) · [Triển khai, quản trị và sao lưu](DEPLOYMENT.md)
 
@@ -10,9 +10,9 @@ Mở An để đọc vài dòng, lấy lại sự tập trung hoặc ghi lại �
 
 ## Miền ký ức · Khám phá
 
-An xáo trộn 12 bức tranh tuổi thơ làng quê Việt Nam. Cứ 3 bài, nền chuyển sang một cảnh khác. Vuốt ngược để gặp lại khung cảnh vừa qua. Chạm **Ngắm tranh** (biểu tượng bức ảnh trên màn hình nhỏ) rồi vuốt ngang để xem trọn từng bức, hoặc chọn **Bộ tranh** để xem cả bộ.
+An xáo trộn 25 bức tranh tuổi thơ làng quê Việt Nam. Cứ 3 bài, nền chuyển sang một cảnh khác. Vuốt ngược để gặp lại khung cảnh vừa qua. Chạm trực tiếp vào tranh rồi vuốt ngang để xem trọn từng bức, hoặc chọn **Bộ tranh** để xem cả bộ.
 
-Bạn có thể giữ một bức làm nền. Muốn An tự đổi cảnh như trước, mở **Ngắm tranh → Bật lại tự đổi tranh**. Tùy chọn này được lưu riêng trong trình duyệt.
+Bạn có thể giữ một bức làm nền. Muốn An tự đổi cảnh như trước, chạm vào tranh rồi chọn **Bật lại tự đổi tranh**. Tùy chọn này được lưu riêng trong trình duyệt.
 
 Bộ tranh được tạo bằng AI cho An. Nguồn ảnh ở `src/landscapes/`, tên và lời đề từ ở `src/village.js`. Khi dựng web, `build.cjs` xuất các tệp WebP có mã nội dung trong tên. Bản HTML mở riêng nhúng sẵn cả bộ.
 
@@ -24,6 +24,7 @@ Trong Nhật ký, chạm vào thẻ như **#gia_đình** để xem các trang li
 
 ## Điểm mới từ 3.0 đến 3.5
 
+- Chạm **logo An** ở góc trên bên trái để mở **Hôm nay**. Bạn cũng có thể mở mục này trong menu chủ đề. Để nghe bài đọc, chọn **Không gian → Nghe cùng An**.
 - **Hôm nay** giới thiệu một ý tưởng và một việc nhỏ để thử. Chọn **Khám phá 8 chủ đề** để xem nguồn và các bài mới. Kho công khai ở [an-daily](https://github.com/hachitubg/an-mam-xanh/tree/an-daily) độc lập với dữ liệu tài khoản.
 - **Sở thích đọc** điều chỉnh xác suất xuất hiện của từng chủ đề. Những bài mới lưu được gợi ôn trong **Hôm nay** sau 1, 7 và 30 ngày. Bỏ lưu sẽ dừng gợi ôn.
 - **Chạm hai lần** vào nền Khám phá để ẩn hoặc hiện nút. Vuốt lên vẫn chuyển bài ngẫu nhiên.

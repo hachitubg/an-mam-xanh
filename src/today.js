@@ -54,25 +54,46 @@ function todaySheet(){
     <button class=wide onclick="interests()">Chọn sở thích đọc</button>
     <small>${account?'Bài mới đánh dấu sẽ được gợi ôn sau 1, 7 và 30 ngày.':'Đăng nhập ở Sổ tay để lưu và ôn bài sau 1, 7 và 30 ngày.'}</small>`)
 }
-function readingDock(){
-  return `<div class=readingDock><button onclick="todaySheet()">${ic(15)} Hôm nay${dueReviews().length?' •':''}</button><button aria-label="Chế độ nghe" onclick="listenPanel()">${readerIcon('listen')}</button></div>
-    <aside id=audioDock hidden></aside>`
-}
 function quietReading(active=!document.body.classList.contains('quietRead')){
   if(tab!==0)return
   document.body.classList.toggle('quietRead',active)
   if(!active)discoveryHint('Đã hiện các nút')
 }
 function setupReadingGestures(root){
-  let touch=null
+  // The painting belongs to the native scrolling card. Let the browser
+  // cancel taps during a swipe and keep double-tap for distraction-free reading.
+  let touch=null,pending,origin,ignoreClick=false
+  function cancel(){
+    clearTimeout(pending)
+    touch=origin=null
+  }
+  root.addEventListener('pointerdown',e=>{
+    if(!e.isPrimary){cancel();ignoreClick=true;return}
+    ignoreClick=false
+    origin=[e.clientX,e.clientY]
+    clearTimeout(pending)
+  })
   root.addEventListener('pointerup',e=>{
-    if(e.target.closest('button,input,select,a')||!e.isPrimary)return
+    if(!e.isPrimary||e.target.closest('button:not(.artTap),input,select,a'))return
+    if(origin&&Math.hypot(origin[0]-e.clientX,origin[1]-e.clientY)>10){
+      ignoreClick=true;cancel();return
+    }
     const now=performance.now()
     if(touch&&now-touch.at<350&&Math.hypot(touch.x-e.clientX,touch.y-e.clientY)<30){
-      quietReading();touch=null
+      ignoreClick=true;cancel();quietReading()
     }else touch={at:now,x:e.clientX,y:e.clientY}
   })
-  root.addEventListener('pointercancel',()=>touch=null)
+  root.addEventListener('click',e=>{
+    const target=e.target.closest('.artTap')
+    if(!target||listening)return
+    if(e.detail===0)return viewPainting()
+    if(ignoreClick)return
+    pending=setTimeout(()=>{
+      if(target.isConnected&&!target.closest('[inert]')&&!document.querySelector('dialog[open]'))viewPainting()
+    },350)
+  })
+  root.addEventListener('pointercancel',()=>{ignoreClick=true;cancel()})
+  root.addEventListener('scroll',cancel,{passive:true})
 }
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&document.body.classList.contains('quietRead'))quietReading(false)

@@ -15,7 +15,7 @@ const standalone=get('shell.html').replace('</style>',()=>get('theme.css')+get('
   .replace('__APP__',()=>code)
 // Standalone keeps all the art, while the hosted feed loads a single WebP at a time.
 const hash=data=>require('node:crypto').createHash('sha256').update(data).digest('hex').slice(0,12)
-const pictures=Array.from({length:12},(_,i)=>{
+const pictures=Array.from({length:fs.readdirSync('src/landscapes').filter(f=>/^\d+\.webp\.b64$/.test(f)).length},(_,i)=>{
   const body=get('landscapes/'+(i+1)+'.webp.b64').trim()
   const path='que-'+(i+1)+'-'+hash(body)+'.webp'
   fs.writeFileSync('dist/'+path,Buffer.from(body,'base64'))

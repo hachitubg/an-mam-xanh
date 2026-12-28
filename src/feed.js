@@ -120,13 +120,14 @@ function moreMoments(){
   go(0)
 }
 function feedChooser(){
-  sheet('Chọn chủ đề',`<div class=chooserTop><button class=outline onclick="chooseTopics()">${ic(1)} 8 chủ đề mới</button><button class=outline onclick="interests()">${ic(12)} Sở thích</button></div>
+  sheet('Chọn chủ đề',`<button class="outline wide" onclick="todaySheet()">${ic(15)} Hôm nay${dueReviews().length?' · Có bài ôn':''}</button>
+    <div class=chooserTop><button class=outline onclick="chooseTopics()">${ic(1)} 8 chủ đề mới</button><button class=outline onclick="interests()">${ic(12)} Sở thích</button></div>
     <h3>Đọc theo thể loại</h3><div class=choices>${Object.entries(modes).map(([key,label])=>`<button class=outline aria-pressed="${key===feedMode&&feeling<0}" onclick="startTrail('${key}')">${label}</button>`).join('')}</div>
     <h3>Theo tâm trạng</h3>
     <div class=chips>${themes.map((v,i)=>`<button class=chip aria-pressed="${feeling===i}" onclick="startTrail('all',${i})">${v}</button>`).join('')}</div>
     <button class="outline wide" onclick="openMenu()">${ic(1)} Kho mở</button>
     <button class="wide outline" onclick="closeSheet();quietReading(true)">Chỉ hiện nội dung</button>
-    <small>Chạm hai lần vào nền để ẩn hoặc hiện lại các nút.</small>
+    <small>Chạm vào tranh để ngắm trọn hình. Chạm hai lần để ẩn hoặc hiện các nút.</small>
     <button class=wide onclick="installHelp()">Cài An trên điện thoại</button>
     <details class=personalInfo><summary>Gợi ý trên thiết bị này</summary>
       <p>Mỗi lần vuốt lên, An chọn một bài ngẫu nhiên trong chủ đề bạn đang đọc.</p>
@@ -155,13 +156,13 @@ function feedEntry(id,i){
         ${voteButtons(id)}
         ${saveButton(id)}
       </div>
-    </div></article>`
+    </div><button type=button class=artTap aria-label="Ngắm tranh" aria-haspopup="dialog"></button></article>`
 }
 function homePage(){
   if(!trail.length)trail=nextPage()
   return `${villageMarkup()}
   <div class=skyGlow aria-hidden=true></div>${daylightArt()}
-  ${readingDock()}<button class=topic onclick="feedChooser()"><span>${themes[feeling]||modes[feedMode]||openNames[feedMode]||libraryTopics[feedMode]}</span> ${ic(7)}</button>
+  <aside id=audioDock hidden></aside><button class=topic onclick="feedChooser()"><span>${themes[feeling]||modes[feedMode]||openNames[feedMode]||libraryTopics[feedMode]}</span> ${ic(7)}</button>
   <div class=stream id=stream aria-label="Khoảnh khắc của An">${trail.map(feedEntry).join('')}</div>
   <div class=rail><button class=round aria-label="Bài trước" onclick="stepFeed(-1)">${ic(8)}</button><div class=dots aria-hidden=true>${'<i></i>'.repeat(5)}</div><button class=round aria-label="Bài tiếp theo" onclick="stepFeed(1)">${ic(7)}</button></div>
   <span id=discoveryHint role=status></span>`

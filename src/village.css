@@ -7,6 +7,7 @@
 }
 #panorama img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 55%;opacity:0;transition:opacity .85s ease-in-out}
 #panorama img.visible{opacity:1}
+#panorama:has(img:not([hidden])){background-image:none}
 .discover main[data-light] .skyGlow{
  background:linear-gradient(90deg,var(--haze) 30%,color-mix(in srgb,var(--haze) 92%,transparent) 43%,transparent 64%),
  linear-gradient(var(--top),transparent 28%)
@@ -14,32 +15,29 @@
 .discover main[data-light="3"] #panorama{filter:brightness(.7) saturate(.87)}
 .discover main[data-light="4"] #panorama{filter:brightness(.59) saturate(.82)}
 .discover .weather :is(.twig,.orb,.flutter){display:none}
-#viewArt{
- position:absolute;z-index:3;right:5%;bottom:calc(var(--dock) + 15px);min-width:50px;min-height:50px;gap:7px;
- padding:0 16px;border-radius:30px;color:var(--green);background:var(--paper);
- background:color-mix(in srgb,var(--paper) 90%,transparent);backdrop-filter:blur(15px);
- box-shadow:0 5px 26px #16362d20;border:1px solid var(--line);font-size:.9rem
+/* A tap on the picture opens it. Keep the text column and the native
+   vertical scroll surface usable, including the short landscape layout. */
+.discover button.artTap,.discover button.artTap:not(:disabled):hover{
+ position:absolute;inset:13% 0 var(--dock) 54%;width:auto;max-width:none;height:auto;
+ background:transparent;box-shadow:none;transform:none;cursor:zoom-in;
+ border:0;padding:0;touch-action:pan-y pinch-zoom
 }
-#viewArt svg{width:21px;height:21px}
-.quietRead #viewArt,main:has(#audioDock:not([hidden])) #viewArt{display:none}
+.discover .artTap:focus-visible{outline-offset:-6px}
+.discover .moment .verse{position:relative;z-index:1}
+.discover main:has(#audioDock:not([hidden])) .artTap{display:none}
+.discover .brand[data-due]{position:relative}
+.discover .brand[data-due]::after{content:"";position:absolute;right:0;top:0;width:7px;height:7px;border-radius:50%;background:#c87530}
 @media(max-width:960px) and (orientation:portrait),(max-width:960px) and (min-height:541px){
  .discover main[data-light] #panorama{inset:auto 0 calc(30px + env(safe-area-inset-bottom));width:100%;height:60%;mask-image:linear-gradient(transparent,#000 26%,#000 93%,transparent)}
  .discover main[data-light] .skyGlow{background:linear-gradient(var(--top),var(--haze) 24%,var(--haze) 40%,transparent 54%)}
- #panorama:has(img[data-art="0"]:not([hidden])){background-image:none}
  #panorama img[data-art="0"]{top:10%;height:90%;object-position:65% 55%;mask-image:linear-gradient(transparent,#000 10%)}
- #viewArt{bottom:calc(87px + env(safe-area-inset-bottom))}
+ .discover button.artTap,.discover button.artTap:not(:disabled):hover{inset:47% 0 var(--dock)}
 }
 @media(max-height:675px) and (orientation:portrait){
- #viewArt{bottom:calc(79px + env(safe-area-inset-bottom))}
  .discover main[data-light] #panorama{bottom:calc(38px + env(safe-area-inset-bottom));height:57%}
 }
-@media(max-width:362px){
- #viewArt{padding:0 12px}
- #viewArt span{display:none}
-}
 @media(max-height:540px) and (orientation:landscape){
- #viewArt{right:3vw;bottom:auto;top:27%;padding:0;min-height:44px;min-width:44px}
- #viewArt span{display:none}
+ .discover button.artTap,.discover button.artTap:not(:disabled):hover{inset:20% 0 var(--dock) 65%}
  .discover main[data-light] .skyGlow{background:linear-gradient(90deg,var(--haze) 43%,color-mix(in srgb,var(--haze) 90%,transparent) 56%,transparent 85%)}
 }
 @media(max-height:540px) and (max-width:470px){

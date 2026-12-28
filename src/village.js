@@ -13,7 +13,20 @@ const villageArt=[
   ['Qua cầu miệt vườn','Bóng dừa chao trên con rạch nhỏ. Bên kia cầu, có bạn đang đợi.'],
   ['Tết nhà bà','Bà gấp lá dong, mình giữ sợi lạt. Chiếc bánh nhỏ nhất là phần mình.'],
   ['Nhặt vỏ ốc','Áp chiếc vỏ ốc vào tai, mình đem được cả tiếng biển về nhà.'],
-  ['Trốn sau cây rơm','Nghe tiếng đếm đến mười, hai đứa nín thở mà vẫn bật cười.']
+  ['Trốn sau cây rơm','Nghe tiếng đếm đến mười, hai đứa nín thở mà vẫn bật cười.'],
+  ['Ô ăn quan','Vạch phấn rồi cũng nhạt. Viên sỏi trắng nhất, mình vẫn nhớ nằm ở ô nào.'],
+  ['Bà chải tóc','Cứ đến chỗ rối, bà lại nắm nhẹ lọn tóc phía trên cho mình đỡ đau.'],
+  ['Đợi tàu qua','Đếm đến toa cuối cùng, hai đứa lại hẹn mai ra ngồi đếm tiếp.'],
+  ['Đọc bên đèn dầu','Mèo đã ngủ từ lâu. Mình xin mẹ cho đọc nốt một trang nữa thôi.'],
+  ['Chung một chiếc ô','Đứa nào cũng nghiêng ô về phía bạn. Về đến nhà, mỗi đứa ướt một bên vai.'],
+  ['Tò he đầu ngõ','Chú vê viên bột bé bằng đầu ngón tay. Thoắt một cái, con gà đã có mào.'],
+  ['Theo mẹ hái sen','Mẹ đặt một bông vào lòng mình. Suốt đường về, hai tay cứ khum khum giữ lấy.'],
+  ['Bong bóng xà phòng','Có cả mái nhà và một khoảng trời trong chiếc bong bóng vừa bay qua.'],
+  ['Sau xe của bố','Bố bảo ôm cho chặt. Mình áp má vào lưng áo còn thơm mùi nắng.'],
+  ['Ổi chín sau vườn','Bà chỉ quả ổi vừa ngả vàng. Mình hái xuống, lấy vạt áo lau rồi chia đôi.'],
+  ['Chợ sớm trên sông','Ghe chưa kịp ghé sát cầu, cô bán dứa đã cười hỏi thăm cả nhà.'],
+  ['Buông câu','Phao vừa nhúc nhích, hai đứa đang kể dở câu chuyện bỗng im thin thít.'],
+  ['Trăng non bên sông','Đèn nhà ai bật lên bên kia sông. Dưới chân mình, thêm một vì sao.']
 ]
 const villageEvery=3
 let villageRoute
@@ -64,8 +77,7 @@ function viewGlyph(){
 }
 function villageMarkup(){
   const i=currentPainting()
-  return `<div id=panorama class=land aria-hidden=true><img class=visible data-art="${i}" decoding=async fetchpriority=high onerror="this.hidden=true" src="${villageImages[i]}" alt=""></div>
-    <button id=viewArt aria-label="Ngắm tranh · ${villageArt[i][0]}" onclick="viewPainting()">${viewGlyph()}<span>Ngắm tranh</span></button>`
+  return `<div id=panorama class=land aria-hidden=true><img class=visible data-art="${i}" decoding=async fetchpriority=high onerror="this.hidden=true" src="${villageImages[i]}" alt=""></div>`
 }
 function rememberPainting(i){
   try{storage.anVillageLast=String(i)}catch{}
@@ -75,7 +87,6 @@ function displayPainting(){
   if(!frame?.isConnected)return
   const i=currentPainting()
   rememberPainting(i)
-  el('viewArt').setAttribute('aria-label','Ngắm tranh · '+villageArt[i][0])
   // Never fade the old page out until the new file is decoded. A fast swipe
   // back cancels a pending replacement without leaving a blank background.
   const next=new Image()
