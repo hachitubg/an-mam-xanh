@@ -105,9 +105,10 @@ function library(){
 }
 function filter(){
   const kind=el('kind').value,query=el('q').value,minutes=Number(el('lengthFilter').value)
-  const rows=allSessions.filter(p=>(space().lengths[p.id]||p.min)<=minutes&&
-    (!kind||(p.art?'scene':p.kind)===kind)&&matchesPractice(p,query))
+  const candidates=allSessions.filter(p=>(space().lengths[p.id]||p.min)<=minutes&&
+    (!kind||(p.art?'scene':p.kind)===kind))
     .sort((a,b)=>(a.chapter||0)-(b.chapter||0))
+  const rows=findPractices(query,candidates)
   el('results').innerHTML=`<p class=count role=status>${rows.length?rows.length+' bài tập':'Chưa tìm thấy bài phù hợp. Bạn thử đổi bộ lọc nhé.'}</p>`+rows.map(p=>practiceRow(p)).join('')
 }
 

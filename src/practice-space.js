@@ -67,7 +67,7 @@ function pinPicker(){
   showPinList()
 }
 function showPinList(){
-  const rows=allSessions.filter(p=>matchesPractice(p,el('pinQuery').value))
+  const rows=findPractices(el('pinQuery').value)
   const pinned=space().pins
   el('pinTotal').textContent=`Đã ghim ${pinned.length} / 6`
   el('pinList').innerHTML=rows.map(p=>`<button class="row pinRow" aria-pressed="${pinned.includes(p.id)}" onclick="flipPin(${p.id},this)">
@@ -84,13 +84,25 @@ function flipPin(id,btn){
   el('pinTotal').textContent=`Đã ghim ${pins.length} / 6`
   el('pinSpace').innerHTML=pinnedButtons()
 }
-function matchesPractice(p,query){
-  const terms=norm(query||'').split(/\s+/)
+function findPractices(query,candidates=allSessions){
+  const phrase=norm(query||'').replace(/\s+/g,' ')
+  if(!phrase)return candidates
+  const terms=phrase.split(' ')
+  return candidates.map(p=>({p,rank:practiceRank(p,phrase,terms)}))
+    .filter(r=>r.rank>0).sort((a,b)=>b.rank-a.rank).map(r=>r.p)
+}
+function practiceRank(p,phrase,terms){
+  const title=norm(p.title)
+  if(title===phrase)return 6
+  if(title.includes(phrase))return 5
+  if(terms.every(t=>title.includes(t)))return 4
   const labels=rapidChoices.filter(row=>row[2]===p.id).map(row=>row[0])
   moods.forEach(([name,a,b])=>{if(p.id===a||p.id===b)labels.push(name)})
+  if(labels.some(label=>norm(label)===phrase))return 3
   const words=norm([p.title,p.goal,p.art?'tương tác':kinds[p.kind],...labels,...p.steps,
     p.id===6?'phát hiện sự xao nhãng mất tập trung':'',p.id===47?'tập trung':''].join(' '))
-  return terms.every(x=>words.includes(x))
+  if(words.includes(phrase))return 2
+  return terms.every(x=>words.includes(x))?1:0
 }
 
 // Within the dialog, keep the exercise and its interaction visible as controls fade.
