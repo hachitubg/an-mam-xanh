@@ -1,130 +1,242 @@
-// Each subsection is also a stable anchor for reader annotations.
-const lessons = [
-[
-['Một lần kịp dừng','Bạn vừa nhận tin “Lại trễ rồi à?”. Ngón tay đã đặt lên bàn phím. Trong vài giây ấy có một chuỗi sự kiện rất nhanh. Bạn đọc chữ, hiểu đó là lời trách, thấy nóng mặt và muốn tự vệ. Đổi được một mắt xích là đã có thêm lựa chọn. Đôi khi bạn chỉ cần nhận ra cảm giác nóng mặt trước khi trả lời.',
-'Đó là cách tiếp cận trí tuệ cảm xúc trong cuốn sách của Chade-Meng Tan. Một kỹ sư có thể tập quan sát điều khó đo nhất trong ngày làm việc của mình, chính là phản ứng của bản thân.'],
-['Năm năng lực đi cùng nhau','Tự nhận thức giúp bạn gọi tên nỗi lo mất uy tín. Tự điều chỉnh giúp bạn giữ lại bản nháp. Động lực nhắc bạn điều quan trọng là giữ cam kết. Đồng cảm mở ra giả thuyết người hỏi cũng đang chịu sức ép. Kỹ năng xã hội biến những hiểu biết đó thành câu trả lời cụ thể, chẳng hạn “Mình đang chậm một buổi. Phần nào bạn cần trước để kịp việc?”',
-'Khả năng giải bài toán kỹ thuật và khả năng ứng xử hỗ trợ nhau. Trong nhóm, một lời hỏi đúng lúc có thể giúp kiến thức của người ít nói nhất được sử dụng. Khi lãnh đạo, cách bạn đón nhận một tin xấu còn ảnh hưởng đến việc lần sau có ai dám báo sớm hay không.'],
-['Ba lớp luyện tập','Lớp đầu là điều khiển sự chú ý. Bạn chọn một đối tượng, biết khi nào mình quên nó và học cách quay lại. Lớp thứ hai dùng sự chú ý ấy để quan sát cảm xúc, nhận ra thói quen và lựa chọn hành vi. Lớp thứ ba là tập đi tập lại những hướng suy nghĩ hữu ích như mong người khác được an lành.',
-'Tính mềm dẻo của não là một cách giải thích khả năng học qua lặp lại mà tác giả bàn tới. Các câu chuyện nghiên cứu trong sách cần được đọc trong bối cảnh của chúng. Số lần tập trên An chỉ phản ánh việc bạn đã thực hành, không đo được thay đổi trong não hay điểm EQ.'],
-['Cơ thể báo tin sớm','Một ý nghĩ lo lắng có thể đi cùng bụng thắt, vai nhô hoặc nhịp nói nhanh. Không có từ điển chung quy định vai căng nghĩa là giận. Hãy so sánh các tình huống của chính bạn và giữ cả khả năng mình đang mệt hoặc ngồi sai tư thế.',
-'Hôm nay thử dành hai phút ngồi yên. Sau đó chọn một tín hiệu nhỏ để nhận ra trong cuộc họp tới. Câu hỏi cuối ngày là bạn nhận ra tín hiệu ấy vào lúc nào.']
-],
-[
-['Thả lỏng mà vẫn tỉnh','Chánh niệm bắt đầu từ việc biết điều đang xảy ra ngay khi nó diễn ra. Chọn ghế vững, để bàn chân có chỗ tựa, lưng đủ thẳng để dễ tỉnh và hai tay được nghỉ. Mắt có thể mở, nhìn mềm vào một điểm thấp. Điều chỉnh khi cần.',
-'Thử siết hai vai một giây rồi thả ra. Hãy giữ lại sự sáng rõ sau khi thả. Nếu buồn ngủ, thử ngồi thẳng hơn hoặc mở mắt. Nếu đang cố quá, nới hàm và giảm sức tập trung một chút.'],
-['Một vòng chú ý','Bắt đầu bằng một ý định giản dị, chẳng hạn muốn có mặt trọn vẹn trong cuộc gặp sau đây. Chọn điểm dễ cảm thấy nhất của hơi thở, như luồng khí ở mũi hoặc chuyển động của bụng. Quan sát một lần vào và một lần ra, kể cả khoảng chuyển tiếp tự nhiên.',
-'Có lúc bạn sẽ thấy mình đã lên xong thực đơn ngày mai. Khoảnh khắc nhận ra là lúc bạn có cơ hội tập. Ghi nhận “đang tính toán”, để câu chuyện dừng ở đó và quay lại một cảm giác cụ thể. Nếu xuất hiện tiếng trách mình, chính tiếng trách đó cũng có thể được nhận ra rồi buông.'],
-['Bướm nhỏ trên ngọn cây','Hãy hình dung một cành non đung đưa cùng nhịp thở. Một chú bướm đậu khẽ đến mức cành vẫn tự do chuyển động. Thử để sự chú ý đậu nhẹ như thế trên vùng bụng. Khi cảm thấy mình đang cố đẩy bụng cho đúng nhịp, hãy quay về quan sát.',
-'Trong hoạt cảnh của An, nhịp 4–6 là nhịp minh họa tùy chọn. Bạn có thể chọn thở tự nhiên, nhìn vài nhịp rồi rời màn hình. Hình ảnh không đo hơi thở thực của bạn.'],
-['Khi khó chịu xuất hiện','Có thể tách ba điều ra để quan sát. Cảm giác là sức ép ở đầu gối. Đánh giá là ý nghĩ “mình ngồi dở quá”. Xu hướng hành động là muốn đứng dậy. Biết rõ cả ba rồi đổi tư thế một cách có ý thức. Không cần chịu đau để hoàn thành bài.',
-'Với một âm thanh bất ngờ, thử nghe phần đầu, độ vang và lúc nó tắt. Nếu âm thanh kéo theo một câu chuyện, trở lại điểm tựa. Khi hơi thở không dễ chịu, dùng tiếp xúc của bàn chân với nền nhà.'],
-['Bao lâu là đủ?','Một buổi ngắn dễ lặp lại hơn một kế hoạch quá sức. Chọn một việc có sẵn như pha trà, thực hành hai phút ngay sau đó. Khi thấy quen, thử thêm vài phút để nhận ra những thay đổi tinh tế hơn.',
-'Tác giả mô tả niềm an tĩnh có thể lộ ra khi tâm bớt bị kéo đi. Đừng biến cảm giác dễ chịu thành điều kiện thành công. Một buổi bồn chồn vẫn có ích nếu bạn nhận ra được mình đang bồn chồn.']
-],
-[
-['Đưa điểm tựa vào chuyển động','Lúc ngồi, điểm tựa có thể là hơi thở. Lúc đi, mỗi lần bàn chân nhận sức nặng là một điểm tựa mới. Chọn đoạn đường bằng phẳng, cất màn hình và nhìn lối đi. Cảm nhận một bước từ nhấc chân đến đặt chân. Trở về dáng đi tự nhiên sau vài bước chậm.',
-'Trong bữa ăn, chọn một miếng đầu tiên để quan sát mùi, nhiệt độ và kết cấu thay đổi. Lúc rửa cốc, cảm giác nước chạm tay cũng có thể làm công việc ấy.'],
-['Nghe trọn một lượt','Khi bạn nghe một người kể chuyện, có hai dòng thông tin. Một dòng là lời nói, nhịp nghỉ và nét mặt của họ. Dòng kia là những phản ứng trong bạn. Hãy dành phần lớn sự chú ý cho người nói, thỉnh thoảng nhận ra thôi thúc chen vào rồi quay lại.',
-'Trong bài tập hai người, thống nhất chủ đề nhẹ và quyền dừng. Một người nói liên tục trong khoảng đã hẹn, người kia lắng nghe. Người nghe phản ánh ý chính, để người nói sửa lại rồi mới đổi lượt. Trong đời thường, một câu “Mình hiểu thế này có đúng không?” cũng tạo ra khoảng kiểm tra ấy.'],
-['Hai độ rộng của chú ý','Chú ý tập trung giống như ngắm một chiếc lá. Nhận biết mở giống như nhìn cả khoảng vườn, cho phép màu sắc, chuyển động và âm thanh cùng hiện diện. Khi mở, bạn vẫn biết mình đang trải nghiệm gì. Nếu đã mải nghĩ về một việc khác từ lâu, thu hẹp trở lại một điểm.',
-'Thử vài vòng luân phiên. Cảm nhận bàn chân, mở ra toàn thân và âm thanh, rồi trở về bàn chân. Trong cuộc họp, bạn cũng có thể chuyển từ một con số đang bàn sang bầu không khí chung của cả nhóm.'],
-['Cách quay lại sau một quãng nghỉ','Chọn thời điểm đều đặn, một người bạn có thể cùng tập hoặc một lời hẹn nhỏ. Sau mỗi lần tập hãy để ý một điều dễ chịu dù rất ngắn, chẳng hạn đôi bàn tay được nghỉ. Điều đó giúp bạn nhớ vì sao mình muốn trở lại.',
-'Nếu bỏ lỡ vài ngày, hãy bắt đầu bằng một hơi thở. Khu vườn giữ những ngày đã tập. Bạn không cần làm bù.']
-],
-[
-['Từ mơ hồ đến rõ ràng','“Hôm nay thật tệ” gộp nhiều điều thành một khối. Thử thay bằng “Trong lúc trình bày, tôi nói nhanh, thấy vai cứng và sợ quên ý”. Chi tiết cụ thể cho bạn thứ có thể quan sát ở lần tới.',
-'Ba mặt của tự nhận thức trong chương này liên hệ chặt chẽ. Nhận ra cảm xúc giúp bạn hiểu điều gì ảnh hưởng đến mình. Tự đánh giá chính xác cho thấy việc nào đang làm tốt và việc nào cần trợ giúp. Tự tin phát triển khi bạn biết mình có thể làm gì và dám thừa nhận giới hạn.'],
-['Đi qua cơ thể','Đưa chú ý lần lượt qua mặt, cổ, vai, tay, lưng, bụng, chân, rồi cảm nhận toàn thân. Mỗi vùng có thể nóng, lạnh, nặng, nhẹ, tê hoặc chưa có tín hiệu rõ. Đừng cố tạo cảm giác cho đủ lượt.',
-'Bước tiếp theo là so sánh. Nhớ lại một khoảnh khắc dễ chịu ở mức nhẹ. Vùng nào thay đổi? Trở về cảm giác ngồi trên ghế rồi xem điều gì còn lại. Đây là cách học từ trải nghiệm của riêng bạn.'],
-['Viết để nhìn thấy','Khi ghi chép tự do, cho phép câu văn dở dang và ý tưởng chưa chín. Sau vài phút mới đọc lại. Khoanh một điều lặp lại nhiều lần và tìm một ví dụ gần đây để kiểm tra.',
-'Để tự đánh giá, chia trang thành ba phần. Việc đã xảy ra mà người khác quan sát được, cách bạn diễn giải và bằng chứng còn thiếu. Xin phản hồi về một hành vi cụ thể sẽ dễ dùng hơn câu hỏi chung chung “Tôi có giỏi không?”.'],
-['Cảm xúc và bản sắc','Thay câu “Tôi là người nóng tính” bằng “Tôi nhận ra cơn nóng đang tăng khi bị ngắt lời”. Cách diễn đạt thứ hai giữ nguyên trách nhiệm về hành vi và mở ra khả năng thay đổi. Bạn có thể xin lỗi vì đã quát đồng thời thừa nhận mình đang khó chịu.',
-'Thử nhớ một lần bạn làm được điều khó. Nêu rõ kỹ năng nào là của mình, điều kiện nào đã hỗ trợ và phần nào lần tới cần hỏi người khác. Đó là một nền tảng thực tế cho lòng tự tin.']
-],
-[
-['Khoảng giữa sự việc và hành vi','Khi nghe một lời chê, bạn có thể cảm thấy mặt nóng lên trước khi nhận ra mình đang giận. Thói quen cũ có thể là phản công, tránh mặt hoặc im lặng quá lâu. Nhận ra xung lực sớm cho bạn thời gian cân nhắc nên làm gì với thông tin mà cảm xúc mang tới.',
-'Tự chủ bao gồm khả năng giữ cam kết, thích nghi khi hoàn cảnh đổi và thành thật về điều mình chưa làm được. Một vẻ ngoài bình thản đôi khi chỉ là giấu cảm xúc. Thử kiểm tra xem bạn có còn nhận ra nhu cầu của mình và nói được điều cần nói không.'],
-['Đau và phần ta thêm vào','Tưởng tượng bạn vừa gửi nhầm một bản nháp. Cảm giác chùng xuống có thể chỉ kéo dài vài giây. Việc liên tục hình dung đồng nghiệp cười nhạo mình khiến câu chuyện quay lại nhiều lần. Có thể nhận ra từng lần nó quay lại mà không cần tiếp tục kể.',
-'Để ý cả khoảng dễ chịu giữa những lần căng thẳng. Tránh trách mình vì đang khó chịu. Một chút hài hước tử tế có thể giúp nhìn rộng hơn, miễn là nó không phủ nhận thiệt hại cần sửa.'],
-['Quy trình năm bước','Siberian North Railroad là tên gợi nhớ cho chuỗi kỹ năng trong sách. Dừng hành vi đang định làm. Thở một nhịp tự nhiên. Quan sát cơ thể, cảm xúc và thôi thúc. Suy xét điều bạn đang tin và điều bạn muốn bảo vệ. Đáp lại bằng một lựa chọn có chủ ý.',
-'Ví dụ, khi một thành viên trễ hẹn lần nữa, hãy đặt điện thoại xuống trước khi gửi lời trách. Nhận ra mình lo mất khách. Kiểm tra xem trở ngại nào chưa được nói ra. Bạn vẫn có thể đặt hạn mới rất rõ cùng một yêu cầu báo sớm khi có rủi ro.'],
-['Kết bạn với điều khó','Thử gọi tên cảm xúc như một vị khách vừa đến. Bạn có thể lắng nghe một lời cảnh báo của nó mà vẫn từ chối làm theo một thôi thúc có hại. Với một bực bội nhẹ, thử đổi cách hiểu hoặc xin thêm thời gian để trả lời.',
-'Nếu một tình huống quá mạnh, hãy dừng hồi tưởng, mở mắt, nhìn quanh và tìm chỗ tựa. Các bài trong An dành cho tự học. Bạn luôn có thể bỏ qua một bước hoặc kết thúc.']
-],
-[
-['Ba nguồn năng lượng','Một bữa ăn ngon cho ta niềm vui tức thì. Một việc đủ thử thách có thể cuốn ta vào hàng giờ say mê. Một dự án có ích cho người khác cho ta lý do trở lại sau một tuần vất vả. Ba trải nghiệm có thể cùng tồn tại, nhưng mỗi thứ nâng đỡ ta trong một khoảng thời gian khác nhau.',
-'Trong công việc, hãy xem mình có quyền lựa chọn cách làm, có cơ hội giỏi dần và thấy được người hưởng lợi hay chưa. Đó là ba câu hỏi về tự chủ, sự thành thạo và mục đích.'],
-['Tìm điểm phù hợp','Khi việc quá dễ, ta có thể chán. Khi yêu cầu vượt quá khả năng hiện tại, ta có thể chỉ còn bận đối phó. Trạng thái dòng chảy dễ được nhận ra ở một công việc có mục tiêu rõ, có phản hồi và độ khó vừa sức để cần đến toàn bộ chú ý.',
-'Thử ghi lại ba thời điểm trong tuần bạn có nhiều năng lượng nhất. Điều chung có thể là được giải thích cho người khác, được học một công cụ hay được tự quyết định. Hãy đổi một chi tiết nhỏ trong lịch tuần tới để thử nhận định này.'],
-['Nhìn thấy một ngày tương lai','Thay vì chỉ ghi chức danh mong muốn, hãy tả một ngày trong tương lai từ lúc mở mắt. Bạn làm việc với ai, dành buổi chiều cho điều gì, có điều gì đã thôi làm? Chi tiết giúp phát hiện những mục tiêu tưởng hợp nhau nhưng đang tranh cùng một quỹ thời gian.',
-'Kể lại cho một người tin cậy, hỏi họ nghe ra giá trị nào. Chọn một việc nhỏ có thể thực hiện trong 24 giờ. Hình dung có ích khi dẫn tới một phép thử.'],
-['Trở về sau thành bại','Phục hồi có cả phần cơ thể và cách giải thích. Thử nhớ một thành công nhỏ, cảm nhận sự phấn chấn rồi quay về chân đang chạm sàn. Làm tương tự với một việc chưa như ý ở mức nhẹ. Quan sát hai trạng thái thay đổi ra sao.',
-'Khi kế hoạch trễ, câu “Mình luôn làm hỏng mọi thứ” kéo một sự việc ra toàn bộ cuộc đời. Hãy giới hạn lại thời gian, phạm vi, phần trách nhiệm của bạn và những yếu tố khác. Một kết luận có thể kiểm tra là “Tôi thiếu một lần rà lại phụ thuộc ở đầu tuần”. Từ đó có thể đổi cách làm.']
-],
-[
-['Hiểu mà vẫn giữ ranh giới','Đồng cảm có hai mặt. Ta có thể thử nhìn tình huống từ vị trí của người khác và cũng có thể cảm thấy mình bị cuốn theo cảm xúc của họ. Cần nhận ra phản ứng nào thuộc về mình để không đặt nó vào miệng người kia.',
-'Cuốn sách dùng các nghiên cứu về sự cộng hưởng giữa người với người để gợi cách hiểu kết nối. Một nét mặt không đủ để kết luận người kia nghĩ gì. Dùng điều bạn nhận thấy làm điểm bắt đầu cho câu hỏi.'],
-['Điểm chung giữa hai người','Trước khi nói với người bất đồng, thử nhớ rằng họ cũng từng lo, từng muốn được công nhận và từng có lúc chưa biết phải làm sao. Bạn có thể vẫn giữ nguyên quan điểm về quyết định cần đưa ra.',
-'Bài Just Like Me dùng những điểm chung ấy để mở rộng góc nhìn. Thiền tâm từ tiến thêm một bước bằng cách nuôi ý muốn người kia được an ổn. Bắt đầu với người dễ gợi thiện cảm, chuyển sang người trung tính khi sẵn sàng.'],
-['Lòng tin trong từng lượt nói','Một xuất phát điểm hữu ích là tạm coi người kia có lý do mà mình chưa hiểu, có khả năng đóng góp và có thể cùng mình học hỏi. Xem đó là giả thuyết để hỏi thêm, luôn kiểm tra bằng hành vi thực tế.',
-'Khi nghe câu “Tôi không làm kịp”, hãy thử phản ánh cả nội dung lẫn cảm xúc bằng giọng thăm dò. “Bạn đang thiếu thời gian và hơi lo về chất lượng, mình hiểu đúng chứ?” Nếu họ sửa lại, hãy dùng lời họ vừa nói. Trước khi khuyên, hỏi họ muốn được lắng nghe hay muốn cùng tìm cách.'],
-['Nhìn rộng ra tập thể','Lời ghi nhận cụ thể chỉ rõ một hành vi và tác động của nó. “Bản tóm tắt của bạn giúp ba người chốt được quyết định trong cuộc họp” cho người nghe biết đóng góp của họ đã đi tới đâu.',
-'Khi một ý tưởng tốt mãi chưa được dùng, thử vẽ sơ đồ những ai quyết định, ai được hỏi ý kiến, ai làm việc phía sau và ai sẽ chịu tác động. Người ít nói trong phòng có thể đang giữ dữ kiện quan trọng nhất.']
-],
-[
-['Từ đồng cảm đến hành động','Khi thấy một đồng nghiệp quá tải, đồng cảm giúp ta hiểu phần nào trải nghiệm của họ. Lòng từ bi thêm vào mong muốn giảm bớt khó khăn và tìm một hành động phù hợp. Hãy hỏi trước khi giúp để người nhận giữ quyền lựa chọn.',
-'Trong vai trò lãnh đạo, lòng tốt có thể đi cùng tiêu chuẩn cao. Chỉ ra phần việc chưa đạt, nói rõ hệ quả, lắng nghe trở ngại và thống nhất hỗ trợ cùng mốc kiểm tra. Tránh hứa giúp những việc bạn không thể giữ lời.'],
-['Hai cách rèn lòng từ bi','Một cách thực hành là nhớ một việc tốt nhỏ, cảm nhận tác động của nó rồi hình dung điều tốt ấy lan tới nhiều người. Sau khi mở mắt, chọn một việc có thật để thực hiện.',
-'Tonglen là thực hành quán tưởng khó hơn. Trong phiên bản nhẹ của An, chỉ nhận biết một nỗi khó vừa sức khi hít vào và gửi lời mong nhẹ nhõm khi thở ra. Đây là hình ảnh tượng trưng. Nếu quá tải, trở lại bàn chân hoặc kết thúc.'],
-['Năm câu hỏi SCARF','Địa vị liên quan tới cảm giác được tôn trọng. Sự chắc chắn liên quan tới việc biết chuyện gì sẽ xảy ra. Tự chủ là phần mình được quyết định. Gắn kết là cảm giác được thuộc về. Công bằng là cách nguồn lực và quy tắc được phân bổ.',
-'Giả sử bạn đổi người phụ trách một dự án. Báo riêng trước để giữ thể diện, nói rõ ngày chuyển giao, cho họ chọn cách bàn giao, nhắc lại vai trò trong nhóm và giải thích tiêu chí đã áp dụng. Hỏi lại điều họ thực sự quan tâm. SCARF là khung để đặt câu hỏi, không phải phép đọc tâm trí.'],
-['Ba lớp trong một cuộc đối thoại khó','Lớp đầu là mỗi bên tin chuyện gì đã xảy ra, tác động ra sao và ai góp phần nào. Lớp hai là những cảm xúc chưa được nói. Lớp ba là điều bị đụng chạm trong cách ta nhìn mình, chẳng hạn nỗi lo mình không đủ giỏi hoặc không được quý trọng.',
-'Trước khi mở lời, quyết định cuộc nói chuyện này phục vụ điều gì. Thử bắt đầu bằng một mô tả mà người quan sát trung lập có thể nhận ra. “Hai bên đang hiểu khác nhau về thời điểm giao bản cuối. Mình muốn nghe cách bạn đã hiểu và cùng chốt lại.” Để cả hai kể, xác nhận điểm còn khác, rồi chốt ai làm gì khi nào.'],
-['Khoảng dừng trước khi gửi','Email thiếu nhiều tín hiệu về giọng điệu. Đọc bản nháp một lần với vai người nhận đang vội. Gạch bỏ lời phán đoán động cơ, giữ lại sự việc, tác động và đề nghị cụ thể. Kiểm tra người nhận trước khi gửi.',
-'Nếu cần sửa hiểu lầm qua nhiều vòng, hãy cân nhắc một cuộc gọi được cả hai đồng ý. Một lời chào tử tế và sự tò mò chân thành có thể làm thay đổi cả phần còn lại của cuộc nói chuyện.']
-],
-[
-['Từ một lớp học tại Google','Chương cuối kể hành trình đưa thực hành nội tâm tới môi trường kỹ thuật. Tác giả bắt đầu với câu hỏi lớn về hòa bình và thu nhỏ nó thành việc một người có thể thực hiện hôm nay. Một lớp học công sở trở thành nơi thử cách nói về chú ý và lòng từ bi bằng ngôn ngữ quen thuộc.',
-'Điểm đáng học trong cách thiết kế ấy là bắt đầu từ một nhu cầu người học thật sự có. Một người có thể đến vì muốn tập trung khi làm việc và ở lại vì nhận ra mình đã lắng nghe con tốt hơn.'],
-['Ba hướng thay đổi','Hướng thứ nhất là thực hành trên chính mình trước khi thuyết phục người khác. Hướng thứ hai là đặt những câu hỏi có thể quan sát và kiểm chứng về thiền. Hướng thứ ba là tìm chỗ cho nó trong những hoạt động bình thường, để người bận rộn cũng có thể thử.',
-'Bạn có thể tự thử trong một tuần. Chọn một cuộc họp lặp lại, dừng một nhịp trước khi phản hồi và ghi lại số lần mình nhớ làm điều ấy. Xem thêm chất lượng trao đổi qua ý kiến của người tham gia. Mẫu nhỏ chỉ gợi điều nên thử tiếp, chưa chứng minh quan hệ nguyên nhân.'],
-['Lời kết · Điều gì đi theo bạn?','Một đóng góp bền thường bắt đầu từ điều vừa sức và có ý nghĩa. Có người chọn dành thêm một phút nghe đồng nghiệp mới, người khác chọn viết hướng dẫn để người sau bớt lúng túng. Hãy chọn việc mà bạn vẫn muốn làm khi không ai nhìn thấy.',
-'Đọc lại ghi chú đầu tiên của bạn. Chọn một thay đổi mình thực sự quan sát được và một điều vẫn khó. Lập một lời hẹn nhỏ với chính mình cho tuần tới, kể cả khi đó chỉ là hai phút bên Mầm Xanh.']
+// Keep previous saved passages and highlights readable.
+const lessons=[
+  [
+    [
+      "Một tin nhắn giữa buổi chiều",
+      "“Vẫn chưa xong à?” Vừa đọc xong mấy chữ ấy, bạn đã thấy nóng hai má. Bạn gõ một câu thật dài để giải thích mình đã vất vả ra sao. Rồi ngón tay dừng lại trên màn hình.",
+      "Trong khoảnh khắc ngắn ngủi đó, bạn chợt nhận ra mình đang sợ người khác nghĩ mình thiếu trách nhiệm. Hiểu được nỗi lo ấy, có lẽ bạn sẽ muốn hỏi xem người kia cần phần nào trước. Đó là một cách rất đời thường để bắt đầu tìm hiểu trí tuệ cảm xúc."
+    ],
+    [
+      "Năm năng lực trong một cuộc trò chuyện",
+      "Nhận ra mình đang lo là tự nhận thức. Để câu trả lời nằm yên trong bản nháp thêm một lát là tự điều chỉnh. Động lực giúp bạn nhớ đến lời hứa với người đang chờ.",
+      "Rồi bạn tự hỏi, hay là chiều nay họ cũng có một cuộc hẹn gấp? Sự đồng cảm bắt đầu từ chút tò mò ấy. Kỹ năng giao tiếp giúp bạn tìm lời để cả hai cùng đi tiếp. “Mình còn hai mục nữa. Bạn cần mình gửi trước mục nào cho kịp buổi chiều?”"
+    ],
+    [
+      "Từ chú ý đến thói quen",
+      "Có ba việc ta sẽ tập dần trong những chương tới. Trước hết, mình học cách nhận ra sự chú ý đã đi đâu và đưa nó trở về. Khi đã quen, mình có thể nhìn kỹ hơn những gì đang xảy ra trong lòng. Từ đó, mình tập đón người khác bằng thiện ý, kể cả trong những ngày khá mệt.",
+      "Khả năng thay đổi qua trải nghiệm, thường được gọi là tính mềm dẻo của não, là một lý do để ta kiên nhẫn với việc học. Còn trong đời thường, có một dấu hiệu gần gũi hơn để bạn nhận ra mình đang tiến bộ. Có lần nào gần đây bạn đã kịp nghe hết câu, dù rất muốn ngắt lời?"
+    ],
+    [
+      "Trong một thoáng chờ",
+      "Lần tới, khi chờ một tệp tải xuống, bạn thử để ý xem tay mình làm gì. Có khi ngón cái đã mở một ứng dụng khác từ lúc nào. Có khi bạn bắt gặp ý muốn ấy ngay khi nó vừa đến. Cả hai đều là dịp để làm quen với cách sự chú ý của mình dịch chuyển."
+    ],
+    [
+      "Khi cơ thể lên tiếng",
+      "Có người nhận ra nỗi lo ở bụng. Có người chỉ biết mình căng thẳng khi thấy hai vai đã nhô lên gần tai. Cùng một cảm giác ấy, vào một buổi chiều khác, có thể chỉ vì ta đã ngồi lâu.",
+      "Bạn có thể chọn một dấu hiệu quen thuộc để lắng nghe trong cuộc trò chuyện tới. Đến cuối ngày, thử nhớ lại lúc bạn nhận ra nó. Khi ấy, bạn cần thêm thời gian, một lời giải thích, hay đơn giản là một chút nghỉ ngơi?"
+    ]
+  ],
+  [
+    [
+      "Một chỗ ngồi vừa vặn",
+      "Bạn thử tìm một tư thế đủ vững để cơ thể được nghỉ. Hai bàn chân có chỗ tựa, hai tay đặt nhẹ trên đùi. Nếu thấy dễ chịu, bạn có thể khép mắt hoặc để ánh nhìn dừng ở một điểm gần mình.",
+      "Thử nhấc vai lên một chút rồi buông xuống. Bạn có nhận ra sự khác biệt giữa hai khoảnh khắc ấy không? Biết mình đang cảm thấy gì ngay khi điều ấy diễn ra là một cách làm quen với chánh niệm. Khi hơi buồn ngủ, bạn có thể mở mắt hoặc ngồi thẳng hơn đôi chút."
+    ],
+    [
+      "Một lần đi xa, một lần trở về",
+      "Trước khi bắt đầu, bạn có thể dành buổi tập này cho một điều mình trân trọng. Có lẽ chiều nay bạn muốn có mặt trọn vẹn hơn khi con kể chuyện ở lớp. Giờ thì thử tìm nơi bạn dễ cảm nhận hơi thở nhất, ở đầu mũi, ngực hay bụng.",
+      "Một lúc sau, bạn chợt thấy mình đang nghĩ xem tối nay sẽ ăn gì. À, tâm trí vừa đi xa một chút. Bạn có thể mỉm cười với ý nghĩ ấy rồi cảm nhận lần thở tiếp theo. Vậy là bạn vừa đi trọn một vòng luyện tập."
+    ],
+    [
+      "Chú bướm và cành cây",
+      "Hãy hình dung một cành non đang đung đưa theo hơi thở của bạn. Một chú bướm nhỏ vừa đáp xuống. Cành vẫn khẽ lên xuống, còn đôi chân bé xíu của chú bướm chỉ chạm vừa đủ để ở lại.",
+      "Bạn thử đặt sự chú ý lên hơi thở nhẹ như thế. Nếu thích, bạn có thể ngắm Mầm Xanh một lát rồi rời mắt khỏi màn hình. Nhịp hít vào bốn giây, thở ra sáu giây là một gợi ý. Bất cứ lúc nào, bạn cũng có thể trở về nhịp thở tự nhiên của mình."
+    ],
+    [
+      "Khi có điều làm mình khó chịu",
+      "Đầu gối hơi căng. Rồi một ý nghĩ đến, “Sao mình ngồi thiền vụng thế?”. Ngay sau đó là ý muốn đứng dậy. Bạn vừa nhận thấy ba điều khác nhau, một cảm giác trong người, cách mình đánh giá nó và điều mình muốn làm tiếp.",
+      "Nếu thấy đau, bạn cứ đổi tư thế hoặc dừng lại. Với một tiếng động bất chợt, bạn có thể thử nghe âm thanh ấy từ khi vang lên đến lúc tan đi. Khi đã sẵn lòng, hãy trở về với hơi thở."
+    ],
+    [
+      "Ở lại và nhìn rõ",
+      "Có lúc ta ngồi rất yên mà mọi thứ cứ mờ đi. Lúc khác, ta nghe rõ từng âm thanh nhưng sự chú ý lại chạy từ nơi này sang nơi khác. Sự ổn định giúp ta ở lại, còn sự sáng rõ giúp ta nhận ra điều đang đổi thay. Bạn thử ở lại với một lần hít vào và để ý xem luồng khí chạm đầu mũi rõ nhất lúc nào."
+    ],
+    [
+      "Bao lâu là vừa?",
+      "Có những sáng, hai phút sau khi pha trà là khoảng thời gian dễ dành cho mình nhất. Nếu chừng ấy khiến bạn muốn trở lại vào sáng mai, cứ bắt đầu từ đó. Khi đã thấy quen, bạn có thể ngồi thêm một chút.",
+      "Đôi khi, bạn sẽ thấy lòng dịu xuống. Cũng có hôm, bao nhiêu việc còn dang dở cứ lần lượt hiện ra. Nếu hôm ấy bạn nhận ra mình đang bận lòng và trở về được một lần, buổi tập đã có ý nghĩa rồi."
+    ]
+  ],
+  [
+    [
+      "Từ bàn chân đến bàn tay",
+      "Trên một đoạn đường bằng phẳng và an toàn, bạn thử đi chậm hơn thường lệ một chút. Vẫn mở mắt nhìn đường, bạn cảm nhận sức nặng chuyển từ chân này sang chân kia. Mỗi bước chân lại cho bạn một nơi để trở về.",
+      "Trong bữa cơm, có thể nơi ấy là hơi ấm của miếng cơm đầu tiên. Khi rửa bát, đó có thể là dòng nước chảy qua kẽ tay. Bạn cứ chọn một khoảnh khắc thật quen trong ngày để làm quen với nó thêm lần nữa."
+    ],
+    [
+      "Nghe hết một câu chuyện",
+      "Khi một người bạn đang kể chuyện, đôi khi ta nghe thấy cả câu trả lời của mình ở trong đầu. Lời khuyên đã sẵn sàng, trong khi người kia vẫn còn đang tìm lời. Bạn có thể nhận ra sự nôn nóng ấy và dành thêm một chút im lặng cho họ.",
+      "Nếu muốn tập cùng nhau, hai bạn chọn một chủ đề nhẹ nhàng và thống nhất rằng ai cũng có thể dừng. Một người kể, người kia nghe. Sau đó, người nghe thử nói lại điều mình hiểu để bạn mình bổ sung trước khi cả hai đổi vai."
+    ],
+    [
+      "Một chiếc lá và cả khu vườn",
+      "Bạn thử hình dung mình đang nhìn những đường gân trên một chiếc lá. Rồi tầm mắt lùi ra, đủ rộng để thấy khoảng vườn đang lay động. Chú ý tập trung và nhận biết mở cũng có thể thay phiên nhau dịu dàng như vậy.",
+      "Bạn có thể bắt đầu từ cảm giác ở bàn chân, mở rộng ra toàn thân và những âm thanh xung quanh, rồi trở về bàn chân. Trong một cuộc họp, đôi khi ta cũng cần vừa nghe kỹ một ý, vừa nhận ra trong phòng còn ai đang muốn nói."
+    ],
+    [
+      "Một cuộc hẹn nho nhỏ",
+      "Nếu có một người bạn cùng tập, hai bạn có thể hẹn nhau mười lăm phút mỗi tuần. Kể nhau nghe một lần mình nhớ, một lần mình quên và một điều khiến mình bất ngờ. Trước khi chia tay, thử hỏi xem cả hai đã có đủ thời gian để nói điều mình muốn nói chưa."
+    ],
+    [
+      "Sau những ngày bận rộn",
+      "Một thói quen dễ trở thành thân thuộc hơn khi đi cùng việc mình vẫn làm. Chẳng hạn, mỗi lần đặt cốc cà phê xuống bàn, bạn dành một hơi thở để cảm nhận hai vai. Sau đó, để ý xem có điều gì dễ chịu mà bạn muốn nhớ.",
+      "Nếu vài ngày trôi qua mà bạn quên mất lời hẹn ấy, hôm nay mình lại bắt đầu từ chiếc cốc. Những ngày đã tập vẫn còn trong khu vườn. Bạn cứ thong thả trở về."
+    ]
+  ],
+  [
+    [
+      "Gọi tên một ngày chưa như ý",
+      "Thử nhớ lại một hôm bạn về nhà với ý nghĩ “Hôm nay thật tệ”. Nếu nhìn gần hơn, có lẽ buổi sáng vẫn khá dễ chịu. Chỉ đến lúc đứng lên trình bày, bạn mới thấy vai cứng lại, giọng mình nhanh dần và nỗi lo quên ý bắt đầu xuất hiện.",
+      "Nhận biết cảm xúc giúp bạn thấy điều gì đã tác động đến mình. Tự đánh giá giúp bạn nhận ra cả phần mình làm được lẫn chỗ còn lúng túng. Từ hai điều ấy, sự tự tin có chỗ để lớn lên. Bạn biết mình có thể làm gì và khi nào nên nhờ giúp đỡ."
+    ],
+    [
+      "Đi một vòng quanh cơ thể",
+      "Bạn có thể để sự chú ý chầm chậm đi qua vùng trán, hàm, cổ và hai vai. Tiếp đến là đôi tay, lưng, bụng, rồi xuống tận các ngón chân. Chỗ này ấm, chỗ kia hơi nặng. Ở vài nơi, có thể bạn chưa cảm thấy gì rõ rệt. Cứ để mọi thứ như vậy.",
+      "Nếu muốn khám phá thêm, bạn thử nhớ lại một niềm vui nhỏ gần đây. Khi hình ảnh ấy hiện lên, vùng nào trong người thay đổi đầu tiên? Sau đó, bạn có thể trở về với cảm giác được chiếc ghế nâng đỡ và cảm nhận cả cơ thể cùng một lúc."
+    ],
+    [
+      "Trang giấy để ngỏ",
+      "Có những điều chỉ khi viết ra ta mới biết mình đang nghĩ đến. Bạn thử cho phép vài dòng đầu còn lộn xộn, câu sau có thể bỏ dở câu trước. Sau vài phút, đọc lại và để ý xem từ nào cứ trở đi trở lại.",
+      "Chẳng hạn, bạn viết “Mọi người đều thất vọng về mình”. Điều bạn tận mắt thấy có lẽ là hai người im lặng sau phần trình bày. Còn điều họ thật sự nghĩ vẫn là một câu hỏi. Bạn có thể chia trang giấy thành ba phần, ghi điều đã xảy ra, cách mình hiểu và điều mình còn muốn hỏi."
+    ],
+    [
+      "Khi mình chưa biết",
+      "“Tôi chưa rõ vì sao việc này xảy ra. Chiều nay tôi sẽ xem lại cùng nhóm, rồi báo với bạn.” Bạn cảm thấy thế nào khi nghe một người phụ trách nói như vậy? Sự tự tin đôi khi nghe rất bình dị. Ta có thể nói rõ phần còn đang đoán và biết mình sẽ tìm đến ai để hiểu thêm."
+    ],
+    [
+      "Một cảm xúc ghé qua",
+      "“Tôi là người nóng tính” nghe như một lời kết luận đã khép lại. Còn khi nói “Tôi thấy cơn giận dâng lên lúc bị ngắt lời”, bạn có thể nhìn ra cả thời điểm, hoàn cảnh và cơ hội để lựa chọn cách đáp lại. Bạn vẫn có thể xin lỗi nếu lời mình nói đã làm ai đó buồn.",
+      "Với những điều làm tốt, mình cũng có thể nhìn kỹ như vậy. Lần gần nhất bạn vượt qua một việc khó, kỹ năng nào đã giúp bạn? Ai đã ở bên bạn? Lần tới, có điều gì bạn muốn nhờ họ giúp sớm hơn?"
+    ]
+  ],
+  [
+    [
+      "Trước khi đáp lời",
+      "Ai đó vừa chê bản đề xuất bạn đã thức khuya để hoàn thành. Mặt nóng lên, tay siết lại. Có thể bạn muốn cãi ngay, hoặc chỉ muốn im lặng cho qua. Nhận ra phản ứng quen thuộc ấy là lúc bạn có thêm một lựa chọn.",
+      "Có khi điều bạn cần nói là “Cho mình một lát để nghĩ đã nhé”. Khi quay lại, bạn có thể nhận phần mình làm chưa trọn, sửa lời hẹn cho vừa sức và nói rõ điều mình cần. Tự chủ cũng nằm trong cách ta giữ lời với nhau sau một phút bối rối."
+    ],
+    [
+      "Nỗi khó ban đầu và điều đến sau",
+      "Hẳn bạn còn nhớ cảm giác chùng xuống ngay khi phát hiện mình gửi nhầm một bản nháp. Rồi cả buổi chiều, bạn cứ hình dung từng người đang nghĩ gì về mình. Sự cố đã qua, còn câu chuyện trong đầu thì vẫn tiếp diễn.",
+      "Khi nhận ra mình đang tua lại chuyện cũ, bạn thử hỏi điều gì còn có thể sửa ngay. Có lẽ bạn chỉ cần gửi lại đúng tệp và xin lỗi người nhận. Sau đó, nếu còn ngượng, cứ cho cảm giác ấy một chút thời gian để lắng xuống."
+    ],
+    [
+      "Năm bước để có thêm lựa chọn",
+      "Trong sách, cụm từ Siberian North Railroad gợi nhớ một trình tự năm bước. Dừng việc sắp làm. Thở một hơi tự nhiên. Quan sát cơ thể và ý nghĩ. Nghĩ xem điều gì thực sự quan trọng. Cuối cùng, chọn cách đáp lại mà mình muốn chịu trách nhiệm.",
+      "Một cộng sự lại trễ hẹn. Bạn đặt điện thoại xuống, thở ra và nhận ra mình đang lo mất khách. Nghĩ đến điều khách cần biết lúc này, bạn nhấc máy lên với một câu hỏi khác. “Phần nào đã sẵn sàng để mình gửi trước cho khách?”"
+    ],
+    [
+      "Ba cách dịu lại",
+      "Khi cảm xúc còn mạnh, bạn có thể nhìn một vật gần mình hoặc đếm chậm vài nhịp. Khi đã dễ chịu hơn, thử xem mình còn cách hiểu nào khác về việc vừa xảy ra. Cũng có lúc bạn chỉ cần để cảm xúc đi qua một chút rồi mới hành động. Bạn có thể chọn cách hợp với mình và hẹn lúc trở lại câu chuyện còn dang dở."
+    ],
+    [
+      "Ở bên mình khi thấy khó",
+      "Có lẽ cơn giận đang nhắc bạn rằng một điều rất quý vừa bị xem nhẹ. Bạn có thể nghe lời nhắc ấy, rồi tự chọn cách bảo vệ điều mình trân trọng. Đôi khi đó là một lời đề nghị rõ ràng, đôi khi là rời khỏi một cuộc trò chuyện đang làm bạn tổn thương.",
+      "Nếu một ký ức khiến bạn thấy quá sức, bạn cứ dừng bài tập, mở mắt và nhìn quanh. Cảm nhận bàn chân chạm sàn hoặc tựa lưng vào ghế. Bạn có thể bỏ qua phần này và tìm đến một người mình tin cậy khi cần."
+    ]
+  ],
+  [
+    [
+      "Điều gì nuôi mình mỗi ngày?",
+      "Một bữa sáng ngon lành, một buổi mải mê sửa chiếc xe cũ, một chiều đưa người thân đi khám. Mỗi việc có thể mang lại một niềm vui riêng. Có niềm vui đến ngay từ giác quan, có sự say mê khi ta dốc lòng, và có niềm vui lặng lẽ vì mình vừa làm được điều có ý nghĩa.",
+      "Khi công việc trở nên nhạt nhẽo, bạn có thể thử nhìn vào ba điều. Mình được tự chọn cách làm đến đâu? Mình có đang giỏi dần lên ở một việc nào đó? Và mình có dịp gặp người được hưởng lợi từ việc này chưa?"
+    ],
+    [
+      "Một thử thách vừa tầm",
+      "Khi một việc đã quá quen, ta dễ lơ đãng. Khi có quá nhiều điều lạ cùng lúc, ta lại bận xoay xở. Ở khoảng giữa, một mục tiêu rõ ràng cùng phản hồi kịp thời có thể giúp ta đắm mình trong công việc. Cảm giác ấy thường được gọi là trạng thái dòng chảy.",
+      "Bạn thử nhớ ba lần trong tuần mình thấy đầy sức sống. Có khi cả ba đều là lúc bạn giải thích một điều khó cho người mới. Nếu vậy, bạn muốn dành thêm chút thời gian nào trong tuần tới cho việc ấy?"
+    ],
+    [
+      "Một ngày trong tương lai",
+      "Thử hình dung một ngày bình thường của bạn vài năm nữa. Sáng ấy bạn thức dậy ở đâu? Bạn sẽ ngồi làm việc cùng ai, dành buổi chiều cho điều gì và muốn mang tâm trạng nào về nhà?",
+      "Nếu kể ngày ấy cho một người thân, bạn thử hỏi họ nghe thấy điều gì quan trọng với bạn nhất. Biết đâu bạn nhận ra mình đang mong những bữa cơm có đủ mọi người. Tối nay, có một việc nhỏ nào bạn có thể thu xếp để gần hơn với mong ước ấy?"
+    ],
+    [
+      "Khi chưa muốn bắt đầu",
+      "Có những việc mình rất muốn làm mà bước đầu lại quá lớn. Khi ấy, thử thu nhỏ nó xuống còn năm phút. Cũng có việc ta đã làm rất thạo nhưng dần quên mất nó có ích cho ai. Một cuộc gặp với người đang dùng thành quả của bạn có thể gợi lại lý do ban đầu. Bạn thấy mình gần với trường hợp nào hơn?"
+    ],
+    [
+      "Sau một lần được, một lần mất",
+      "Khi nhớ đến một thành công nho nhỏ, hãy cho mình vài giây để tận hưởng cảm giác ấy. Rồi bạn thử cảm nhận bàn chân đang chạm đất. Lúc gặp chuyện không như ý, chỗ tựa quen thuộc này vẫn ở đó, để bạn có thể trở về trước khi nhìn lại.",
+      "“Mình lúc nào cũng làm hỏng mọi việc” là một câu rất nặng để mang theo. Có lẽ điều vừa xảy ra cụ thể hơn nhiều. “Tuần này mình ước tính thiếu hai ngày cho khâu kiểm tra.” Bây giờ bạn đã có một điều để thử làm khác vào tuần sau."
+    ]
+  ],
+  [
+    [
+      "Đến gần mà vẫn có chỗ cho mình",
+      "Khi nghe người thân kể một chuyện buồn, có lúc ta thấy lòng mình cũng chùng xuống. Lúc khác, ta hình dung nếu ở hoàn cảnh ấy thì họ đã phải xoay xở thế nào. Cảm được một phần nỗi buồn và thử nhìn từ vị trí của họ là hai mặt của sự đồng cảm.",
+      "Dẫu gần gũi đến đâu, ta vẫn có thể hiểu nhầm một ánh mắt hay một khoảng lặng. Bạn có thể hỏi khẽ “Mình thấy bạn im đi một lúc. Có điều gì bạn muốn kể thêm không?”. Và nếu chính mình đã quá mệt, bạn có thể xin hẹn một lúc khác để lắng nghe trọn vẹn hơn."
+    ],
+    [
+      "Một điều mình và bạn cùng có",
+      "Trước khi gặp một người đang bất đồng với mình, bạn thử nhớ rằng người ấy có lẽ cũng từng lo bị hiểu lầm, từng mong được ghi nhận và từng có những ngày chẳng biết phải làm sao. Trong bài tập Just Like Me, mình dành thời gian nhận ra vài nét chung bé nhỏ ấy.",
+      "Từ đây, bạn có thể thử gửi một lời chúc thầm, “Mong bạn được bình an”. Đó là cách bước vào thiền tâm từ. Bạn cứ bắt đầu với người khiến mình thấy an tâm. Bạn có quyền giữ khoảng cách với người đã làm mình tổn thương."
+    ],
+    [
+      "Lòng tin lớn lên từng chút",
+      "Hãy nhớ lại một người khiến bạn thấy mình được lắng nghe. Có lẽ họ đã đợi bạn nói xong, hỏi thêm một câu rất vừa vặn, rồi để bạn sửa lại điều họ vừa hiểu. Những cử chỉ nhỏ như thế giúp lòng tin có thời gian lớn lên.",
+      "Khi ai đó bảo “Tớ làm không kịp”, bạn có thể thử nói “Nghe như cậu đang thiếu thời gian và cũng hơi lo. Tớ hiểu vậy có đúng không?”. Nếu họ đáp “Thật ra tớ đang bực”, bạn vừa biết thêm một điều mà chỉ người trong cuộc mới có thể kể."
+    ],
+    [
+      "Trước khi bước vào cuộc họp",
+      "Khi còn chưa rõ đầu đuôi, bạn có thể dành chỗ cho ba khả năng. Có lẽ đôi bên cùng muốn bảo vệ một điều, người kia có lý do mình chưa biết và họ đang nhìn thấy một phần thông tin mình còn thiếu. “Bạn đang thấy rủi ro nào mà mình chưa thấy?” là một cách mở lời. Nếu có điều gây tổn hại, mình vẫn cần nói rõ và đặt giới hạn."
+    ],
+    [
+      "Những người ở ngoài khung hình",
+      "“Nhờ bản tóm tắt của bạn mà sáng nay cả nhóm đã quyết định được ngay.” Lời cảm ơn có một chi tiết cụ thể giúp người nghe biết việc mình làm đã có ích với ai và có ích thế nào.",
+      "Khi một ý tưởng mãi chưa được thực hiện, bạn thử vẽ ra những người có liên quan. Ai quyết định, ai trực tiếp làm, ai sẽ chịu ảnh hưởng lâu nhất? Có thể một người rất hiểu vấn đề vẫn chưa từng được mời vào cuộc trò chuyện."
+    ]
+  ],
+  [
+    [
+      "Từ thấu hiểu đến một việc có ích",
+      "Bạn nhận ra đồng nghiệp đã ở lại muộn ba tối liền. Sự đồng cảm giúp bạn hình dung phần nào những ngày dài của họ. Lòng từ bi đưa bạn đến gần thêm một bước, muốn làm gì đó để họ bớt vất vả. Trước khi nhận làm thay, bạn có thể hỏi xem họ thật sự cần gì.",
+      "Có thể họ chỉ cần bạn giúp chọn việc nào được phép để sang tuần. Khi cùng chịu trách nhiệm về một kết quả, ta vẫn có thể nói rõ phần chưa đạt, lắng nghe điều đang cản trở và cùng hẹn một mốc vừa sức để xem lại."
+    ],
+    [
+      "Hai cách tập lòng từ bi",
+      "Có lần nào ai đó đã làm một việc rất nhỏ khiến cả ngày của bạn nhẹ đi? Bạn thử nhớ lại cảm giác khi được giúp, rồi hình dung mình mang một chút ân cần ấy đến cho người kế tiếp. Khi mở mắt, bạn muốn làm điều gì đầu tiên?",
+      "Tonglen là một cách quán tưởng đòi hỏi sự sẵn lòng. Trong bài tập nhẹ ở đây, khi hít vào, bạn chỉ nhận biết một điều khó vừa sức. Khi thở ra, bạn thầm mong người ấy được nhẹ lòng. Nếu hình ảnh ấy làm bạn nặng nề, hãy dừng lại và trở về với hơi thở quen thuộc."
+    ],
+    [
+      "Năm điều ta thường bận lòng",
+      "Khi nhận tin có thay đổi, ta thường ngầm tự hỏi “Mình còn được tôn trọng không? Sắp tới sẽ thế nào? Mình được tự quyết phần nào? Mình còn thuộc về nhóm chứ? Việc này có công bằng không?”. Năm câu hỏi ấy lần lượt gợi đến địa vị, sự chắc chắn, quyền tự chủ, sự gắn kết và tính công bằng trong mô hình SCARF.",
+      "Giả sử bạn cần đổi người phụ trách một dự án. Bạn có thể báo riêng trước, nói rõ khi nào việc chuyển giao diễn ra và để người cũ chọn cách bàn giao. Hãy cùng họ xác định vai trò sắp tới và chia sẻ những tiêu chí đã dẫn đến quyết định này."
+    ],
+    [
+      "Bên dưới một cuộc trò chuyện khó",
+      "Khi hai người kể lại cùng một sự việc, mỗi người có thể nhớ một phần khác nhau. Bên dưới chuyện đã xảy ra còn có những cảm xúc chưa được nói. Sâu hơn nữa, có thể là nỗi lo “Liệu chuyện này có nghĩa là mình chẳng đủ giỏi?”.",
+      "Trước khi mở lời, bạn thử nhớ xem mình mong điều gì sẽ tốt hơn sau buổi nói chuyện. Bạn có thể bắt đầu từ điều cả hai đều quan sát được. “Hai lần gần đây, chúng mình đều phải dời lịch giao hàng. Mình muốn nghe xem phía bạn đã gặp chuyện gì.”"
+    ],
+    [
+      "Khi mình cũng sẵn lòng thay đổi",
+      "Đề nghị người khác thay đổi thường dễ hơn nhận ra phần mình đã góp vào rắc rối. Bạn có thể bắt đầu bằng thiện ý, hỏi cho hiểu và cùng người kia tìm một điều để học. Nếu có nỗi giận còn vướng lại, hãy cho mình thời gian. Tha thứ là lựa chọn của bạn. Trách nhiệm sửa chữa điều đã xảy ra vẫn cần được làm rõ."
+    ],
+    [
+      "Một lần đọc lại trước khi gửi",
+      "Trong thư, người nhận khó nghe thấy giọng nói của mình. Bạn thử đọc bản nháp bằng tâm trạng của một người đang vội. Chỗ nào dễ nghe thành lời trách? Nếu bỏ đi lời đoán về động cơ của họ, bạn còn muốn nói rõ sự việc và lời đề nghị nào?",
+      "Đôi khi, sau vài lượt thư, ta nhận ra cả hai đang hiểu một chữ theo hai nghĩa khác nhau. Nếu người kia thuận tiện, một cuộc gọi ngắn có thể giúp đôi bên nghe được cả sự ngập ngừng và thiện ý trong giọng nói của nhau."
+    ]
+  ],
+  [
+    [
+      "Từ một lớp học ở Google",
+      "Ở phần cuối cuốn sách, Chade-Meng Tan kể về mong ước góp phần vào hòa bình và hành trình đưa việc rèn luyện nội tâm vào môi trường làm việc tại Google. Điểm bắt đầu của lớp học lại rất gần với những bận tâm thường ngày của người đi làm.",
+      "Có người đến vì muốn tập trung lâu hơn khi viết mã. Một thời gian sau, điều khiến họ vui có thể là một buổi tối ngồi nghe con kể chuyện mà quên hẳn chiếc điện thoại. Còn bạn, lý do khiến bạn mở cuốn sách lần đầu là gì?"
+    ],
+    [
+      "Từ mình đến những người bên cạnh",
+      "Có ba hướng bạn có thể mang theo. Tự mình trải nghiệm điều muốn chia sẻ. Tìm một cách quan sát xem nó có giúp ích thật không. Rồi mời người khác cùng thử, nếu điều ấy cũng có ý nghĩa với họ.",
+      "Chẳng hạn, trong một tuần, bạn thử dừng một nhịp trước khi trả lời ở cuộc họp quen thuộc. Cuối mỗi buổi, ghi lại một lần bạn nhớ dừng hoặc một lần bạn lỡ ngắt lời. Nếu thấy thích hợp, hãy hỏi một người cùng họp xem họ có cảm thấy dễ nói hết ý hơn không."
+    ],
+    [
+      "Một phút cho cả nhóm",
+      "Bạn có thể mời mọi người dành phút đầu buổi để có mặt ở nơi mình đang ngồi. Người muốn ngồi yên có thể ngồi yên. Người khác có thể xem lại lịch hoặc ghi ra điều quan trọng nhất hôm nay. Mỗi người được tự chọn và giữ riêng trải nghiệm của mình. Sau vài buổi, hãy cùng hỏi xem cả nhóm có muốn giữ phút ấy lại không."
+    ],
+    [
+      "Điều bạn muốn mang theo",
+      "Có người sẽ giữ thói quen thở một hơi trước khi nhấc máy. Có người muốn dành thêm một phút nghe đồng nghiệp mới. Một việc mình có thể làm đều đặn, dù nhỏ đến đâu, cũng có thể khiến ngày của một người khác dễ chịu hơn.",
+      "Bạn thử giở lại dòng ghi chú đầu tiên của mình. Có điều gì đã đổi khác? Điều gì vẫn làm bạn thấy khó? Nếu muốn, bạn có thể viết một lời hẹn thật nhỏ cho ngày mai. Còn bây giờ, mình cùng nghỉ một lát. Hơi thở vẫn ở đây."
+    ]
+  ]
 ]
-]
-
-// Further applications and checks authored for An.
-const fieldNotes=[
- ['Một phép thử cho sự chú ý','Khi chờ một tệp tải xuống, để ý xem bàn tay có tự mở ứng dụng khác không. Tách ba thời điểm: vừa thấy thanh tiến độ, vừa có ý muốn chuyển việc, vừa chạm vào biểu tượng. Chọn thời điểm sớm nhất bạn thực sự nhận ra. Lần sau thử dừng ở đó. Tập như vậy biến một khái niệm vô hình thành một hành vi bạn quan sát được.'],
- ['Ổn định và sáng rõ','Một ngọn đèn đứng yên trong sương cho ta hình ảnh về ổn định mà thiếu rõ ràng. Một đèn pin lia rất nhanh có thể làm lộ từng chi tiết nhưng chẳng ở lại đủ lâu. Trong lúc thiền, thử tự hỏi cả hai câu. Tôi có ở lại với cảm giác này không? Tôi có cảm thấy nó đủ rõ để nhận ra thay đổi nhỏ không? Nếu quá mờ hãy tò mò về một chi tiết. Nếu quá gắng sức hãy lùi lại một chút.'],
- ['Một cuộc hẹn với bạn tập','Hẹn nhau mỗi tuần một lần, khoảng mười lăm phút. Kể điều đã làm được, chỗ đã quên và một lần thấy bài tập xuất hiện ngoài đời. Người nghe phản ánh lại trước khi đổi vai. Dành phút cuối xem cách trò chuyện vừa rồi có cho cả hai đủ không gian không. Khi thiết lập thói quen, có thể dừng sớm hơn khả năng tối đa để ngày mai còn muốn quay lại.'],
- ['Tự tin khi chưa biết','Một quản lý có thể thừa nhận “Tôi chưa hiểu nguyên nhân” mà vẫn đưa ra bước kế tiếp. Thử tách việc mình biết, việc mình đang đoán và người có thể giúp xác minh. Bạn có thể vừa tin vào khả năng học của mình vừa cập nhật đánh giá khi có dữ liệu mới.'],
- ['Ba lối ra khi bị cuốn đi','Đầu tiên, dịch chuyển chú ý bằng cách đếm chậm hoặc nhìn một vật ở gần. Khi đủ khoảng trống, xét lại cách hiểu tình huống, kể cả ảnh hưởng của trải nghiệm cũ. Cuối cùng, thử để phần cảm xúc còn lại đi qua mà không vội hành động. Ba cách có thể dùng riêng. Đổi chú ý chỉ là tạm nghỉ nếu vấn đề vẫn cần một cuộc trao đổi.'],
- ['Hai kiểu trở ngại','Đôi khi việc đúng với giá trị nhưng bước đầu quá lớn. Hãy thu nhỏ bước ấy cho tới khi bắt đầu được. Đôi khi bạn làm rất giỏi nhưng chẳng thấy việc ấy có ý nghĩa. Hãy gặp một người nhận kết quả hoặc thử giao lại một phần. So sánh động lực sau hai thay đổi để hiểu mình thiếu kỹ năng, quyền lựa chọn hay liên hệ với mục đích.'],
- ['Ba giả định khi bước vào cuộc họp','Khi chưa có bằng chứng trái ngược, thử khởi đầu bằng ba khả năng. Mọi người có một lợi ích chung muốn bảo vệ. Hành vi khó hiểu có thể không bắt nguồn từ ác ý. Mỗi lập trường có thể có lý trong phần thông tin người đó nắm. Hãy hỏi “Bạn đang thấy rủi ro nào mà mình chưa thấy?”. Nếu có tổn hại thật, vẫn cần ghi nhận và đặt giới hạn.'],
- ['Sức ảnh hưởng từ những việc nhỏ','Trước khi đề nghị ai thay đổi, hãy kiểm tra họ đã có cơ hội được hiểu chưa. Nghĩ về bốn điều có thể làm được: giữ thiện chí, hỏi để hiểu, buông phần oán trách khi sẵn lòng và học cùng nhau. Tha thứ là lựa chọn cá nhân và không buộc bạn bỏ qua trách nhiệm. Sau buổi trao đổi, ghi điều chính bạn sẽ làm khác.'],
- ['Từ thực hành cá nhân đến thói quen nhóm','Mời cả nhóm dành một phút đầu buổi để đến với công việc hiện tại. Ai muốn có thể ngồi yên, xem lịch hoặc ghi một điều ưu tiên. Không yêu cầu ai chia sẻ chuyện riêng. Sau vài lần, hỏi xem khoảng dừng ấy giúp gì, vướng gì và có nên giữ lại hay không.']
-]
-fieldNotes.forEach((p,i)=>lessons[i].splice(lessons[i].length-1,0,p))
-const checks=[
- ['Một đồng nghiệp nói “Bản này khó đọc”. Bạn nóng mặt. Việc nào cho thêm thông tin trước khi trả lời?','Đoán họ đang định làm bạn mất mặt.','Nhận ra cảm giác rồi hỏi đoạn nào gây khó.',1,'Cảm giác của bạn là dữ kiện về chính bạn. Ý định của người nói vẫn cần được kiểm tra.'],
- ['Bạn vừa nhận ra mình đã nghĩ tới công việc suốt mấy phút. Làm gì tiếp?','Ghi nhận rồi trở lại một lần thở.','Tập bù bằng cách ép mình thở sâu.',0,'Nhận ra và trở lại là một lượt luyện tập trọn vẹn.'],
- ['Bạn đang nghe một người bạn kể chuyện và bỗng nghĩ ra lời khuyên rất hay.','Ngắt lời ngay để khỏi quên.','Nhận biết thôi thúc, nghe hết rồi hỏi họ muốn gì.',1,'Lắng nghe tạo cơ hội hiểu nhu cầu trước khi đưa giải pháp.'],
- ['Câu nào giúp bạn tự đánh giá sát hơn?','Trong phần hỏi đáp, tôi bỏ sót hai ý.','Tôi chẳng có khả năng thuyết trình.',0,'Mô tả cụ thể chỉ ra bước tiếp theo, chẳng hạn ghi lại từng ý người nghe hỏi.'],
- ['Bạn bị ngắt lời hai lần. Cách nào vừa tôn trọng cảm xúc vừa đặt giới hạn?','Cười cho qua dù trong lòng rất bực.','Dừng một nhịp và xin nói hết ý trước khi nghe phản hồi.',1,'Bạn có thể giữ bình tĩnh và vẫn đưa ra một đề nghị rõ ràng.'],
- ['Một lần thử không thành. Bạn có thể kiểm chứng kết luận nào?','Tôi sẽ luôn thất bại.','Lần này tôi chưa hỏi người dùng trước khi làm.',1,'Một giả thuyết cụ thể mở ra cơ hội đổi cách thử.'],
- ['Người kia im lặng khi nghe đề xuất. Bạn muốn biết họ cảm thấy gì.','Hỏi xem họ muốn chia sẻ băn khoăn hay cần thêm thời gian.','Kết luận họ không ủng hộ mình.',0,'Hãy để người kia xác nhận hoặc sửa cách hiểu của bạn.'],
- ['Một thay đổi bất ngờ khiến nhóm lo mất quyền quyết định. Nên bắt đầu từ đâu?','Nói rõ phần bắt buộc và cho nhóm chọn cách thực hiện.','Chỉ nhắc lại rằng quyết định đã chốt.',0,'Phân biệt điều cố định với điều được lựa chọn giúp làm rõ cả sự chắc chắn lẫn quyền tự chủ.'],
- ['Bạn muốn biết thói quen dừng trước khi trả lời có giúp lắng nghe tốt hơn không.','Dựa vào tổng số phút đã thiền.','Ghi lại lần bạn ngắt lời và hỏi người cùng trò chuyện.',1,'Hành vi thực tế và phản hồi của người trong cuộc liên quan trực tiếp hơn tới kỹ năng muốn quan sát.']
-]
-function quiz(j){
-  const [q,a,b]=checks[j]
-  return `<section id=quiz class="card quiz"><small>Thử áp dụng · ${j+1}/9</small><p>${q}</p>
-    ${[a,b].map((v,n)=>'<button class="list" onclick="answerQuiz('+j+','+n+')">'+(n?'B. ':'A. ')+v+'</button>').join('')}
-    <p id=feedback aria-live=polite></p></section>`
-}
-function answerQuiz(j,n){
-  const q=checks[j]
-  el('feedback').textContent=(n===q[3]?'Đúng hướng. ':'Thử cân nhắc ý '+(q[3]?'B':'A')+'. ')+q[4]
-}

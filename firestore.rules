@@ -1,0 +1,26 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owner(uid) {
+      return request.auth != null && request.auth.uid == uid
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && request.auth.token.email_verified == true;
+    }
+    match /members/{uid} {
+      function validHead() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['revision','count'])
+          && d.revision is int && d.count is int && d.count >= 1 && d.count <= 12;
+      }
+      allow get: if owner(uid);
+      allow create: if owner(uid) && validHead() && request.resource.data.revision == 1;
+      allow update: if owner(uid) && validHead() && request.resource.data.revision == resource.data.revision + 1;
+      match /parts/{index} {
+        allow get, delete: if owner(uid);
+        allow create, update: if owner(uid) && index.matches('([0-9]|1[01])')
+          && request.resource.data.keys().hasOnly(['content'])
+          && request.resource.data.content is bytes && request.resource.data.content.size() <= 600000;
+      }
+    }
+  }
+}

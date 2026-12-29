@@ -1,0 +1,162 @@
+/* A single local illustration for the notebook and Google sign-in. */
+:root{--journal-art:url(data:image/webp;base64,__PAPER__)}
+main:has(.bookHome) header{margin-bottom:14px}
+.bookHome,.paperWelcome{--wash:linear-gradient(115deg,#edf3e4 0%,#fbf3d9 68%,#f6e7c1)}
+.dark :is(.bookHome,.paperWelcome){--wash:linear-gradient(110deg,#214339 15%,#364737 75%,#514329)}
+.bookCover,.paperWelcome{position:relative;isolation:isolate;background:var(--wash);overflow:hidden;border-radius:25px}
+.bookCover{padding:19px 5.5%;box-shadow:inset 0 0 0 1px #8877370a}
+.bookCover:before,.paperWelcome:before{content:"";position:absolute;inset:4px 2px 0 47%;background:var(--journal-art) no-repeat 50% 50%/contain;z-index:-1}
+.bookCover h1{font:normal clamp(2.2rem,9vw,2.8rem)/1.16 var(--display);letter-spacing:-.04em;color:var(--green);margin:2px 0 13px}
+.paperDay{display:block;color:var(--sub);font:.82rem/1.4 var(--title);width:max-content;max-width:59%;text-wrap:balance}
+.paperDay::first-letter,#paperDate::first-letter{text-transform:uppercase}
+.bookCover .pill,#entry .pill{min-height:44px;border-radius:24px;padding:9px 16px;font-size:.94rem;gap:8px}
+.bookCover svg,#entryActions svg{width:18px;height:18px}
+#login .paperWelcome{height:clamp(105px,20dvh,170px);margin:-12px -12px 18px;border-radius:18px}
+.paperWelcome:before{inset:3px 0;background-position:center}
+#login #loginTitle{font:normal 1.85rem/1.2 var(--display);letter-spacing:-.025em}
+#login #loginTitle,#login p{text-align:center}
+#login #googleLogin{color:white;background:#195e4b;border:none;border-radius:25px;min-height:49px}
+#login .remember{font-size:.95rem;justify-content:center}
+#login #loginStatus{font-size:.82rem}
+@media(max-height:640px){#login .paperWelcome{height:82px;margin-bottom:8px}#login #loginTitle{margin-top:6px}#login p{font-size:.92rem}}
+.bookStatus{display:flex;align-items:center;gap:8px;margin:0 3px}
+.bookStatus small{font-size:.78rem;display:flex;align-items:center;gap:6px;padding:8px 0 1px}
+.bookStatus small:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.bookStatus button{flex:none;font-size:.88rem}
+.bookHome .memoryNav{gap:0;margin:6px 0 10px}
+.bookHome .memoryNav button{background:none;border-radius:0;position:relative}
+.memoryNav button+button:before{content:"";position:absolute;left:0;height:18px;width:1px;background:var(--line)}
+.bookTabs{display:flex;gap:5px;background:var(--tint);padding:4px;border-radius:18px;margin-bottom:12px}
+.bookTabs button{flex:1;gap:7px;min-height:42px;color:var(--sub);border-radius:14px;font-size:.96rem}
+.bookTabs button[aria-pressed=true]{background:var(--paper);box-shadow:0 2px 6px #24392a0e;color:var(--accent)}
+.bookTabs button span{font:.78rem/1.5 var(--title);padding:0 6px;border-radius:10px;background:var(--bg)}
+.bookTabs button[aria-pressed=true] span{background:var(--tint)}
+.bookTools{display:flex;gap:9px}
+.bookTools label,.bookTools button{border:1px solid var(--line);border-radius:15px;background:var(--paper);min-height:46px}
+.bookTools label{color:var(--sub);flex:1;min-width:0;gap:10px;padding:0 12px}
+.bookTools label:focus-within{border-color:var(--action);box-shadow:0 0 0 2px var(--tint)}
+.bookTools input{border:0;outline:none;background:transparent;width:100%;padding:7px 0;font-size:1rem}
+.bookTools svg{width:20px;height:20px}
+#bookFilter{width:46px;flex:none}
+#bookFilter[aria-pressed=true]{background:var(--action);color:var(--bg)}
+.bookSummary{display:flex;align-items:center;justify-content:space-between;color:var(--sub);font-size:.9rem}
+.resetBook{font-size:.92rem;flex:none}
+.bookGroup{font: .9rem/1.5 var(--title);margin:19px 3px 9px;display:flex;align-items:center;gap:12px;color:var(--sub)}
+.bookGroup:after{content:"";height:1px;flex:1;background:var(--line)}
+#bookRows{scroll-margin-top:18px}
+.bookGroup{font-size:.94rem;color:var(--ink);margin-top:22px}
+.paperCard,.bookMark{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:19px;box-shadow:0 4px 16px #173c3008;margin:11px 0}
+.paperCard.pinned{background:linear-gradient(115deg,color-mix(in srgb,var(--sand) 55%,var(--paper)),var(--paper));border-color:color-mix(in srgb,var(--warm) 18%,var(--paper))}
+.bookRow{position:relative;display:block;width:100%;text-align:left;margin:0;padding:17px 18px 18px;white-space:normal;border-radius:19px;color:var(--ink)}
+.paperCard:has(.paperTags) .bookRow{padding-bottom:3px}
+.bookRow:hover{text-decoration:none!important}
+.paperCard:has(.bookRow:hover),.bookMark:hover{border-color:var(--action)}
+.bookRow>svg{position:absolute;right:12px;bottom:17px;width:16px;height:16px;color:var(--sub)}
+.paperCard:has(.paperTags) .bookRow>svg{display:none}
+.entryMeta{display:flex;gap:6px;align-items:center;flex-wrap:wrap;color:var(--sub);font:.82rem/1.45 var(--title);margin-bottom:9px}
+.entryMeta>svg{width:16px;height:16px;stroke-width:2;color:var(--warm)}
+.feelTag,.entryTags span{display:inline-flex;align-items:center;gap:6px;padding:3px 9px 3px 4px;border-radius:16px;background:var(--tint);color:var(--accent);font:.8rem/1.3 var(--title);margin-left:auto}
+.feelTag svg,.entryTags svg{height:21px;width:21px}
+.bookRow strong,.snippet{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding-right:12px}
+.bookRow strong{font:600 1.23rem/1.4 var(--display);letter-spacing:-.015em}
+.snippet{font:.97rem/1.6 system-ui,sans-serif;color:var(--sub);margin-top:5px}
+.paperTags{display:flex;flex-wrap:wrap;gap:0 12px;padding:0 17px 4px}
+.paperTags button{font-size:.87rem;min-height:42px;max-width:100%;text-align:left;display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.bookMark .bookRow{padding-right:56px}
+.bookMark .entryMeta{color:var(--accent)}
+.bookMark .bookRow strong{font-weight:400}
+.removeMark{position:absolute;top:calc(50% - 22px);right:6px;width:44px;border-radius:50%}
+.removeMark svg{width:20px;height:20px}
+.bookEmpty{text-align:center;padding:30px 12px 20px}
+.bookEmpty>svg{background:var(--tint);padding:14px;width:54px;height:54px;border-radius:50%;color:var(--accent)}
+.bookEmpty h2{margin:10px 0 0;font-size:1.15rem}
+.bookEmpty p{color:var(--sub);font-size:.94rem;margin:6px auto;max-width:29ch}
+.bookEmpty button svg{width:17px}
+.bookChoices{padding:7px 0 16px}
+.bookChoices .bookChoice{display:grid;gap:7px;font-family:var(--title);padding:9px 0;border:none!important}
+.bookChoice select{padding:10px 12px;border:1px solid var(--line);border-radius:13px;color:var(--text);background:var(--paper);font:1rem/1.5 system-ui;min-height:46px}
+/* The editor keeps save/close reachable while the page itself scrolls. */
+#entry{background:var(--paper);padding:0;max-height:min(94dvh,var(--entry-height,100dvh));overflow:hidden;width:min(94vw,620px);--page-edge:clamp(17px,5.6vw,32px)}
+#entry[open]{display:flex;flex-direction:column}
+#entryHead,#entryActions,.entryWhen,.paperTools,.turnPage{display:flex;align-items:center;gap:9px;justify-content:space-between;flex:none}
+#entryHead{border-bottom:1px solid var(--line);padding:10px 16px;background:var(--bg)}
+#entryHead h2{margin:0;font-size:1rem;flex:1;text-align:center}
+#entryHead:has(:only-of-type)>h2:last-child{margin-right:53px}
+#entryHead .round{background:none;border:none}
+#entryHead button:first-child{font:1.65rem system-ui}
+#entryBody,#entryEdit{overflow-y:auto;overscroll-behavior:contain;min-height:0;scrollbar-width:thin}
+#entryBody:empty{display:none}
+#entryBody{padding:22px var(--page-edge) 20px}
+.entryText{line-height:1.78;font-family:var(--display);white-space:pre-wrap;overflow-wrap:anywhere}
+.entryHeading{font:normal 1.85rem/1.28 var(--display);letter-spacing:-.022em;margin:0 0 16px;text-wrap:balance}
+.entryTags{display:flex;gap:6px}
+.entryTags span{margin:0 0 16px;padding:5px 12px}
+.turnPage{font-size:.86rem;color:var(--sub);margin:25px auto 0;width:160px}
+.turnPage button{width:44px;border-radius:22px;background:var(--tint)}
+.turnPage button:first-child svg{transform:rotate(180deg)}
+.turnPage svg{width:17px}
+#entryEdit{padding:14px var(--page-edge) 10px}
+.entryWhen{color:var(--sub);font:.87rem/1.4 var(--title)}
+.paperFeel{flex:none;background:var(--tint);border-radius:24px;gap:0;padding:0 8px 0 10px;min-height:42px}
+#moodFace svg{width:24px;height:24px}
+#entryMood{border:0;color:var(--accent);padding:0 3px;background:transparent;font:.9rem var(--title);border-radius:12px;height:42px}
+#entryMood option{background:var(--paper)}
+#entryName,#note{border:0;border-radius:0;width:100%;padding:0;outline:none}
+#entryName{margin:10px 0 8px;font:normal 1.63rem/1.3 var(--display);letter-spacing:-.018em;min-height:46px;color:var(--ink);background:none}
+#entryName::placeholder,#note::placeholder{opacity:.85}
+#entryName:focus-visible{box-shadow:inset 0 -1px var(--action)}
+#note{font:1.125rem/2 system-ui,sans-serif;resize:none;min-height:108px;height:clamp(144px,36dvh,360px);margin:0;scrollbar-width:thin;scroll-padding-block:15px;background:repeating-linear-gradient(transparent 0 calc(2em - 1px),var(--line) calc(2em - 1px) 2em) local}
+#note:focus-visible{outline:none;box-shadow:-2px 0 var(--tint)}
+#paperPrompt{display:flex;padding:9px 0 9px 13px;background:var(--tint);font:.94rem/1.5 system-ui;border-radius:14px;align-items:center;margin:0 0 9px}
+#paperPrompt span{flex:1}
+#paperPrompt button{width:42px;font-size:1.35rem}
+#paperPrompt svg{width:16px}
+.paperTools{gap:15px;padding-top:6px}
+.paperTools button{font-size:.91rem;gap:5px}
+.paperTools button b{font-size:1.15rem;color:inherit}
+.paperTools svg{width:18px;height:18px}
+#paperCount{margin-left:auto;font-size:.84rem}
+.entryInfo{font-size:.8rem;line-height:1.42}
+#dropDraft,.entryDelete{color:#a24132;flex:none;font-size:.92rem}
+#dropDraft{min-width:40px}
+.dark :is(#dropDraft,.entryDelete){color:#ffc2af}
+#entryActions{border-top:1px solid var(--line);padding:12px var(--page-edge) calc(12px + env(safe-area-inset-bottom));background:var(--bg)}
+#entryActions button{gap:5px;min-width:54px}
+#entryActions .pill{padding-inline:20px}
+@media(max-width:600px){
+ #entry{margin:0;inset:auto 0 0;width:100%;border-radius:26px 26px 0 0;max-height:min(calc(97dvh - env(safe-area-inset-top)),var(--entry-height,100dvh))}
+}
+@media(max-width:390px){
+ .bookTabs:has(button:nth-child(3)){gap:2px}
+ .bookTabs:has(button:nth-child(3)) button{font-size:.86rem;gap:3px}
+ .bookTabs:has(button:nth-child(3)) button span{font-size:.75rem;padding-inline:4px}
+ .bookCover{padding:15px}
+ .paperDay{font-size:.75rem}
+ .bookCover:before{left:50%}
+ .bookCover .pill{font-size:.88rem;padding-inline:12px}
+ .bookRow{padding:14px}
+ .entryWhen{font-size:.8rem}
+ #entryActions{padding-inline:13px}
+ #entryActions .pill{padding-inline:14px}
+ .paperTools{gap:10px}
+}
+@media(max-height:510px){#note{height:27dvh}#entryHead,#entryActions{padding-block:4px}}
+#entry.keyboard{position:fixed;inset:auto 0 var(--entry-inset);margin:0 auto}
+#entry.keyboard #entryHead,#entry.keyboard #entryActions{padding-block:4px}
+#entry.keyboard #entryEdit{padding-top:5px}
+#entry.keyboard #note{height:clamp(108px,calc(var(--entry-height) - 250px),270px)}
+#entry.keyboard #entryName{margin:0 0 4px}
+#sheet .bookRow{background:var(--paper);border:1px solid var(--line);margin:6px 0}
+@media(max-width:355px){
+ .bookHome .memoryNav{margin-block:3px}
+ .bookCover{padding-block:10px}
+ .bookCover h1{margin-bottom:7px}
+ .bookHome .bookGroup{margin-top:14px}
+ .bookCover:before{left:53%}
+}
+/* Quick thoughts and end-of-practice reflections use the same writing paper. */
+#welcome #thought,.closing #reflection{
+ line-height:2;font-size:1.06rem;padding:0 14px 6px;border-radius:15px;
+ background:repeating-linear-gradient(transparent 0 calc(2em - 1px),var(--line) calc(2em - 1px) 2em) local,var(--paper)
+}
+#welcome label[for=thought]{font:normal 1.31rem/1.45 var(--display);color:var(--green)}

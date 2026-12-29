@@ -1,0 +1,42 @@
+/* Natural light follows the clock without touching scroll position. */
+.discover main{--haze:#f9f3df;--top:#ffd69e}
+.discover main[data-light="1"]{--haze:#f4f8e9;--top:#c7e6dd}
+.discover main[data-light="2"]{--haze:#fff0da;--top:#edb6a8}
+.discover main[data-light="3"]{--haze:#162f36;--top:#244d58}
+.discover main[data-light="4"]{--haze:#121e35;--top:#23325c}
+.discover main[data-light]{background:var(--haze)}
+.discover main[data-light] .land{transition:filter .7s}
+.discover main[data-light] .skyGlow{background:linear-gradient(105deg,var(--haze) 6%,color-mix(in srgb,var(--haze) 87%,transparent) 43%,transparent 80%),linear-gradient(var(--top),transparent 35%)}
+.weather{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.weather i{position:absolute}
+.orb{right:11%;top:21%;width:70px;aspect-ratio:1;border-radius:100%;background:#fff7d7;opacity:.78;box-shadow:0 0 43px 12px #fff0aa99}
+[data-light="4"] .orb{background:transparent;box-shadow:inset -12px -4px #ffefcd;transform:rotate(23deg)}
+.spark{width:4px;height:4px;background:#fff799;border-radius:50%;box-shadow:0 0 10px 2px #ffee81;animation:glimmer 5.5s ease-in-out infinite}
+[data-light="4"] .spark{width:2px;height:2px;background:white;box-shadow:0 0 5px 1px #d2deff}
+[data-light="3"] .spark{top:auto!important;bottom:25%;animation:firefly 11s infinite ease-in-out}
+[data-light="3"] .spark:nth-child(3n){bottom:13%}
+[data-light="3"] .spark:nth-child(2n){bottom:33%}
+main:not([data-light="3"],[data-light="4"]) .spark,[data-light="4"] .flutter,[data-light="3"] .flutter{display:none}
+.mist{width:40%;height:6%;right:2%;top:25%;background:radial-gradient(ellipse,#fff9,transparent 70%);animation:drifting 22s ease-in-out alternate infinite;opacity:.55}
+.weather .twig{position:absolute;width:140px;height:auto;right:-16px;bottom:25%;opacity:.48;transform-origin:100% 100%;animation:swayTwig 7s ease-in-out infinite alternate}
+.weather .flutter{position:absolute;width:27px;height:auto;right:28%;bottom:29%;animation:flight 12s ease-in-out infinite}
+.flutter path:not(:last-child){transform-origin:center;animation:flap .72s ease-in-out infinite alternate}
+@keyframes flap{to{transform:scaleX(.25)}}
+@keyframes flight{50%{transform:translate(-49px,-28px) rotate(-23deg)}75%{transform:translate(-22px,-13px) rotate(10deg)}}
+@keyframes drifting{to{transform:translateX(-65%)}}
+@keyframes swayTwig{to{transform:rotate(6deg)}}
+@keyframes glimmer{50%{opacity:.14}}
+@keyframes firefly{0%,100%{opacity:0;transform:translateY(12px)}40%{opacity:.88;transform:translate(8px,-30px)}70%{opacity:.28;transform:translate(-9px,-46px)}}
+.lights{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 18px}
+.lights button{justify-content:flex-start;padding:8px 10px;font-size:.92rem}
+.tone{width:20px;height:20px;flex:none;border-radius:50%;border:1px solid #879b9655;background:linear-gradient(100deg,#ffe997 50%,#325289 50%)}
+.t1{background:linear-gradient(#ffd393,#fff6dc)}.t2{background:linear-gradient(#bae6e5,#91b775)}.t3{background:linear-gradient(#ff9e87,#fad890)}.t4{background:radial-gradient(#fff6ae 12%,#275652 36%)}.t5{background:linear-gradient(#101d34,#3b5385)}
+@media(max-width:960px){
+ .discover main[data-light] .skyGlow{background:linear-gradient(var(--top),var(--haze) 27%,var(--haze) 41%,transparent 67%)}
+ .weather .twig{width:91px;bottom:23%;opacity:.26}
+ .orb{width:34px;top:12%;right:7%;opacity:.48}
+ .mist{top:13%}
+ .weather .flutter{bottom:23%;right:43%;width:21px}
+}
+body.still :is(.weather,.sceneArt) *,body:has(dialog[open]) .weather *{animation:none!important}
+@media(prefers-reduced-motion:reduce){:is(.weather,.sceneArt) *{animation:none!important}}
