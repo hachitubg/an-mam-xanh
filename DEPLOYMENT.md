@@ -4,7 +4,7 @@
 
 Địa chỉ chia sẻ với bạn bè là **https://an-mam-xanh.t-h-ch-1372.chatgpt.site/**
 
-Bản đối chiếu ngày **28/12/2026** · An **3.6.4** · ChatGPT Sites **v23** · Truy cập công khai · Firebase **Spark**.
+Bản đối chiếu ngày **29/12/2026** · An **4.0** · ChatGPT Sites **v24** · Truy cập công khai · Firebase **Spark**.
 
 Khách có thể đọc sách và thiền ngay. An yêu cầu đăng nhập Google khi mở Sổ tay, đánh dấu bài hoặc lưu tiến độ cá nhân. Chia sẻ đường dẫn website không chia sẻ phiên đăng nhập hay nhật ký.
 
@@ -31,12 +31,14 @@ Khách có thể đọc sách và thiền ngay. An yêu cầu đăng nhập Goog
 - **Firebase Authentication** xác thực Google và cấp một UID cho mỗi tài khoản. **Cloud Firestore Standard** lưu dữ liệu cá nhân trong cơ sở dữ liệu `(default)`, vùng `asia-southeast1` (Singapore). Ứng dụng gọi Firebase trực tiếp từ trình duyệt.
 - **Trình duyệt** lưu cỡ chữ, giao diện sáng tối, âm thanh, vị trí đọc và tùy chọn lời hỏi thăm. [Service worker](src/sw.js) lưu bản sao các tệp tĩnh để đọc và tập ngoại tuyến sau lần tải thành công. Đăng nhập và đồng bộ cần mạng.
 
-### Mốc đối chiếu khi cần tìm lại bản 3.6.4
+### Mốc đối chiếu khi cần tìm lại bản 4.0
 
 | Thành phần | Định danh |
 | --- | --- |
 | Dự án ChatGPT Sites | `appgprj_6b29db27fec88191b324d19f2977c78e` |
-| Bản phát hành Sites | v23 · `697001cf7f7768eeb2d843aedd1e0e8b88c84caf` |
+| Bản phát hành Sites | v24 · `247db8e3d4035ebff37ca1fb9871094491b63472` |
+| Mã ứng dụng 4.0 | [bb97bf3](https://github.com/hachitubg/an-mam-xanh/commit/bb97bf3ba872f2d56758124aaeef49620c7c483f) · [Kiểm thử GitHub Actions](https://github.com/hachitubg/an-mam-xanh/actions/runs/52492824977) |
+| Bản 3.6.4 trước đó | v23 · `697001cf7f7768eeb2d843aedd1e0e8b88c84caf` |
 | Mã ứng dụng 3.6.4 | [49a8921](https://github.com/hachitubg/an-mam-xanh/commit/49a8921cde5e0969546f15d15d15080343130164) · [Kiểm thử GitHub Actions](https://github.com/hachitubg/an-mam-xanh/actions/runs/52314327104) |
 | Bản 3.6.3 trước đó | v22 · `672654397b71f3eda1c916902c71f165ea9e3eca` |
 | Mã ứng dụng 3.6.3 | [04e3551](https://github.com/hachitubg/an-mam-xanh/commit/04e3551bfb580d22e95e6c4e577b57d384a93394) · [Kiểm thử GitHub Actions](https://github.com/hachitubg/an-mam-xanh/actions/runs/52310383458) |
@@ -107,10 +109,20 @@ Mở **Khám phá → Dành cho bạn → Kho mở** để xem số mục và gi
 - [src/guide.js](src/guide.js) ghép từng bước với một minh họa theo mã bài. Thêm bước cần cập nhật cả `cueMap` và tiêu đề tương ứng. [src/guide.css](src/guide.css) quản lý chuyển động, tạm dừng và chế độ tĩnh. `src/covers.webp.b64` là một bộ sáu tranh tạo cho An, nhúng khi dựng. Không cần tải ảnh hay dùng API tạo hình khi chạy.
 - Các thay đổi trong bản này giữ nguyên Firebase, quy tắc Firestore và định dạng sao lưu.
 
+### Thiền và Sổ tay từ An 4.0
+
+- [Vào thẳng Thiền](https://an-mam-xanh.t-h-ch-1372.chatgpt.site/#thien) bằng dấu trang hoặc lối tắt trên thiết bị hỗ trợ. Chọn thời lượng để bắt đầu ngay. Mở **Ghim bài** hoặc **Tìm trong 52 bài tập** để thử tìm “nghi doi vai”. Tên bài khớp chính xác hiện trước các bài chỉ chứa những từ đó trong hướng dẫn.
+- [Tùy chọn luyện tập](src/practice-space.js) nằm ở `anPracticeSpace1` trong `localStorage`. Tối đa 6 mã bài ghim, thời lượng đã chọn cho từng bài hẹn giờ và lựa chọn mở rộng màn hình dùng chung trong trình duyệt. Xóa dữ liệu trang sẽ mất các lựa chọn này. Khi trang đã lưu đủ tệp tĩnh, khách có thể tập bằng hình ảnh khi mất mạng.
+- [Sổ tay](src/recovery.js) giữ một nháp ở `sessionStorage` với khóa `anJournalTab1`, gắn với UID. Tải lại thẻ rồi đăng nhập cùng tài khoản để **Viết tiếp**. Lưu, bỏ nháp hoặc đăng xuất sẽ xóa nháp. Nếu trình duyệt chặn lưu, An cảnh báo ngay dưới ô viết. Nháp không được mã hóa riêng, không gửi đến Firebase và không nằm trong bản sao.
+- **Đã xóa gần đây** lưu các ghi chú đã xóa trong `trash` của hồ sơ riêng và bản sao. Mỗi mục giữ thời điểm xóa, nội dung, cảm xúc và dấu ghim. **Khôi phục** giữ ngày viết. **Xóa hẳn** cần xác nhận và không sửa các tệp sao lưu trước đó. Sau 30 ngày, An loại mục hết hạn khi đọc hoặc tạo bản sao. Firestore nhận danh sách đã lọc trong lần ghi hồ sơ thành công tiếp theo. Không có tác vụ xóa chạy trên máy chủ.
+- [Nhìn lại tuần này](src/journey.js) dùng lịch sử tập và lựa chọn cảm xúc trong tài khoản. Trường `period` là khung giờ kết thúc theo giờ thiết bị. Các giá trị 0, 1, 2 và 3 lần lượt tương ứng sáng, chiều, tối và đêm. Lịch sử cũ không bị gán khung giờ. An chỉ so sánh cảm xúc khi có ít nhất hai cặp trước và sau.
+- Kiểm thử ngày 29/12/2026 gồm 79 kiểm thử Node, quy tắc trên trình mô phỏng Firestore và Chrome ở 320 × 640, 390 × 844, 430 × 932, 1366 × 768, 1871 × 1071. Hai khung PC tập trung vào chữ và bố cục. Đã thử thao tác với nháp, khôi phục ghi chú và bài tập trên khung điện thoại bằng dữ liệu giả. Chưa thử trên điện thoại vật lý.
+- Trước khi chuyển phiên bản trên nhiều máy, hãy lưu nháp, đợi đồng bộ và tải lại An trên từng máy. Bản cũ có thể làm mất trường mới khi ghi lại toàn bộ hồ sơ. Cấu hình Firebase và quy tắc Firestore giữ nguyên.
+
 ### Sổ tay từ An 2.5
 
 - [src/notebook.js](src/notebook.js) giữ định dạng ghi chú cũ và bổ sung `pinned`, danh sách vị trí ghi chú đã ghim trong dữ liệu riêng của tài khoản và tệp sao lưu. Tệp cũ không có trường này vẫn mở được. Việc ghim không cần đổi quy tắc Firestore. Cập nhật ứng dụng trên các thiết bị trước khi chỉnh sửa vì phiên bản cũ có thể làm mất trạng thái ghim khi đồng bộ.
-- Tìm kiếm và lọc ngay trong trình duyệt. Bản nháp giữ trong bộ nhớ của thẻ hiện tại, có thể mất khi trình duyệt đóng hoặc tải lại thẻ. Tìm kiếm, bộ lọc và bản nháp không ghi vào Firestore hay tệp sao lưu.
+- Tìm kiếm và lọc ngay trong trình duyệt. Từ 4.0, nếu trình duyệt hỗ trợ, bản nháp trong Sổ tay được giữ qua lần tải lại trong cùng một thẻ cho cùng tài khoản. Tìm kiếm, bộ lọc và bản nháp không ghi vào Firestore hay tệp sao lưu.
 - Khi mở ghi chú đang sửa, An giữ một bản đối chiếu trong phiên. Nếu đã nhận dữ liệu mới làm thay đổi vị trí hoặc nội dung, An đề nghị lưu thành ghi chú khác. Nếu máy chủ từ chối do xung đột phiên bản, hãy xử lý theo hướng dẫn đồng bộ bên dưới.
 
 ### Lời dẫn tiếng Việt 3.6.4
@@ -168,6 +180,7 @@ Trình duyệt chỉ lưu lựa chọn cố định và mã bức tranh vừa xe
 | Tình huống | Cách xử lý trong Sổ tay |
 | --- | --- |
 | Đã dùng An trước khi có đăng nhập | Trên đúng máy và trình duyệt cũ, chọn **Chuyển dữ liệu cũ**. Kiểm tra email rồi mới xác nhận gộp. Dữ liệu cũ trong `anBook` vẫn còn trên máy. |
+| Lỡ xóa một ghi chú | Trong 30 ngày, vào **Đã xóa gần đây** và chọn **Khôi phục** ở đúng ghi chú. |
 | Muốn giữ một bản riêng | Chọn **Lưu bản sao**. Cất tệp `An-so-tay.json` ở nơi riêng tư. Tệp chưa mã hóa, không đẩy lên GitHub. |
 | Muốn khôi phục từ tệp | Sao lưu hiện trạng trước, chọn **Khôi phục** rồi kiểm tra email. Thao tác này **thay thế** dữ liệu tài khoản hiện tại sau khi xác nhận. |
 | Báo chưa đồng bộ | Giữ trang mở, kiểm tra mạng và chọn **Thử đồng bộ lại**. Nếu vẫn lỗi, lưu bản sao trước khi rời trang. |
