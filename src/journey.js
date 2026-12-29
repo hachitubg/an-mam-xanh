@@ -17,7 +17,7 @@ function extraState(o){
     ambience:option(o?.ambience,3),volume:Number.isInteger(o?.volume)&&o.volume>=0&&o.volume<=100?o.volume:35,
     rate:[.72,.85,1].includes(o?.rate)?o.rate:.85,sky:option(o?.sky,3),
     goal:option(o?.goal,goals.length-1),budget:[3,5,10,15].includes(o?.budget)?o.budget:5,
-    events:Array.isArray(o?.events)?o.events.filter(e=>validDay(e?.date)&&Number.isInteger(e.id)&&allSessions[e.id]&&Number.isInteger(e.seconds)&&e.seconds>=0&&e.seconds<=86400).map(({date,id,seconds})=>({date,id,seconds})):[],
+    events:Array.isArray(o?.events)?o.events.filter(e=>validDay(e?.date)&&Number.isInteger(e.id)&&allSessions[e.id]&&Number.isInteger(e.seconds)&&e.seconds>=0&&e.seconds<=86400).map(({date,id,seconds,period})=>({date,id,seconds,...(Number.isInteger(period)&&period>=0&&period<4?{period}:{})})):[],
     feelings:Array.isArray(o?.notes)?o.notes.flatMap((v,i)=>{
       if(typeof v!=='string')return []
       const f=o.feelings?.[i]
@@ -73,7 +73,7 @@ function summaryFor(state,dates){
   const totals=keys.map(k=>events.filter(e=>e.date===k).reduce((v,e)=>v+e.seconds,0))
   const active=keys.map(k=>state.days.includes(k))
   const frequency=(field,i)=>feelings.filter(f=>f[field]===i).length
-  return {active,dates,events,totals,days:active.filter(Boolean).length,seconds:totals.reduce((a,b)=>a+b,0),
+  return {active,dates,events,totals,feelings,days:active.filter(Boolean).length,seconds:totals.reduce((a,b)=>a+b,0),
     before:moods.map((_,i)=>frequency('before',i)),after:afterChoices.map((_,i)=>frequency('after',i))}
 }
 function timeLabel(sec){
@@ -81,10 +81,41 @@ function timeLabel(sec){
   return Math.floor(sec/60)+' phút'+(sec%60?' '+sec%60+' giây':'')
 }
 const shortDay=date=>date.getDate()+'/'+(date.getMonth()+1)
+function practicePeriod(hour){
+  return hour<5?3:hour<12?0:hour<18?1:hour<22?2:3
+}
+function weekInsights(w){
+  const lines=[]
+  const recent=w.events.filter(e=>Number.isInteger(e.period))
+  const periods=['buổi sáng','buổi chiều','buổi tối','đêm muộn']
+  const counts=periods.map((_,i)=>recent.filter(e=>e.period===i).length)
+  const max=Math.max(...counts)
+  if(recent.length>=3&&max>recent.length/2){
+    const period=periods[counts.indexOf(max)]
+    lines.push(max===recent.length?`Cả ${max} lần tập đều kết thúc vào ${period}.`:
+      `Bạn thường tập vào ${period}. Có ${max} trong ${recent.length} lần tập kết thúc vào lúc này.`)
+  }
+  const paired=w.feelings.filter(f=>Number.isInteger(f.before)&&Number.isInteger(f.after))
+  const groups=moods.map((_,i)=>paired.filter(f=>f.before===i))
+  const byMood=groups.slice().sort((a,b)=>b.length-a.length)[0]
+  if(paired.length>=2){
+    const set=byMood.length>=2?byMood:paired
+    const label=set===byMood?' khi thấy '+moods[set[0].before][0].toLowerCase():''
+    const results=afterChoices.map((text,i)=>{
+      const n=set.filter(f=>f.after===i).length
+      return n?`${n} lần “${text}”`:''
+    }).filter(Boolean).join(', ')
+    lines.push(`Bạn đã tập ${set.length} lần${label}. Sau khi tập, bạn ghi lại ${results}.`)
+  }
+  if(!lines.length)return ''
+  return `<section class=insights><h3>Điều bạn có thể nhận ra</h3>${lines.map(x=>'<p>'+x+'</p>').join('')}<small>Chỉ tính những lần bạn đã lưu khung giờ hoặc ghi cảm xúc cả trước và sau khi tập.</small></section>`
+}
 function recapButton(){
   const week=summaryFor(d,weekOf(0))
+  const scale=Math.max(60,...week.totals)
+  const bars=week.totals.map((n,i)=>`<i style="height:${week.active[i]?Math.max(20,100*n/scale):11}%;opacity:${week.active[i]?1:.28}"></i>`).join('')
   return `<button class="wide recap" onclick="weekly()">
-    ${ic(2)}<span class=fill><b>Nhìn lại tuần này</b><small>${week.days} ngày tập · ${week.events.length?timeLabel(week.seconds):'Thư từ Mầm Xanh'}</small></span>${ic(7)}
+    <span class=sparkWeek aria-hidden=true>${bars}</span><span class=fill><b>Nhìn lại tuần này</b><small>${week.events.length?week.events.length+' buổi · '+timeLabel(week.seconds):'Một lá thư từ Mầm Xanh'}</small></span>${ic(7)}
   </button>`
 }
 function moodGraph(title,labels,values){
@@ -92,10 +123,10 @@ function moodGraph(title,labels,values){
   if(!max)return ''
   return `<h3>${title}</h3>`+values.map((v,i)=>v?`<div class=gauge><span>${labels[i]}</span><span><i style="width:${100*v/max}%"></i></span><b>${v}</b></div>`:'').join('')
 }
-function letter(w){
+function letter(w,offset=0){
   const common=w.before.indexOf(Math.max(...w.before))
   const start=w.days===0?'Có những tuần mình cần nghỉ. Khi bạn muốn quay lại, mình vẫn ở đây.':
-    `Tuần này bạn đã dành ${w.days} ngày để dừng lại bên mình.${w.events.length?' Lần gần nhất, bạn đã thử bài “'+allSessions[w.events.at(-1).id].title+'”.':''}`
+    `${offset?'Tuần ấy':'Tuần này'} bạn đã dành ${w.days} ngày để dừng lại bên mình.${w.events.length?' Lần gần nhất, bạn đã thử bài “'+allSessions[w.events.at(-1).id].title+'”.':''}`
   const prompt=w.after[2]?'Có lúc bạn thấy nặng hơn sau khi tập. Lần tới, mình có thể dừng sớm hoặc chỉ lắng nghe âm thanh quanh mình.':
     w.before[common]?`Bạn từng ghi lại cảm giác “${moods[common][0].toLowerCase()}”. Khi nhớ về lúc ấy, có điều gì bạn muốn nói với chính mình?`:
     'Có khoảnh khắc nhỏ nào trong tuần khiến bạn muốn mỉm cười khi nhớ lại?'
@@ -108,15 +139,16 @@ function weekly(offset=0){
   const chart=moodGraph('Cảm xúc đã ghi · số lần',moods.map(m=>m[0]),w.before)+moodGraph('Sau buổi tập · số lần',afterChoices,w.after)
   sheet('Một tuần của bạn',`<div class="row weekNav">
     <button aria-label="Tuần trước" onclick="weekly(${offset-1})">${ic(8)}</button>
-    <b>${shortDay(w.dates[0])} – ${shortDay(w.dates[6])}/${w.dates[6].getFullYear()}</b>
+    <b>${shortDay(w.dates[0])}${w.dates[0].getFullYear()===w.dates[6].getFullYear()?'':'/'+w.dates[0].getFullYear()} – ${shortDay(w.dates[6])}/${w.dates[6].getFullYear()}</b>
     <button aria-label="Tuần sau" ${offset===0?'disabled':''} onclick="weekly(${offset+1})">${ic(7)}</button></div>
     <div class=weekSummary><b>${w.days} ngày tập</b><span>${w.events.length} buổi · ${timeLabel(w.seconds)}</span></div>
     <div class=weekBars>${days.map((day,i)=>`<button onclick="el('dayCaption').textContent=this.title" title="${shortDay(w.dates[i])} · ${w.totals[i]?timeLabel(w.totals[i]):w.active[i]?'Đã tập':'Chưa có buổi tập'}">
       <span class=stem><i style="height:${w.active[i]?Math.max(8,100*w.totals[i]/peak):0}%"></i></span>${day}</button>`).join('')}</div>
     <small id=dayCaption role=status>Chạm vào một ngày để xem thời gian.</small>
-    <small>Chỉ những buổi từ bản 1.4 có số phút và số buổi theo tuần. Các ngày cũ vẫn được tính.</small>
+    ${w.active.some((active,i)=>active&&!w.totals[i])?'<small>Một số ngày đã tập chưa có thông tin về thời lượng.</small>':''}
+    ${weekInsights(w)}
     ${chart||'<p>Chưa có cảm xúc đã lưu trong tuần này.</p>'}
     <small>Chỉ tính cảm xúc bạn chọn lưu trong Sổ tay. An không phân tích nội dung nhật ký.</small>
-    ${letter(w)}
+    ${letter(w,offset)}
     <details><summary>Lịch sử trong tuần</summary>${w.events.slice().reverse().map(e=>`<p>${e.date.split('-').reverse().slice(0,2).join('/')} · ${allSessions[e.id].title}<small>${timeLabel(e.seconds)}</small></p>`).join('')||'<p>Chưa có buổi nào được ghi thời lượng.</p>'}</details>`)
 }

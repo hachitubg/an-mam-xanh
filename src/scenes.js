@@ -95,7 +95,7 @@ function startScene(id,mood=-1,seconds){
   const p=allSessions[id]
   if(!p?.art||panel||session)return
   if(el('welcome').open&&!closeWelcome())return
-  session={p,from:tab,mood,minutes:(seconds||p.seconds)/60,cuts:[0,.22,.81,1],answers:[],i:0,ms:0,running:false,finished:false,buds:0}
+  session={p,from:tab,mood,express:!!seconds,minutes:(seconds||p.seconds)/60,cuts:[0,.22,.81,1],answers:[],i:0,ms:0,running:false,finished:false,buds:0}
   showLayer().classList.toggle('paused',false)
   begin()
 }
@@ -106,8 +106,7 @@ function sceneStep(){
   const title=['Dừng một chút',middle[kind],kind==='night'?'Chúc ngủ ngon':'Trở về']
   const art=sceneArt(kind,'live',i)
   const layer=el('layer')
-  layer.innerHTML=`<div class=row><button class=back onclick="exitSession()">${ic(8)} Rời bài</button>${soundButton()}
-    <button id=spokenBtn class=chip onclick="toggleVoice()">${d.voice?'Tắt lời dẫn':'Bật lời dẫn'}</button></div>
+  layer.innerHTML=`${sessionTop()}
     <section class=liveScene>
     <div class="row sceneLabel"><small>${p.title}</small><small id=clock></small></div>
     ${tap&&i===1?`<button class=touchArt aria-label="${kind==='pond'?'Chạm mặt hồ':'Trở về ngọn nến'}" onclick="touchScene(this,event)">${art}</button>`:art}

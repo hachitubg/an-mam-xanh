@@ -7,7 +7,7 @@ window.addEventListener('message',e=>{
   if(el('sheet').open)closeSheet()
   silence();stopNature();panel.remove();panel=null;document.body.style.overflow=''
   if(e.data==='complete'){
-    session={seconds,p:practices[which],from:source,mood:breathMood,answers:[],running:false,finished:false}
+    session={seconds,express:seconds<=60,p:practices[which],from:source,mood:breathMood,answers:[],running:false,finished:false}
     showLayer();finishPractice()
   }
   breathMood=null;refreshDeferred()
@@ -68,7 +68,7 @@ function loadState(raw){
   const days=a=>[...new Set(strings(a).filter(v=>/^\d{4}-\d{1,2}-\d{1,2}$/.test(v)))]
   const planted={}
   for(let j=1;j<6;j++)if(Array.isArray(obj?.planted?.[j]))planted[j]=days(obj.planted[j])
-  return {interests:[...new Set(strings(obj?.interests).filter(k=>Object.hasOwn(libraryTopics,k)||Object.hasOwn(modes,k)))],reviews:restoredReviews(obj),letters:cleanLetters(obj?.letters),lightMode:Number.isInteger(obj?.lightMode)&&obj.lightMode>=0&&obj.lightMode<5?obj.lightMode:-1,noBreak:!!obj?.noBreak,...extraState(obj),...Object.fromEntries(storeKeys.map(key=>[key,[...new Set(strings(obj?.[key]).filter(id=>(feedCards.has(id)||openID(id)||isDailyKey(id))&&id!=='pause'))]])),c:ints([obj?.c],9)[0]??0,mark:ints(obj?.mark,9),notes:strings(obj?.notes),pinned:[...new Set(ints(obj?.pinned,strings(obj?.notes).length))],done:ints(obj?.done,allSessions.length),size:sizes.includes(obj?.size)?obj.size:20,read:[...new Set(ints(obj?.read,9))],days:days(obj?.days),planted,
+  return {trash:activeBin(obj?.trash),interests:[...new Set(strings(obj?.interests).filter(k=>Object.hasOwn(libraryTopics,k)||Object.hasOwn(modes,k)))],reviews:restoredReviews(obj),letters:cleanLetters(obj?.letters),lightMode:Number.isInteger(obj?.lightMode)&&obj.lightMode>=0&&obj.lightMode<5?obj.lightMode:-1,noBreak:!!obj?.noBreak,...extraState(obj),...Object.fromEntries(storeKeys.map(key=>[key,[...new Set(strings(obj?.[key]).filter(id=>(feedCards.has(id)||openID(id)||isDailyKey(id))&&id!=='pause'))]])),c:ints([obj?.c],9)[0]??0,mark:ints(obj?.mark,9),notes:strings(obj?.notes),pinned:[...new Set(ints(obj?.pinned,strings(obj?.notes).length))],done:ints(obj?.done,allSessions.length),size:sizes.includes(obj?.size)?obj.size:20,read:[...new Set(ints(obj?.read,9))],days:days(obj?.days),planted,
   highlights:strings(obj?.highlights),y:Number.isFinite(obj?.y)?obj.y:0,dark:!!obj?.dark,still:!!obj?.still,voice:!!obj?.voice,bell:obj?.bell!==false,planDay:Math.min(days(obj?.days).length,84)}
 }
 let noticeTimer
@@ -82,30 +82,32 @@ function norm(v){return v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f
 function practiceRow(p,from=2){
   return `<button class="practice row" onclick="play(${p.id},${from})">
     <span class=play>${ic(9,true)}</span>
-    <span class=fill><b>${p.title}</b><small>${kinds[p.kind]}${p.extra?' · Mở rộng':''}${d.done.includes(p.id)?' · Đã tập':''}</small></span>
-    <span class=time>${p.min} phút</span></button>`
+    <span class=fill><b>${p.title}</b><small>${p.art?"Tương tác":kinds[p.kind]}${p.extra?' · Mở rộng':''}${d.done.includes(p.id)?' · Đã tập':''}</small></span>
+    <span class=time>${durationOf(p)}</span></button>`
 }
 function library(){
-  show(`<h1>Thiền</h1>
-    <button class="cover row quickTile" onclick="breathe(0,2,-1,30)"><span class=play>${ic(9,true)}</span><span class=fill><b>Thở 30 giây</b><small>Thở tự nhiên</small></span></button>
+  show(`${practiceHome()}
     <div class=heading><h2>Thiền tương tác</h2><button onclick="quickCare()">Theo cảm xúc</button></div>
-    <div class=visualGrid>${shortScenes.slice(0,6).map(sceneCard).join('')}</div>
+    <div class=visualGrid>${shortScenes.map(sceneCard).join('')}</div>
     <h2>Chọn bài tập</h2>
     <div class=featured>${featured.map((id,n)=>{
       const p=practices[id]
       return `<button class="sessionCard" onclick="play(${id},2,-1,true)"><span class=coverArt style="background-position:${n%3*50}% ${n<3?0:100}%" aria-hidden=true></span>
-      <span class=title><b>${intentions[n]}</b><span>${p.title}</span><small>${p.min} phút</small></span></button>`
+      <span class=title><b>${intentions[n]}</b><span>${p.title}</span><small>${durationOf(p)}</small></span></button>`
     }).join('')}</div>
-    <details class=morePractice><summary>Tìm thêm bài tập</summary>
-    <input type=search class=search id=q aria-label="Tìm bài tập" placeholder="Tìm bài tập…" oninput="filter()">
-    <div class=filters><select aria-label="Chủ đề" id=kind onchange="filter()"><option value="">Mọi chủ đề</option>${Object.entries(kinds).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>
-    <select id=lengthFilter aria-label="Thời lượng" onchange="filter()"><option value="60">Mọi thời lượng</option><option value="3">Tối đa 3 phút</option><option value="5">Tối đa 5 phút</option><option value="10">Tối đa 10 phút</option></select></div>
+    <details class=morePractice><summary>Tìm trong ${allSessions.length} bài tập</summary>
+    <input type=search class=search id=q aria-label="Tìm bài tập" placeholder="Tên bài hoặc cảm xúc…" oninput="filter()">
+    <div class=filters><select aria-label="Chủ đề" id=kind onchange="filter()"><option value="">Mọi chủ đề</option><option value="scene">Tương tác</option>${Object.entries(kinds).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>
+    <select id=lengthFilter aria-label="Thời lượng" onchange="filter()"><option value="60">Mọi thời lượng</option><option value="1">Tối đa 1 phút</option><option value="3">Tối đa 3 phút</option><option value="5">Tối đa 5 phút</option><option value="10">Tối đa 10 phút</option></select></div>
     <div id=results></div></details>
     <p class=muted>Các bài tập dựa trên chủ đề của <i>Search Inside Yourself</i>. Những bài có nhãn “Mở rộng” do An thiết kế thêm.</p>`,2)
   filter()
 }
 function filter(){
-  const rows=practices.filter(p=>p.min<=Number(el('lengthFilter').value)&&(!el('kind').value||p.kind===el('kind').value)&&norm([p.title,p.goal,...p.steps,p.id===6?'phát hiện sự xao nhãng mất tập trung':''].join(' ')).includes(norm(el('q').value||''))).sort((a,b)=>a.chapter-b.chapter)
+  const kind=el('kind').value,query=el('q').value,minutes=Number(el('lengthFilter').value)
+  const rows=allSessions.filter(p=>(space().lengths[p.id]||p.min)<=minutes&&
+    (!kind||(p.art?'scene':p.kind)===kind)&&matchesPractice(p,query))
+    .sort((a,b)=>(a.chapter||0)-(b.chapter||0))
   el('results').innerHTML=`<p class=count role=status>${rows.length?rows.length+' bài tập':'Chưa tìm thấy bài phù hợp. Bạn thử đổi bộ lọc nhé.'}</p>`+rows.map(p=>practiceRow(p)).join('')
 }
 
@@ -130,7 +132,8 @@ function notebook(){
   show(`${bookHome()}
   ${legacyPanel()}
   ${oldClips()}
-  <details><summary>Hoạt động thiền</summary>${recapButton()}${dayCard()}
+  <div class=binSlot>${binButton()}</div>
+  <details><summary>Hoạt động thiền</summary>${dayCard()}
     <button class="outline wide" onclick="plan()">Lịch tập 12 tuần</button>
     <p>${d.done.length} buổi · ${d.days.length} ngày tập</p>${d.done.slice().reverse().map(j=>list(allSessions[j].title,'Tập lại','play('+j+',4)')).join('')}</details>
   <details><summary>Tài khoản và sao lưu</summary>${statusBar()}
@@ -139,7 +142,7 @@ function notebook(){
   <input hidden type=file id=file accept=".json" onchange="restoreBackup(this.files[0]);this.value='' ">
   <p><label><input type=checkbox ${d.still?'checked':''} onchange="d.still=this.checked;save();document.body.classList.toggle('still',d.still)"> Giảm chuyển động</label></p></details>`,4)
 }
-function backupText(){if(!account)return '';return JSON.stringify({version:1,an:d})}
+function backupText(){if(!account)return '';return JSON.stringify({version:1,an:{...d,trash:activeBin(d.trash)}})}
 function backup(){
   if(!account)return
   const a=document.createElement('a')
@@ -162,7 +165,10 @@ async function restoreBackup(file){
 }
 el('sheet').oncancel=e=>{if(el('shareView')){e.preventDefault();hideShare()}}
 el('layer').oncancel=e=>{e.preventDefault();exitSession()}
-go(0)
+go(location.hash==='#thien'?2:0)
+window.addEventListener('hashchange',()=>{
+  if(location.hash==='#thien'&&tab!==2&&!session&&!panel&&!document.querySelector?.('dialog[open]'))go(2)
+})
 firstVisit()
 bootstrapAccount()
 if(location.protocol==='https:'&&location.hostname){

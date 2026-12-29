@@ -30,7 +30,7 @@ function play(j,from,mood,preview=false){
   if(j===1||j===0&&!preview)return breathe(j,from,mood)
   const p=practices[j]
   const manual=['pair','write','steps'].includes(p.kind)
-  session={p,from,mood,cuts:stepTimes(p),i:0,minutes:p.min,manual,answers:[],running:false,ms:0,finished:false}
+  session={p,from,mood,cuts:stepTimes(p),i:0,minutes:space().lengths[j]||p.min,manual,answers:[],running:false,ms:0,finished:false}
   const layer=showLayer()
   layer.classList.toggle('paused',false)
   layer.innerHTML=`<button class=back onclick="exitSession()">${ic(8)} Trở về</button>
@@ -43,7 +43,7 @@ function play(j,from,mood,preview=false){
     <div id=previewCue aria-live=polite>${guideArt(p.id,0)}<b>${cueTitle(p.id,0)}</b><p>${p.steps[0]}</p></div>
   </details>
   ${j===0?'<p class=muted>2 phút · Thở theo nhịp của bạn. Không cần cố theo chuyển động của hình.</p>':manual?`<p class=muted>Gợi ý khoảng ${p.min} phút. Bạn tự chuyển từng bước khi đã sẵn sàng.</p>`:
-    `<h3>Thời lượng</h3><div class=flex>${[...new Set([2,5,p.min,10,15,30,60])].sort((a,b)=>a-b).map(n=>`<button class="chip duration ${p.min===n?'sel':''}" aria-pressed="${p.min===n}" onclick="chooseTime(this,${n})">${n}′</button>`).join('')}</div>`}
+    `<h3>Thời lượng</h3><div class=flex>${[...new Set([2,3,5,p.min,10,15,30,60])].sort((a,b)=>a-b).map(n=>`<button class="chip duration ${session.minutes===n?'sel':''}" aria-pressed="${session.minutes===n}" onclick="chooseTime(this,${n})">${n}′</button>`).join('')}</div>`}
   <button class="outline wide" onclick="soundSheet()">${soundIcon()} Âm nền · <span data-sound-title>${habitats[d.ambience]}</span></button>
   <div class=settings>
     <label><input id=voiceSetting type=checkbox ${d.voice?'checked':''} onchange="setVoice(this.checked)"> Lời dẫn tiếng Việt</label>
@@ -70,15 +70,18 @@ function begin(){
     el('layer').close();el('layer').innerHTML='';session=null
     return breathe(0,s.from,s.mood)
   }
+  if(!s.manual&&!s.p.art&&!s.express&&s.p.id>1&&(space().lengths[s.p.id]||s.p.min)!==s.minutes){
+    space().lengths[s.p.id]=s.minutes;saveSpace()
+  }
+  applySpace()
   s.total=s.minutes*60000;s.running=true;s.start=performance.now()
-  s.started=s.start;s.activeMs=0;startNature();bell();awake();stepView();tick();s.interval=setInterval(tick,250)
+  s.started=s.start;s.activeMs=0;startNature();bell();awake();stepView();tick();revealSpace();s.interval=setInterval(tick,250)
 }
 function stepView(){
   if(session.p.art)return sceneStep()
   const {p,i,manual,answers}=session
   const last=i===p.steps.length-1
-  el('layer').innerHTML=`<div class=row><button class=back onclick="exitSession()">${ic(8)} Rời bài</button>
-  ${soundButton()}<button id=spokenBtn class=chip onclick="toggleVoice()">${d.voice?'Tắt lời dẫn':'Bật lời dẫn'}</button></div>
+  el('layer').innerHTML=`${sessionTop()}
   <div class="center liveCue"><small>${p.title}</small><h2>${cueTitle(p.id,i)}</h2>${guideArt(p.id,i)}</div>
   <div class=instruction>
     <div class=row><small class=eyebrow>Bước ${i+1} / ${p.steps.length}</small><small id=clock></small></div>
@@ -87,7 +90,7 @@ function stepView(){
   </div>
   ${p.id===6?'<button id=drift class="wide outline" onclick="focusHelp()">Mình vừa xao nhãng</button>':''}
   ${manual&&account?'<label for=answer>Ghi lại suy nghĩ của bạn</label><textarea id=answer maxlength=50000 placeholder="Bạn có thể bỏ qua phần này…" oninput="session.answers[session.i]=this.value"></textarea>':''}
-  <p class=muted>${p.id===39?'Chạm “Tiếp” khi bạn thấy sẵn sàng.':manual?(account?'Khi kết thúc, bạn có thể chọn lưu phần viết vào sổ tay.':'Bạn có thể trả lời thầm. Đăng nhập ở Sổ tay để viết trong lúc tập.'):'Bài tập sẽ tự chuyển bước. Bạn có thể dừng lại bất cứ lúc nào.'}</p>
+  <p class="muted ${manual?'':'timedHint'}">${p.id===39?'Chạm “Tiếp” khi bạn thấy sẵn sàng.':manual?(account?'Khi kết thúc, bạn có thể chọn lưu phần viết vào sổ tay.':'Bạn có thể trả lời thầm. Đăng nhập ở Sổ tay để viết trong lúc tập.'):'Bài tập sẽ tự chuyển bước. Bạn có thể dừng lại bất cứ lúc nào.'}</p>
   <footer class="actions controls"><button class=outline onclick="jump(-1)" ${i?'':'disabled'}>Trước</button>
   <button class=outline id=hold onclick="pauseSession()">Dừng</button>
   <button class=pill onclick="jump(1)">${last?'Hoàn tất':'Tiếp'}</button></footer>`
@@ -130,7 +133,7 @@ function pauseSession(){
   const s=session
   if(s.running){s.activeMs+=performance.now()-s.started;stopNature();s.ms+=performance.now()-s.start;s.running=false;silence();lease?.release()}
   else{s.running=true;s.start=performance.now();s.started=s.start;startNature();awake();if(d.voice)narrate(s.p.steps[s.i])}
-  tick()
+  tick();revealSpace()
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&session?.running)pauseSession()})
 // The time spent choosing a cue is not counted as meditation time.
@@ -185,13 +188,14 @@ function finishPractice(){
   if(!s||s.finished)return
   stopNature()
   s.seconds??=Math.round(((s.activeMs||0)+(s.running?performance.now()-s.started:0))/1000)
+  leaveSpace()
   s.finished=true;s.running=false;clearInterval(s.interval);silence();bell();lease?.release()
   if(!account){
     el('layer').innerHTML=`<div class=closing>
       <small class=eyebrow>Hoàn tất · ${s.p.title}</small>
-      <h2>Một phút nhìn lại</h2><p>${s.p.reflection}</p>
+      <h2>${s.express?'Bạn đã dừng lại một chút':'Một phút nhìn lại'}</h2><p>${s.p.reflection}</p>${readyButton(s)}
       <p class=muted>Bạn có thể dừng ở đây. Đăng nhập nếu bạn muốn lưu lại buổi tập.</p>
-      <button class="pill wide" onclick="loginAfterPractice()">Đăng nhập để lưu buổi tập</button>
+      <button class="${s.express?'outline':'pill'} wide" onclick="loginAfterPractice()">Đăng nhập để lưu buổi tập</button>
       <button class=wide onclick="exitSession()">Khép lại không lưu</button></div>`
     el('layer').scrollTop=0
     return
@@ -207,7 +211,8 @@ function closeWithJournal(s){
   record(s.p.id,s.seconds)
   el('layer').innerHTML=`<div class=closing>
     <small class=eyebrow>Hoàn tất · ${s.p.title}</small>
-    <h2>Một phút nhìn lại</h2>
+    <h2>${s.express?'Bạn muốn làm gì tiếp theo?':'Một phút nhìn lại'}</h2>
+    ${s.express?'<p>Chọn một việc nhỏ để bắt đầu khi bạn đặt máy xuống.</p>'+readyButton(s):''}
     <p class=grown>${ic(2)} Đã tập ${d.days.length} ngày</p><small data-sync role=status>${syncText(account)}</small>
     ${moods[s.mood]?`<p>Trước buổi tập, bạn đã chọn <b>${moods[s.mood][0].toLowerCase()}</b>.</p>`:''}
     <h3>Bây giờ bạn thấy thế nào?</h3>
@@ -239,9 +244,15 @@ function exitSession(){
   if(!session)return
   if(session.help)return leaveHelp()
   if((session.answers.some(x=>x?.trim())||el('reflection')?.value.trim())&&!confirm('Rời bài và bỏ phần viết chưa lưu?'))return
+  leaveSpace()
   const from=session.from
   stopNature();session.running=false;clearInterval(session.interval);lease?.release();silence();session=null
   el('layer').close();el('layer').innerHTML=''
   if(from===0&&tab===0)go(0)
+  if(tab===2&&el('pinSpace')){
+    el('pinSpace').innerHTML=pinnedButtons()
+    document.querySelectorAll?.('.sessionCard small').forEach((node,i)=>node.textContent=durationOf(practices[featured[i]]))
+    filter()
+  }
   refreshDeferred()
 }

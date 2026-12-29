@@ -5,10 +5,19 @@ self.addEventListener('install',event=>{
   event.waitUntil(caches.open(key).then(async cache=>{
     await cache.addAll(assets)
     // A missing picture should never block updates to the app itself.
-    for(const path of art){
-      const prior=await caches.match(path)
-      try{if(prior)await cache.put(path,prior);else await cache.add(path)}catch{}
+    // Use a small pool for artwork so first-time visitors can go offline sooner.
+    let next=0
+    async function cacheArt(){
+      while(next<art.length){
+        const path=art[next++]
+        try{
+          const prior=await caches.match(path)
+          if(prior)await cache.put(path,prior)
+          else await cache.add(path)
+        }catch{}
+      }
     }
+    await Promise.all([cacheArt(),cacheArt(),cacheArt()])
   }).then(()=>self.skipWaiting()))
 })
 self.addEventListener('activate',event=>{

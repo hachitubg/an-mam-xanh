@@ -1,12 +1,18 @@
-# An · Mầm Xanh 3.6.4
+# An · Mầm Xanh 4.0
 
 [Mở An](https://an-mam-xanh.t-h-ch-1372.chatgpt.site/) · [Triển khai, quản trị và sao lưu](DEPLOYMENT.md)
 
 Mở An để đọc vài dòng, lấy lại sự tập trung hoặc ghi lại điều đang nghĩ. Có ba mục ở cuối màn hình.
 
 - **Khám phá** mở ngay khi vào An. Chạm **Dành cho bạn** để chọn chủ đề hoặc thể loại. Vuốt lên để đổi bài. Trong bài, **Aa** chỉnh cỡ chữ, **×** trở về thẻ hiện tại và **Tiếp tục khám phá** chuyển sang thẻ kế tiếp. An chỉ gợi ý viết hoặc thở khi có liên quan đến nội dung.
-- **Thiền** có bài thở 30 giây và 45 bài thực hành có hướng dẫn, do An biên soạn dựa trên các chủ đề trong *Search Inside Yourself* của Chade-Meng Tan. Có thể tìm theo tên, chủ đề hoặc thời lượng. Giọng đọc tiếng Việt tùy thiết bị.
+- **[Thiền](https://an-mam-xanh.t-h-ch-1372.chatgpt.site/#thien)** có 45 bài thực hành theo chủ đề của *Search Inside Yourself* và 7 bài tương tác mở rộng. Gõ tên hoặc cảm xúc có dấu hay không dấu, lọc theo chủ đề và thời lượng.
 - **Sổ tay** dành cho nhật ký và các bài đã lưu. Trong Khám phá, chạm dấu trang để lưu cả bài. Để lưu vài dòng vào nhật ký, chọn văn bản trong bài rồi nhấn **Lưu đoạn**. An kèm tên bài và tác giả nếu có.
+
+## Dừng lại một chút
+
+- Từ **Thiền**, chọn **30 giây** để thở, **1 phút** để tập trung vào ngọn nến, **3 phút** để thả lá trôi hoặc **5 phút** để thả lỏng cơ thể. Bạn cũng có thể chọn **Theo cảm xúc**. Kết thúc bằng **Mình sẵn sàng rồi** để dừng lại bên một bức tranh.
+- **Ghim bài** giữ tối đa 6 bài trong trình duyệt này. Người dùng chung máy có thể thấy các bài ghim. An ghi nhớ thời lượng bạn chọn cho các bài có hẹn giờ và chế độ mở rộng khung tập. Chạm vào khoảng trống để gọi lại các nút. Hai bài thở có màn hình riêng.
+- Trong **Sổ tay → Nhìn lại tuần này**, chạm từng ngày để xem thời lượng. An chỉ nêu khung giờ tập phổ biến khi có ít nhất 3 lần ghi giờ và một khung chiếm hơn nửa. So sánh cảm xúc cần ít nhất 2 lần có cả trước và sau. Phần này không phân tích văn bản nhật ký.
 
 ## Miền ký ức · Khám phá
 
@@ -75,7 +81,8 @@ Mở [localhost](http://localhost:8000/). Sau lần tải thành công, có th�
 ## Tìm và viết trong Sổ tay
 
 - **Nhật ký** chia theo tháng. Tìm có dấu hoặc không dấu, lọc theo tháng và cảm xúc hoặc xem từ cũ đến mới. Mở ghi chú để đổi cỡ chữ, ghim lên đầu, sửa hoặc xóa. Ngày viết được giữ lại. Bạn có thể sửa cảm xúc mà vẫn giữ đánh giá sau buổi tập.
-- **Viết ghi chú** cho phép chọn thêm cảm xúc. Chọn **Để sau** để chuyển mục rồi **Viết tiếp** trong cùng thẻ. Một bản nháp chỉ được giữ trong bộ nhớ của phiên. Hãy lưu trước khi tải lại, đóng trang hoặc đăng xuất. Bản nháp chưa lưu không nằm trong tệp sao lưu.
+- **Viết ghi chú** cho phép chọn thêm cảm xúc. Chọn **Để sau** để chuyển mục rồi **Viết tiếp** trong cùng thẻ. An tự giữ một nháp qua lần tải lại nếu trình duyệt cho phép lưu theo thẻ. Hãy lưu trước khi đóng thẻ hoặc đăng xuất. Nháp không đồng bộ và không nằm trong bản sao.
+- **Đã xóa gần đây** cho phép khôi phục từng ghi chú trong 30 ngày hoặc xóa hẳn sau khi xác nhận. Ghi chú được khôi phục kèm cảm xúc, ngày viết và dấu ghim. Bản sao lưu chứa cả mục còn hạn trong thùng rác. Hãy giữ tệp này ở nơi riêng tư.
 - **Đã lưu** cho phép tìm bài theo tên hoặc tác giả và lọc thể loại. Chạm dấu trang bên phải để bỏ lưu. Mục **Yêu thích** xuất hiện nếu tài khoản có dữ liệu yêu thích cũ.
 - Nếu An đã nhận được thay đổi từ thiết bị khác trong lúc sửa, bạn có thể lưu nội dung đang viết thành ghi chú mới. Kiểm tra trạng thái đồng bộ trước khi rời ứng dụng.
 
@@ -87,7 +94,7 @@ Google xác thực qua Firebase Authentication. Mặc định, phiên được g
 
 Khi có mạng, An theo dõi phiên bản trên Firestore và tải lại hồ sơ khi có thay đổi. Khi có xung đột, An giữ bản đang làm trong bộ nhớ và báo lỗi. Lưu bản sao trước khi rời trang, rồi đối chiếu với máy kia. Chờ **Đã đồng bộ** trước khi đổi máy.
 
-Firestore lưu mục tiêu, thời lượng đã chọn, thời gian từng buổi từ 1.4, bài yêu thích và đã lưu, ghi chú, ngày tập, bài đã hoàn thành, các trường cũ về chương đã đọc, cây, đánh dấu và tô sáng theo UID. Chỉ gửi câu trả lời và cảm xúc khi chủ động lưu ghi chú. Quy tắc chặn khách và tài khoản khác. Quản trị viên dự án có quyền quản lý dữ liệu. Nội dung và tệp sao lưu chưa mã hóa đầu cuối. Chế độ sáng tối, cỡ chữ, vị trí đọc, âm thanh và tùy chọn lời hỏi thăm ở trên trình duyệt.
+Firestore lưu mục tiêu, quỹ thời gian tập, thời lượng buổi tập, khung giờ hoàn thành từ 4.0 (sáng, chiều, tối hoặc đêm), thùng rác, bài yêu thích và đã lưu, ghi chú, ngày tập, bài đã hoàn thành, các trường cũ về chương đã đọc, cây, đánh dấu và tô sáng theo UID. Chỉ gửi câu trả lời và cảm xúc khi chủ động lưu ghi chú. Quy tắc chặn khách và tài khoản khác. Quản trị viên dự án có quyền quản lý dữ liệu. Nội dung và tệp sao lưu chưa mã hóa đầu cuối. Chế độ sáng tối, cỡ chữ, vị trí đọc, âm thanh và tùy chọn lời hỏi thăm ở trên trình duyệt.
 
 Dữ liệu cũ trong `anBook` vẫn nằm nguyên trên máy. Sau khi đăng nhập trên trình duyệt cũ, chọn **Sổ tay → Chuyển dữ liệu cũ** và kiểm tra email trước khi xác nhận. An gộp các mục và giữ số lượt tập cao hơn của từng bài để tránh đếm hai lần khi thử lại. Lần xác nhận đầu tiên gắn thao tác chuyển trên trình duyệt này với UID đã chọn. Bản cũ không có danh tính nên không thể chứng minh chủ sở hữu trên máy dùng chung. Giữ trình duyệt riêng tư. Nếu đã có tệp JSON, **Khôi phục** sẽ hỏi trước khi thay dữ liệu hiện có trong tài khoản.
 

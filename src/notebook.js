@@ -16,7 +16,7 @@ function bookGlyph(key){
 }
 function addNote(text,before,after){
   if(!account)return
-  if(account.draft?.target&&sameEntry(account.draft.target))account.draft.target.i++
+  if(account.draft?.target&&sameEntry(account.draft.target)){account.draft.target.i++;cacheDraft()}
   d.pinned=d.pinned.map(i=>i+1)
   d.feelings.unshift(moodEntry(before,after))
   d.notes.unshift(new Date().toLocaleString('vi-VN')+'\n'+text)
@@ -187,6 +187,7 @@ function bookHome(){
       <button class=pill onclick="composeEntry()">${bookGlyph('pen')} ${account.draft?'Viết tiếp':'Viết ghi chú'}</button>
     </div>
     <div class=bookStatus><small data-sync role=status>${esc(syncText(account))}</small><button data-retry ${account.error?'':'hidden'} onclick="retrySync()">Thử lại</button></div>
+    ${recapButton()}
     <div id=rememberBar>${memoryNav()}</div>
     <div class=bookTabs>${tabs.map(([k,name])=>`<button aria-pressed="${v.section===k}" onclick="resetBookFilters('${k}')">${name}<span id=bookCount${k}>${d[k].length}</span></button>`).join('')}</div>
     <div class=bookTools><label>${bookGlyph('search')}<input type=search id=bookQuery autocomplete=off spellcheck=false aria-label="Tìm trong ${journal?'nhật ký':'bài đã lưu'}" placeholder="${journal?'Tìm trong nhật ký':'Tìm bài, tác giả…'}" value="${esc(v.query)}" oninput="journalView().query=this.value;journalView().limit=24;updateJournal()"></label>
@@ -227,7 +228,7 @@ function journalEditor(){
         <button onclick="nextPrompt()">${ic(15)} Gợi ý</button>
         <small id=paperCount></small><button id=dropDraft onclick="closeEntry(true)" aria-label="Bỏ nháp">${bookGlyph('bin')}</button>
       </div>
-      <small class=entryInfo id=draftTip>Nháp chỉ giữ đến khi tải lại trang hoặc đăng xuất.</small>
+      <small class=entryInfo id=draftTip>Nháp được giữ riêng trong thẻ này.</small>
     </div>
     <div id=entryActions></div>
   </dialog>`
@@ -316,8 +317,13 @@ function removeEntry(){
   if(validReading()&&deleteNote(account.reading.i))closeEntry()
 }
 function deleteNote(i){
-  if(!account||typeof d.notes[i]!=='string'||!confirm('Xóa ghi chú này khỏi Sổ tay trên mọi thiết bị?'))return false
-  if(account.draft?.target&&account.draft.target.i>i&&sameEntry(account.draft.target))account.draft.target.i--
+  if(!account||typeof d.notes[i]!=='string'||!confirm('Chuyển ghi chú vào thùng rác trên mọi thiết bị? Bạn có 30 ngày để khôi phục.'))return false
+  if(account.draft?.target&&account.draft.target.i>i&&sameEntry(account.draft.target)){
+    account.draft.target.i--
+    cacheDraft()
+  }
+  d.trash=activeBin(d.trash)
+  d.trash.unshift({raw:d.notes[i],deleted:Date.now(),pin:d.pinned.includes(i),feel:d.feelings[i]||null})
   d.notes.splice(i,1)
   d.feelings.splice(i,1)
   d.pinned=d.pinned.filter(n=>n!==i).map(n=>n>i?n-1:n)
@@ -366,6 +372,7 @@ function entryInput(){
   const title=el('entryName').value,mood=el('entryMood').value
   const dirty=text!==initial||title!==initialTitle||mood!==initialMood
   account.draft=dirty&&(text.trim()||title.trim()||target||mood)?{target,text,title,mood}:null
+  cacheDraft()
   el('saveEntry').disabled=!account.draft||!text.trim()
   el('dropDraft').hidden=!account.draft
   el('moodFace').innerHTML=mood?moodIcon(Number(mood)):ic(16)
@@ -374,7 +381,7 @@ function entryInput(){
 function closeEntry(discard=false){
   if(!account)return
   if(discard&&account.draft&&!confirm('Bỏ phần đang viết? Ghi chú đã lưu vẫn được giữ nguyên.'))return
-  if(discard)account.draft=null
+  if(discard){account.draft=null;forgetDraft()}
   account.reading=account.editing=null
   el('entry').close()
   el('note').value=''
@@ -403,6 +410,7 @@ function writeNote(){
     addNote(value,mood?Number(mood):undefined)
   }
   account.draft=account.reading=account.editing=null
+  forgetDraft()
   if(el('entry')?.open)el('entry').close()
   el('note').value=''
   el('entryName').value=''

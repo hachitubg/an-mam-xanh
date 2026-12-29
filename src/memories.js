@@ -20,7 +20,7 @@ function hashtags(text){
 function memoryNav(){
   const due=d.letters.filter(l=>l.open<=localISO()).length
   return `<div class=memoryNav>
-   <button onclick="monthReview()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10H21M8 2v6m8-6v6M8 15h3m2 0h3"/></svg>Nhìn lại</button>
+   <button onclick="monthReview()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10H21M8 2v6m8-6v6M8 15h3m2 0h3"/></svg>Theo tháng</button>
    <button onclick="showMemories()">${ic(12)} Kỷ niệm</button>
    <button onclick="mailbox()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M3 6l9 8 9-8"/></svg>Hộp thư${due?`<span>${due}</span>`:account.mailDraft?' •':''}</button>
   </div>`

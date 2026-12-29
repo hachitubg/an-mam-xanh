@@ -7,6 +7,7 @@ function rememberLogin(remember){
   }catch{}
 }
 function clearLoginMarker(){
+  forgetDraft()
   try{delete storage.anStay;delete window.sessionStorage.anActive}catch{}
 }
 function bootstrapAccount(){
@@ -88,7 +89,7 @@ function sheet(title,html){
   if(!modal.open)modal.showModal()
   modal.scrollTop=0
 }
-function closeSheet(){el('sheet').close();el('sheet').innerHTML=''}
+function closeSheet(){if(account)account.binView=null;el('sheet').close();el('sheet').innerHTML=''}
 function showAccount(){
   if(!account)return requireAccount('Tài khoản của bạn',showAccount)
   const locked=pinSetup()

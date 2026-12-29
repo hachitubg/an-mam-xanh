@@ -10,8 +10,8 @@ function complete(state, exercise, now = new Date()) {
 
 function record(id,seconds=0){
   if(!account)return
-  const date=complete(d,id)
-  d.events.push({date,id,seconds:Math.min(86400,Math.max(0,Math.round(seconds)||0))})
+  const now=new Date(),date=complete(d,id,now)
+  d.events.push({date,id,seconds:Math.min(86400,Math.max(0,Math.round(seconds)||0)),period:practicePeriod(now.getHours())})
   if(d.planDay<84)d.planDay=Math.max(d.planDay,Math.min(84,d.days.length))
   save()
 }

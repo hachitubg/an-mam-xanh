@@ -1,9 +1,9 @@
 // Public Firebase Web app identifiers are injected at build time. No server keys.
 const firebaseConfig=__FIREBASE_WEB__
 let account=null, firebaseClient=null, loginIntent=null, loginBusy=false
-const accountFields=['reviews','letters','notes','pinned','done','days','read','planted','mark','highlights','goal','budget','events','feelings','hearts','kept']
+const accountFields=['reviews','letters','notes','trash','pinned','done','days','read','planted','mark','highlights','goal','budget','events','feelings','hearts','kept']
 function privateData(state){
-  return JSON.stringify(Object.fromEntries(accountFields.map(k=>[k,state[k]])))
+  return JSON.stringify(Object.fromEntries(accountFields.map(k=>[k,k==='trash'?activeBin(state.trash):state[k]])))
 }
 function settings(state){
   const {size,c,y,still,voice,bell,dark}=state
@@ -183,6 +183,7 @@ function useAccount(a){
   account?.stop?.()
   d=Object.assign(loadState(a.raw),settings(d))
   account={...a,saved:privateData(d),sending:false,error:'',pendingRevision:0}
+  resumeDraft(account)
   watchAccount(account)
 }
 async function loginGoogle(){
@@ -211,7 +212,7 @@ function logout(external=false){
   if(!external&&(hasDraft()||account.sending||account.saved!==privateData(d))&&!confirm('Bạn còn nội dung chưa lưu hoặc chưa đồng bộ. Đăng xuất sẽ bỏ phần này. Bạn vẫn muốn tiếp tục?'))return
   account.stop?.()
   clearLoginMarker()
-  account.mailDraft=account.mailRows=account.recalled=account.draft=account.editing=account.reading=account.journal=null
+  account.binView=account.mailDraft=account.mailRows=account.recalled=account.draft=account.editing=account.reading=account.journal=null
   account=null
   lockAction=null
   for(const name of ['sheet','privacy','login']){
@@ -220,6 +221,7 @@ function logout(external=false){
     if(modal)modal.innerHTML=''
   }
   loginIntent=null
+  leaveSpace()
   clearInterval(session?.interval)
   lease?.release()
   stopNature()

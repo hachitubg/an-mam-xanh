@@ -1,0 +1,93 @@
+/* Thiền · short paths, quiet practice and a weekly glance. */
+.practiceTop{margin:0 0 14px}
+.practiceTop h1{font:normal 2.36rem/1.17 var(--display);letter-spacing:-.04em}
+.managePins,.binLink{font-size:.94rem}
+.managePins svg,.binLink svg{width:19px;height:19px}
+.retreat{isolation:isolate;overflow:hidden;border-radius:25px;background:#f4edd6;color:#163e32;border:1px solid #34491e16}
+.retreatSky{padding:23px 18px 22px;min-height:147px;background:linear-gradient(90deg,#fcf4dc 0%,#fcf4dcf2 22%,#fbf4db85 54%,transparent 90%),var(--retreat) center 52%/cover no-repeat}
+.retreatSky h2,.settled h3{font:normal clamp(1.4rem,5vw,1.8rem)/1.27 var(--display);color:#174c3b;letter-spacing:-.025em}
+.retreatSky p{font-size:.92rem;margin:10px 0 0;line-height:1.45}
+.dark .retreat{background:#263d31;color:#f7f3df;border-color:var(--line)}
+.dark .retreatSky{background:linear-gradient(90deg,#203c31 8%,#203c31e6 34%,#183c2866 78%),var(--retreat) center 52%/cover no-repeat}
+.dark .retreatSky h2{color:#f4edcf}
+.minuteRow{display:grid;grid-template-columns:repeat(4,1fr);align-items:stretch;gap:0;background:var(--paper);padding:9px 1px}
+.minuteRow button{position:relative;display:flex;flex-direction:column;gap:2px;border-radius:13px;padding:5px 0;min-width:0}
+.minuteRow button+button:after{content:"";position:absolute;left:0;top:18%;height:64%;border-left:1px solid var(--line)}
+.minuteRow button:hover,.pinRow:hover,.pinStrip button:hover{background:var(--tint)}
+.minuteRow button b{color:var(--accent);font-size:1.02rem}
+.minuteRow button span{color:var(--sub);font: .81rem/1.4 system-ui,sans-serif}
+.pinStrip{display:flex;gap:8px;overflow:auto;scroll-snap-type:x proximity;margin:10px -3px 0;padding:4px}
+.pinStrip button{border-radius:17px;background:var(--tint);text-align:left;padding:9px 14px;font-size:.94rem;gap:10px;flex:none;scroll-snap-align:start}
+.pinStrip svg{width:17px}
+.pinStrip small{font-size:.8rem}
+.pinSearch{background:var(--bg);position:sticky;top:0;padding:6px 0;z-index:1}
+.pinSearch .search{margin:4px 0 8px;width:100%}
+.pinRow{width:100%;border-top:1px solid var(--line);padding:12px 6px;text-align:left}
+.pinRow .fill b{font-size:1rem}
+.pinRow svg{color:var(--sub);width:19px}
+.pinRow[aria-pressed=true] svg{color:var(--accent);fill:currentColor}
+.pinRow[aria-pressed=true] b{color:var(--accent)}
+#pinList{padding-bottom:16px}
+.retreat~.heading{margin-top:15px}
+.retreat~.heading button{white-space:nowrap}
+.visualGrid .visualCard:last-child:nth-child(odd){grid-column:1/-1;flex-direction:row;align-items:center}
+.visualGrid .visualCard:last-child:nth-child(odd) svg{width:34%;aspect-ratio:2.2}
+.visualGrid .visualCard:last-child:nth-child(odd)>span{padding-left:17px}
+.practiceBar{gap:4px}
+.practiceBar>div{display:flex;align-items:center;gap:6px}
+.practiceBar .back{gap:1px}
+.practiceBar #spokenBtn{font-size:.9rem}
+.practiceBar svg{width:19px}
+#layer.spacious[open]{inset:0;width:100%;height:100dvh;max-height:100dvh;max-width:100%;margin:0;border-radius:0;display:flex;flex-direction:column;align-items:center;padding:calc(11px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));background:radial-gradient(ellipse at 50% 0,var(--tint),transparent 70%),var(--bg)}
+#layer.spacious>*{flex:none;width:min(100%,690px)}
+#layer.spacious>.practiceBar{margin-bottom:auto;padding-bottom:9px}
+#layer.spacious>.actions{margin-top:auto;position:sticky;bottom:0;z-index:2}
+#layer.spacious .sceneArt,#layer.spacious .touchArt{max-height:46dvh}
+#layer.spacious .liveScene h2{font:normal clamp(1.5rem,4vw,2rem)/1.22 var(--display);letter-spacing:-.025em}
+#layer.spacious .guide{font-size:clamp(1.05rem,2.4vw,1.22rem)}
+#layer.spacious .guideArt{height:clamp(125px,32dvh,340px);max-height:none}
+#layer.spacious .practiceBar,#layer.spacious .controls{transition:opacity .5s}
+#layer.spacious.resting :is(.practiceBar,.controls):not(:has(:focus-visible)){opacity:0;pointer-events:none}
+#layer.spacious .controls{background:var(--bg)}
+#layer.spacious .timedHint{display:none}
+body.still #layer.spacious :is(.practiceBar,.controls){transition:none}
+@media(max-height:700px){
+ #layer.spacious .liveCue .guideArt{height:clamp(91px,21dvh,147px);margin-block:5px}
+ #layer.spacious .sceneArt,#layer.spacious .touchArt{max-height:32dvh}
+ #layer.spacious .liveScene:has(.letGo) .sceneArt{max-height:21dvh}
+ #layer.spacious .guide{font-size:1rem}
+ #layer.spacious .practiceBar{padding-bottom:3px}
+}
+#layer .readyButton{border-radius:26px}
+.leavePainting{height:clamp(135px,31dvh,295px);border-radius:20px;background:var(--retreat) 50% 49% / cover}
+.settled{padding:20px 6px max(20px,env(safe-area-inset-bottom));text-align:center}
+.settled h3{color:var(--ink)}
+.settled p{color:var(--sub)}
+/* Sổ tay */
+.bookHome .recap{margin:10px 0 12px;padding:11px 14px;gap:16px;border:1px solid var(--line);background:var(--paper)}
+.bookHome .recap b{font-size:1rem}
+.bookHome .recap small{font-size:.83rem}
+.sparkWeek{display:flex;align-items:flex-end;gap:3px;height:32px;flex:none}
+.sparkWeek i{width:5px;border-radius:4px;background:var(--action)}
+.insights{padding:17px 18px;margin:15px 0 20px;border-radius:18px;background:var(--tint)}
+.insights p{margin:9px 0 12px}
+.binLink{justify-content:flex-start;gap:10px;padding:0 4px;margin:12px 0;color:var(--sub)}
+.binLink svg:last-child{margin-left:auto}
+.binItems article{border-bottom:1px solid var(--line);padding:14px 0}
+.binItems p{white-space:pre-line;margin:5px 0 10px}
+.binItems{padding-bottom:18px}
+.binActions>button:last-child{font-size:.89rem;color:var(--sub);padding-inline:10px}
+@media(max-width:380px){
+ .minuteRow button b{font-size:.92rem}
+ .minuteRow button span{font-size:.74rem}
+ .practiceBar #spokenBtn,.practiceBar .back{font-size:.82rem;padding-inline:4px}
+ .practiceBar>div{gap:3px}
+ .practiceBar .round{width:40px}
+ .practiceTop h1{font-size:2rem}
+ .retreatSky{min-height:122px;padding:17px 13px}
+ .retreatSky p{font-size:.86rem}
+ .bookHome .recap{gap:10px;padding:10px}
+ .sparkWeek{gap:2px}
+ .sparkWeek i{width:4px}
+}
+@media(prefers-reduced-motion:reduce){#layer.spacious .practiceBar,#layer.spacious .controls{transition:none}}
